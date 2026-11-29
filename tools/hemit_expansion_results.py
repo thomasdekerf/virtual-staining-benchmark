@@ -77,7 +77,7 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                 require(proof.get('logical_models_added')==0 and proof.get('per_task_gpus')==4 and proof['source_sha256']==item['task']['source_sha256']
                     and proof['config_sha256']==item['task']['config_sha256'] and proof['original_job']==item['job'],'Runtime repair is not bound to the original scientific task')
                 item.update(job=proof['replacement_job'],runtime_recovery=proof)
-                bindings.append(source(proof_path,'Source-preserving runtime repair after missing-library failure'))
+                bindings.append(source(proof_path,'Source-preserving native operational restart'))
     # Parent+native continuations remain one logical run, with original scores.
     baseline=set(('unet','pix2pix','nafnet','hemit','cut','uformer','bbdm','i2sb'))
     original_jobs={'bbdm':'1678822_6','i2sb':'1663216_7'}
@@ -126,9 +126,11 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             run=register(run or fresh_run(rid,model,'hemit_dataset',name=names[model]))
             schedule=protocol['native_schedule_continuation']
             minimum=schedule.get('minimum') or dict(kind='updates',horizon=schedule['horizon'],patience=schedule['fresh_full_validation_patience'],guard_field=schedule['guard'])
-            catalog=decision['classification']=='integration'
-            if catalog:
-                reason='Native published architecture and complete objectives added and independently reviewed; real four-GPU training/resume checks precede production. '+('Deterministic source-only evaluation without target-reference conditioning.' if model=='u_gat_it' else 'Evaluation uses a fixed preregistered latent without target-reference conditioning.')
+            newly_integrated=decision['classification']=='integration'
+            catalog=task['trainer']=='virtual_staining.train_native_translation'
+            curve_axis=task.get('curve_axis', 'iteration' if catalog else 'epoch' if task['trainer'] in {'virtual_staining.train_pyramid','virtual_staining.train_uframe'} else 'step')
+            if newly_integrated:
+                reason='Native published architecture and complete objectives added and independently reviewed; real four-GPU training/resume checks precede production. '+('Evaluation uses a fixed preregistered latent without target-reference conditioning.' if model in {'munit','stargan_v2'} else 'Deterministic source-only evaluation without target-reference conditioning.')
                 meta=next(m for m in data['models'] if m['id']==model)
                 meta['implementation']='Full native published implementation; HEMIT training submitted'
                 meta['notes']=reason
@@ -137,15 +139,16 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                        crop_size=256,train_tiles=COUNTS['train'],training_job=job,
                        source_sha256=task.get('source_sha256',task_record['plan'].get('source_sha256')),
                        sources=list(bindings)+[source(prepared,'Frozen HEMIT published-method configuration')],configuration=prepared.read_text(),config_sha256=task['config_sha256'],
-                       native_minimum=minimum,curve_axis='iteration' if catalog else 'epoch' if task['trainer']=='virtual_staining.train_pyramid' else 'step',
+                       native_minimum=minimum,curve_axis=curve_axis,
                        normalization=copy.deepcopy(runs['hemit_dataset__unet_seed42']['normalization']),
-                       curve_protocol=dict(position_units='native outer training iterations' if catalog else 'completed native epochs' if task['trainer']=='virtual_staining.train_pyramid' else 'optimizer updates',
+                       curve_protocol=dict(position_units='native outer training iterations' if curve_axis=='iteration' else 'completed native epochs' if curve_axis=='epoch' else 'optimizer updates',
                            cohort='Full630-field author VAL; normalized numerical mIF channels',inherited_parent_deduplicated=True),
                        training_complete=previously_final,evaluation_complete=previously_final,
                        notes=reason,clinical_score_evaluation=False)
             if task_record.get('runtime_recovery'):
                 repair=task_record['runtime_recovery'];run['operational_recoveries']=[dict(original_job=repair['original_job'],replacement_job=repair['replacement_job'],
-                    reason='Missing Mamba library in generic container; restarted unchanged model/data with the existing native Mamba runtime',runtime=repair['runtime'],logical_models_added=0)]
+                    reason=repair.get('public_reason','Missing Mamba library in generic container; restarted unchanged model/data with the existing native Mamba runtime'),runtime=repair['runtime'],logical_models_added=0)]
+                if repair.get('public_reason'):reason+=' '+repair['public_reason']
             if task_record.get('storage_dependency'):
                 run['storage_dependency']=task_record['storage_dependency']
                 reason+=' '+task_record['storage_dependency']['reason']
