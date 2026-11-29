@@ -158,6 +158,8 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             production=production or launch.get('phase') in {'production','production_training','training','held_out_evaluation','evaluation','complete'} or bool(saved)
             if q.get('state')=='RUNNING':status='training' if production else 'checking'
             if 'failure.json'in files and q.get('state')!='RUNNING':status='failed';reason=read(files['failure.json']).get('error','Native training check failed; diagnosis required')
+            if launch.get('phase') in {'failed','evaluation_failed'} and q.get('state') not in {'RUNNING','PENDING'}:
+                status='failed';reason='The native controller recorded a failure; its saved job log requires diagnosis.'
             run.update(state={'training':'Training','checking':'Training readiness check','queued':'Queued','failed':'Failed / diagnosis pending'}[status],
                        scheduler_status=q.get('state','Not in active queue'),scheduler_reason=q.get('reason'),
                        training_job=job,status_as_of=captured,live_status=saved,training_complete=False,evaluation_complete=False)
