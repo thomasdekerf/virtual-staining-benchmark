@@ -4,7 +4,7 @@
 
 A static benchmark for delivered virtual staining models across ORION CRC, BCI, MIST, IHC4BC, Finland mouse prostate, DermaRepo human skin, HER2Match and HEMIT.
 
-The 29 November 2026 snapshot contains **324 public run records and 634 ranked
+The 29 November 2026 snapshot contains **324 public run records and 642 ranked
 dataset/split results across eight datasets**. Every previously published ranked
 evaluation retains its complete payload. HEMIT now has32 submitted model families
 and an explicit decision for all46 catalog methods. Unfinished training remains
@@ -39,9 +39,10 @@ and MiPHEI-ViT jobs. Each new run retains its native architecture/objectives, a 
 horizon followed by fresh validation patience, and complete resume state.
 
 The **HEMIT dataset** is separate from the HEMIT model and ORION's reverse
-translation task. Twelve native-horizon-qualified methods have complete
+translation task. Sixteen native-horizon-qualified methods have complete
 630-field validation and 945-field test results, including BBDM, I²SB,
-Restormer, I2I-Mamba, Pix2PixHD and Pyramid Pix2Pix. Original runs include deduplicated parent/continuation
+Restormer, I2I-Mamba, Pix2PixHD, Pyramid Pix2Pix, ASP, MiPHEI-ViT, DGR and
+CSSP2P. Original runs include deduplicated parent/continuation
 histories. Numerical DAPI/CD3/panCK channels use exact released uint8/255 storage
 scaling, without physical fluorescence calibration or a patient-disjoint claim.
 Channel PCC exposes its defined/total field counts. This cohort excludes RGB
