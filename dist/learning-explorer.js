@@ -19,6 +19,7 @@ export function learningAxisKind(run) {
   // The audited breast campaign exports global optimizer-step trajectories.
   // Some unstained epoch trainers were historically exported as "step" despite
   // recording epoch indices; their raw values must remain unconverted.
+  if (run.curve_axis === 'iteration') return 'iterations';
   if (['ihc','he_to_mif'].includes(run.task) && run.curve_axis === 'step') return 'updates';
   if (run.curve_axis === 'epoch') return 'epoch';
   return 'recorded';
@@ -31,7 +32,7 @@ export function normalizedProgress(points) {
 }
 
 function axisLabel(kind) {
-  return kind === 'updates' ? 'Optimizer updates' : kind === 'epoch' ? 'Recorded epoch index' : 'Recorded position · units unverified';
+  return kind === 'updates' ? 'Optimizer updates' : kind === 'iterations' ? 'Native training iterations' : kind === 'epoch' ? 'Recorded epoch index' : 'Recorded position · units unverified';
 }
 
 function scalarName(index, tag) {
@@ -47,7 +48,7 @@ function scopeLabel(key, index) {
 }
 
 function selectedPosition(run, kind) {
-  if (kind === 'updates') return run.position?.global_step;
+  if (kind === 'updates' || kind === 'iterations') return run.position?.global_step;
   if (kind === 'epoch') return run.task === 'he_to_mif' ? run.selected_completed_epoch ?? run.position?.epoch : run.position?.epoch;
   return null;
 }

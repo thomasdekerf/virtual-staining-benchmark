@@ -55,6 +55,8 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
     registry_path=root/'campaign_registry.json'
     if registry_path.exists():
         registry=read(registry_path)
+        from hemit_expansion_final import declared_supersessions
+        superseded=declared_supersessions(workspace,registry,runs)
         for entry in registry['campaigns']:
             plan_path=bound(workspace,entry,'campaign','campaign_sha256');plan=read(plan_path)
             receipt_path=bound(workspace,entry,'submission_receipt','submission_sha256');receipt=read(receipt_path)
@@ -64,12 +66,35 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             require(len(jobs)==len(plan['tasks']) and len(set(jobs))==len(jobs),'HEMIT submission/task cardinality changed')
             bindings.extend([source(plan_path,'Frozen HEMIT expansion campaign'),source(receipt_path,'Durable HEMIT expansion job receipt')])
             for task,job in zip(plan['tasks'],jobs):
+                if task['model'] in superseded[entry['remote_root']]:continue
                 require(task['model'] not in submitted, 'Duplicate HEMIT expansion model')
                 submitted[task['model']]=dict(task=task,job=job,campaign=Path(entry['remote_root']).name,plan=plan,prepared=plan_path.parent/'configs'/Path(task['config']).name)
+            for dependency in entry.get('storage_dependencies',[]):
+                submitted[dependency['model']]['storage_dependency']=dependency
+            for recovery in entry.get('operational_replacements',[]):
+                proof_path=bound(workspace,recovery,'receipt');proof=read(proof_path)
+                item=submitted[proof['model']]
+                require(proof.get('logical_models_added')==0 and proof.get('per_task_gpus')==4 and proof['source_sha256']==item['task']['source_sha256']
+                    and proof['config_sha256']==item['task']['config_sha256'] and proof['original_job']==item['job'],'Runtime repair is not bound to the original scientific task')
+                item.update(job=proof['replacement_job'],runtime_recovery=proof)
+                bindings.append(source(proof_path,'Source-preserving runtime repair after missing-library failure'))
     # Parent+native continuations remain one logical run, with original scores.
     baseline=set(('unet','pix2pix','nafnet','hemit','cut','uformer','bbdm','i2sb'))
     original_jobs={'bbdm':'1678822_6','i2sb':'1663216_7'}
     original_jobs.update(state.get('datasets',{}).get('HEMIT',{}).get('current_operational_job_ids',{}))
+    bbdm_candidates=[]
+    for recovery in state.get('operational_recoveries',[]):
+        if recovery.get('model')=='bbdm':
+            proof=read(bound(workspace,recovery,'receipt','receipt_sha256'));bbdm_candidates=proof['task_job_ids']
+    if bbdm_candidates:
+        original_jobs['bbdm']=next((j for j in bbdm_candidates if queue.get(j,{}).get('state')=='RUNNING'),
+            next((j for j in bbdm_candidates if queue.get(j,{}).get('state')=='PENDING' and queue[j].get('reason')!='(Dependency)'),bbdm_candidates[-1]))
+        for campaign in snapshot['campaigns']:
+            if Path(campaign['root']).name!='hemit_native_schedule_20261125_v1':continue
+            for task in campaign['tasks']:
+                provenance=task.get('files',{}).get('continuation_provenance.json',{}).get('data',{})
+                if task['model']=='bbdm' and provenance.get('not_needed') is True:
+                    original_jobs['bbdm']=bbdm_candidates[0]
     rows=[];hemit_jobs=[]
     for model in names:
         decision=decisions[model]
@@ -88,7 +113,7 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                 job=original_jobs.get(model)
                 q=queue.get(job,{})
                 status='training' if q.get('state')=='RUNNING' else 'queued'
-                campaign='hemit_native_schedule_20261125_v1' if model=='i2sb' else 'hemit_benchmark_20261125_v1'
+                campaign='hemit_native_schedule_20261125_v1' if model=='i2sb' or (model=='bbdm' and bbdm_candidates and job==bbdm_candidates[-1]) else 'hemit_benchmark_20261125_v1'
                 production=True
         elif task_record:
             task=task_record['task'];job=task_record['job'];campaign=task_record['campaign'];q=queue.get(job,{})
@@ -97,19 +122,34 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             prepared=task_record['prepared'];require(sha(prepared)==task['config_sha256'],'Prepared expansion configuration changed')
             config=yaml.safe_load(prepared.read_text());protocol=config['paired_protocol']
             require(protocol['target_space']=='mif' and protocol['target_channels']==list(CHANNELS) and protocol['split_counts']==COUNTS and protocol['world_size']==4,'Expansion changed the numerical HEMIT protocol')
+            previously_final=bool(run and run.get('training_complete') and run.get('evaluation_complete'))
             run=register(run or fresh_run(rid,model,'hemit_dataset',name=names[model]))
+            schedule=protocol['native_schedule_continuation']
+            minimum=schedule.get('minimum') or dict(kind='updates',horizon=schedule['horizon'],patience=schedule['fresh_full_validation_patience'],guard_field=schedule['guard'])
+            catalog=decision['classification']=='integration'
+            if catalog:
+                reason='Native published architecture and complete objectives added and independently reviewed; real four-GPU training/resume checks precede production. '+('Deterministic source-only evaluation without target-reference conditioning.' if model=='u_gat_it' else 'Evaluation uses a fixed preregistered latent without target-reference conditioning.')
+                meta=next(m for m in data['models'] if m['id']==model)
+                meta['implementation']='Full native published implementation; HEMIT training submitted'
+                meta['notes']=reason
             run.update(task='he_to_mif',marker=MARKER,target_space='mif',target_channels=list(CHANNELS),
                        seed=42,variant='HEMIT numerical mIF · native published method · seed42',
                        crop_size=256,train_tiles=COUNTS['train'],training_job=job,
                        source_sha256=task.get('source_sha256',task_record['plan'].get('source_sha256')),
                        sources=list(bindings)+[source(prepared,'Frozen HEMIT published-method configuration')],configuration=prepared.read_text(),config_sha256=task['config_sha256'],
-                       native_minimum=protocol['native_schedule_continuation']['minimum'],curve_axis='epoch' if task['trainer']=='virtual_staining.train_pyramid' else 'step',
+                       native_minimum=minimum,curve_axis='iteration' if catalog else 'epoch' if task['trainer']=='virtual_staining.train_pyramid' else 'step',
                        normalization=copy.deepcopy(runs['hemit_dataset__unet_seed42']['normalization']),
-                       curve_protocol=dict(position_units='completed native epochs' if task['trainer']=='virtual_staining.train_pyramid' else 'optimizer updates',
+                       curve_protocol=dict(position_units='native outer training iterations' if catalog else 'completed native epochs' if task['trainer']=='virtual_staining.train_pyramid' else 'optimizer updates',
                            cohort='Full630-field author VAL; normalized numerical mIF channels',inherited_parent_deduplicated=True),
-                       training_complete=False,evaluation_complete=False,
+                       training_complete=previously_final,evaluation_complete=previously_final,
                        notes=reason,clinical_score_evaluation=False)
-            status='checking' if q.get('state')=='RUNNING' else 'queued'
+            if task_record.get('runtime_recovery'):
+                repair=task_record['runtime_recovery'];run['operational_recoveries']=[dict(original_job=repair['original_job'],replacement_job=repair['replacement_job'],
+                    reason='Missing Mamba library in generic container; restarted unchanged model/data with the existing native Mamba runtime',runtime=repair['runtime'],logical_models_added=0)]
+            if task_record.get('storage_dependency'):
+                run['storage_dependency']=task_record['storage_dependency']
+                reason+=' '+task_record['storage_dependency']['reason']
+            status='evaluated' if previously_final else 'checking' if q.get('state')=='RUNNING' else 'queued'
         if run is not None and status!='evaluated' and job:
             q=queue.get(job,{})
             files={name:path for (c,m,name),path in staged.items() if c==campaign and m==model}
@@ -130,7 +170,7 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             if 'history.jsonl'in files:
                 history=[files['history.jsonl']]
                 parent=staged.get(('hemit_benchmark_20261125_v1',model,'history.jsonl'))
-                if model=='i2sb' and parent:history.insert(0,parent)
+                if model in {'i2sb','bbdm'} and campaign=='hemit_native_schedule_20261125_v1' and parent:history.insert(0,parent)
                 axis=run.get('curve_axis','step')
                 run['curves']=merge_history(history,axis);run['curve_counts']={k:len(v) for k,v in run['curves'].items()}
                 with (site/'dist/downloads'/f'{rid}_curves.csv').open('w',newline='') as handle:
@@ -140,7 +180,7 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             hemit_jobs.append(dict(job=job,run_id=rid,model=model,dataset='HEMIT',status=q.get('state','Not in active queue'),gpus=4,
                                    step=run.get('last_step'),reason=q.get('reason'),kind='training' if production else 'native update/resume check'))
         rows.append(dict(model=model,name=names[model],run_id=rid if run else None,status=status,reason=reason,
-                         classification=decision['classification'],runnable_HEMIT=eligible,job=job,
+                         classification='implemented_after_audit' if task_record and decision['classification']=='integration' else decision['classification'],initial_audit_classification=decision['classification'],runnable_HEMIT=eligible,job=job,
                          step=run.get('last_step') if run else None,quality_note=run.get('quality_note') if run else None,
                          training_complete=status=='evaluated',evaluated=status=='evaluated'))
     counts=dict(Counter(row['status'] for row in rows))
@@ -167,7 +207,7 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
     if limits_path.exists():
         limits=read(limits_path);nodes=[]
         for command in limits['commands']:
-            if command['command'][:3]!=['scontrol','show','nodes']:continue
+            if command['command'][:2]!=['scontrol','show'] or command['command'][2] not in {'node','nodes'}:continue
             require(command['returncode']==0,'HEMIT GPU capacity query failed')
             for line in command['stdout'].splitlines():
                 fields=dict(re.findall(r'(\w+)=([^ ]+)',line))

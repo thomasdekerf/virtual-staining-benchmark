@@ -1,4 +1,4 @@
-import {buildProfileCohorts, materializeProfileCohort} from './profile-data.js?v=20261128-hemit-expansion';
+import {buildProfileCohorts, materializeProfileCohort} from './profile-data.js?v=20261129-hemit-full-panel';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const number = value => Number(value || 0).toLocaleString('en-GB', {maximumFractionDigits: 0});
 const date = value => value ? new Date(value).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : 'Not recorded';
@@ -183,7 +183,7 @@ function her2matchCampaign(data){
 
 function hemitCampaign(data){
   const c=data.hemit_campaign;if(!c?.rows)return '';
-  const labels={evaluated:'Evaluated',training:'Training',checking:'GPU readiness check',queued:'Queued',preparing:'Preparing',integrating:'Integration in progress',blocked:'Blocked',failed:'Needs attention'};
+  const labels={evaluated:'Evaluated',training:'Training',checking:'GPU readiness check',queued:'Queued',preparing:'Preparing',integrating:'Needs integration',blocked:'Blocked',failed:'Needs attention'};
   const eligible=c.rows.filter(r=>r.runnable_HEMIT).length;
   return `<section class="visual-panel hemit-completion" id="hemit-campaign" aria-labelledby="hemit-campaign-title"><div class="visual-panel-heading"><div><div class="eyebrow">HEMIT / H&amp;E → DAPI · CD3 · panCK</div><h2 id="hemit-campaign-title">${number(c.catalog_families)} methods accounted for.</h2><p>${number(eligible)} compatible published implementations · ${number(c.model_families)} model families submitted · ${number(c.completed_models)} fully evaluated</p><p>Observed ${esc(new Date(c.snapshot).toLocaleString('en-GB',{timeZone:'Europe/Brussels',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} Brussels time</p></div><a href="${esc(c.download)}" download>Download every model decision</a></div><div class="her2-completion-counts">${Object.entries(labels).filter(([key])=>c.counts[key]).map(([key,label])=>`<span class="her2-status-${key}"><strong>${number(c.counts[key])}</strong> ${esc(label)}</span>`).join('')}</div><p class="visual-caption">${esc(c.note)} The three targets are numerical fluorescence channels. Stain grades and chromogen labels are unavailable; reasons for every blocked method are shown below.</p><div class="hemit-filters"><label>Find a model<input type="search" id="hemit-model-search" placeholder="Model name or blocker…"></label><label>Show status<select id="hemit-model-status"><option value="">All methods</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label><span id="hemit-model-count" role="status">${number(c.rows.length)} methods shown</span></div><div class="her2-completion-grid">${c.rows.map(row=>`<article class="her2-completion-card her2-status-${esc(row.status)}" data-hemit-model="${esc(row.model)}" data-hemit-status="${esc(row.status)}"><strong>${row.run_id?`<a href="#/run/${encodeURIComponent(row.run_id)}">${esc(row.name)}</a>`:esc(row.name)}</strong><span>${esc(labels[row.status]||row.status)}</span>${row.job?`<small>Job ${esc(row.job)}${row.step?' · '+number(row.step)+' saved updates':''}</small>`:''}<small>${esc(row.reason)}</small>${row.quality_note?`<small class="her2-quality-label">${esc(row.quality_note)}</small>`:''}</article>`).join('')}</div><p class="visual-caption">The queue can use concurrent four-H200 allocations as resources become available. A preparation card is an explicit plan, rather than a completed experiment. This page shows a saved snapshot.</p></section>`;
 }
@@ -308,12 +308,12 @@ export async function renderOverview(main, layout='atlas', index) {
   bind(main,data,layout);
   const container=$('#visual-example',main);
   if(layout==='curves'){
-    const module=await import('./learning-explorer.js?v=20261128-hemit-expansion');
+    const module=await import('./learning-explorer.js?v=20261129-hemit-full-panel');
     if(sequence!==renderSequence)return;
     const cleanup=await module.renderLearningExplorer(container,index);
     if(sequence===renderSequence)explorerCleanup=cleanup;else if(typeof cleanup==='function')cleanup();
   }else if(['scatter','heatmap','parallel','correlation'].includes(layout)){
-    const module=await import('./data-laboratory.js?v=20261128-hemit-expansion');
+    const module=await import('./data-laboratory.js?v=20261129-hemit-full-panel');
     if(sequence!==renderSequence)return;
     const cleanup=await module.renderDataLaboratory(container,index,layout);
     if(sequence===renderSequence)explorerCleanup=cleanup;else if(typeof cleanup==='function')cleanup();

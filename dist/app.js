@@ -1,5 +1,5 @@
-import {renderOverview,disposeOverview} from './overview.js?v=20261128-hemit-expansion';
-import {renderPredictionGallery,disposePredictionGallery} from './prediction-gallery.js?v=20261128-hemit-expansion';
+import {renderOverview,disposeOverview} from './overview.js?v=20261129-hemit-full-panel';
+import {renderPredictionGallery,disposePredictionGallery} from './prediction-gallery.js?v=20261129-hemit-full-panel';
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = value => String(value ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -150,7 +150,7 @@ function lineChart(points,tag,run,e){
   let xmin=points[0][0],xmax=points.at(-1)[0];if(xmin===xmax)xmax=xmin+1;let ymin=Math.min(...points.map(p=>p[1])),ymax=Math.max(...points.map(p=>p[1]));const margin=(ymax-ymin)*.1||Math.abs(ymin)*.05||.1;ymin-=margin;ymax+=margin;
   const x=v=>pad.l+(v-xmin)/(xmax-xmin)*(w-pad.l-pad.r),y=v=>h-pad.b-(v-ymin)/(ymax-ymin)*(h-pad.t-pad.b);
   const path=points.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ');
-  const val=tag.startsWith('val/');const axis=run.curve_axis==='epoch'?(val||run.task==='he_to_mif'?'Epoch':'Logged optimizer step'):'Optimizer step';
+  const val=tag.startsWith('val/');const axis=run.curve_axis==='iteration'?'Native training iteration':run.curve_axis==='epoch'?(val||run.task==='he_to_mif'?'Epoch':'Logged optimizer step'):'Optimizer step';
   chartData.set(id,{points,xmin,xmax,ymin,ymax,w,h,pad,x,y,tag,axis});
   const grids=Array.from({length:5},(_,i)=>{const v=ymin+(ymax-ymin)*i/4;return `<line x1="${pad.l}" y1="${y(v)}" x2="${w-pad.r}" y2="${y(v)}"/><text x="${pad.l-12}" y="${y(v)+4}" text-anchor="end">${Math.abs(v)>=100?v.toFixed(0):v.toFixed(3)}</text>`}).join('');
   const ticks=Array.from({length:5},(_,i)=>{const v=xmin+(xmax-xmin)*i/4;return `<text x="${x(v)}" y="${h-pad.b+24}" text-anchor="middle">${Math.round(v).toLocaleString('en-US')}</text>`}).join('');

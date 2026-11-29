@@ -26,5 +26,6 @@ test('fluorescence radar has usable native axes and excludes incompletely define
 test('verified HEMIT update histories remain distinct from native epoch histories and legacy ambiguous positions',()=>{
   assert.equal(learningAxisKind({task:'he_to_mif',curve_axis:'step'}),'updates');
   assert.equal(learningAxisKind({task:'he_to_mif',curve_axis:'epoch'}),'epoch');
+  assert.equal(learningAxisKind({task:'he_to_mif',curve_axis:'iteration'}),'iterations');
   assert.equal(learningAxisKind({task:'unstained',curve_axis:'step'}),'recorded');
 });

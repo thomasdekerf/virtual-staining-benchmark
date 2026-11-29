@@ -1,5 +1,6 @@
 """Refresh only HEMIT execution; retain every published evaluation verbatim."""
 from datetime import datetime,timezone
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -8,7 +9,9 @@ import subprocess
 from architecture_catalog import create_run
 from hemit_expansion_results import integrate
 from publication_policy import apply_policy
-from refresh_live_results import write
+from refresh_live_results import write,write_csv
+from hemit_expansion_final import integrate_final
+from hemit_original_final import integrate_original_final
 
 
 def refresh(site,workspace):
@@ -26,6 +29,30 @@ def refresh(site,workspace):
     def fresh_run(rid,model,dataset,**kw):return create_run(rid,model,dataset,names,**kw)
     campaign=integrate(site,workspace,data,runs,register,fresh_run,source,write)
     if campaign is None:raise ValueError('Complete46-family audit and fresh staged HEMIT evidence required')
+    qualified=integrate_final(workspace,runs,source)
+    original=integrate_original_final(workspace,runs,source)
+    qualified['run_updates'].update(original['run_updates'])
+    qualified['evaluations'].extend(original['evaluations'])
+    qualified['policy']['new_ranked_evaluations']+=original['policy'].get('new_ranked_evaluations',0)
+    qualified['policy']['qualified_original_models']=len(original['run_updates'])
+    for rid,updates in qualified['run_updates'].items():runs[rid].update(updates)
+    for item in qualified['evaluations']:
+        run=runs[item['run_id']];evaluation=item['evaluation']
+        run['evaluations']=[e for e in run['evaluations']if e['id']!=evaluation['id']]+[evaluation]
+    for row in campaign['rows']:
+        run=runs.get(row.get('run_id'))
+        if run and run.get('training_complete') and run.get('evaluation_complete'):
+            row.update(status='evaluated',training_complete=True,evaluated=True,step=run.get('last_step'))
+            if row.get('run_id') in qualified['run_updates']:
+                run.update(scheduler_status='COMPLETED',scheduler_reason=None)
+                for job in data.get('gpu_activity',{}).get('jobs',[]):
+                    if job.get('run_id')==run['id']:job.update(status='COMPLETED',reason=None)
+    campaign['counts']=dict(Counter(row['status']for row in campaign['rows']))
+    campaign['completed_models']=campaign['counts'].get('evaluated',0)
+    campaign['unfinished_models']=sum(row['status']!='evaluated'and bool(row['run_id'])for row in campaign['rows'])
+    campaign['final_result_policy']=qualified['policy']
+    data['hemit_campaign']=campaign;write(out/'data/hemit-dataset.json',campaign)
+    write(out/'data/gpu-activity.json',data.get('gpu_activity',{}))
     preserved=0
     for run in published['runs']:
         require=next((r for r in runs.values()if r['id']==run['id']),None)
@@ -50,10 +77,14 @@ def refresh(site,workspace):
                      datasets=sorted({e['dataset']for r in mine for e in r['evaluations']if e.get('rankable')}))
     data['audit']['refresh_observed_utc']=campaign['snapshot']
     write(out/'data/index.json',data)
+    if qualified['policy'].get('new_ranked_evaluations',0):
+        keys=sorted(data['metrics'])
+        write_csv(out/'downloads/results.csv',['run_id','model','dataset','marker','split','protocol','tiles','rankable','training_hours']+keys,
+            ([r['id'],r['name'],e['dataset'],e['marker'],e['split'],e['protocol'],e['n'],e['rankable'],r.get('training_hours')]+[e['metrics'].get(k)for k in keys]for r in rows for e in r['evaluations']))
     scope=apply_policy(out)
     if scope['run_records']!=len(rows):raise ValueError('New HEMIT submission lacks explicit publication-policy review')
     report=dict(schema='hemit-execution-refresh-v1',captured_utc=campaign['snapshot'],exported_utc=datetime.now(timezone.utc).isoformat(),
-        all_previously_published_rankable_evaluation_payloads_preserved=preserved,new_scores=0,
+        all_previously_published_rankable_evaluation_payloads_preserved=preserved,new_scores=qualified['policy'].get('new_ranked_evaluations',0),
         additional_submitted_run_records=sorted(set(runs)-original_ids),catalog_methods_accounted=len(campaign['rows']),sources=sources)
     write(out/'data/hemit-expansion-reconciliation.json',report)
     print(json.dumps(dict(preserved_rankable_evaluations=preserved,catalog_methods=len(campaign['rows']),submitted_models=campaign['model_families'],counts=campaign['counts'])))

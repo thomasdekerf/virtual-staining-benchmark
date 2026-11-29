@@ -398,7 +398,7 @@
       ]
     },
     "pasb": {
-      "title": "PASB: Pathology-aware Schrödinger bridge for virtual immunohistochemical staining",
+      "title": "PASB: Pathology-aware Schr\u00f6dinger bridge for virtual immunohistochemical staining",
       "url": "https://www.sciencedirect.com/science/article/pii/S1361841525004153",
       "status": "paper_verified",
       "publication_type": "peer_reviewed",
@@ -493,7 +493,7 @@
       ]
     },
     "i2sb": {
-      "title": "I²SB: Image-to-Image Schrödinger Bridge",
+      "title": "I\u00b2SB: Image-to-Image Schr\u00f6dinger Bridge",
       "url": "https://proceedings.mlr.press/v202/liu23ai.html",
       "code_url": "https://github.com/NVlabs/I2SB",
       "status": "paper_verified",
@@ -811,7 +811,24 @@
     "hemit_dataset__i2imamba_seed42",
     "hemit_dataset__palette_seed42",
     "hemit_dataset__pix2pixhd_seed42",
-    "hemit_dataset__pyramid_seed42"
+    "hemit_dataset__pyramid_seed42",
+    "hemit_dataset__cyclegan_seed42",
+    "hemit_dataset__dclgan_seed42",
+    "hemit_dataset__stable_seed42",
+    "hemit_dataset__asp_seed42",
+    "hemit_dataset__implicitstainer_seed42",
+    "hemit_dataset__miphei_vit_seed42",
+    "hemit_dataset__diffvs_seed42",
+    "hemit_dataset__dvst_seed42",
+    "hemit_dataset__histdist_seed42",
+    "hemit_dataset__dgr_seed42",
+    "hemit_dataset__pd_unist_seed42",
+    "hemit_dataset__stainexpert_seed42",
+    "hemit_dataset__mcs_stain_seed42",
+    "hemit_dataset__cssp2p_seed42",
+    "hemit_dataset__munit_seed42",
+    "hemit_dataset__u_gat_it_seed42",
+    "hemit_dataset__stargan_v2_seed42"
   ],
   "excluded_runs": {
     "priority_pyramid_orion_production_job1383267": {
@@ -1179,8 +1196,11 @@
     "architecture_expansion_20261123": "Published Pix2PixHD (CVPR2018), Uformer-B (CVPR2022), DCLGAN (CVPRW/NTIRE2021), and I2SB (ICML2023) are conventional RGB staining adaptations on frozen HER2Match and BCI HER2 fields. Full native author capacities and defining objectives are retained; actual four-GPU positive-LR learned-update/resume proofs and nine-field independent validation are mandatory. DCL requires both G/D/projection directions and three optimizers; I2SB requires online+EMA updates and verified initialization; Pix2PixHD requires fixed verified VGG19. Queued or merely registered recipes carry no invented score. Diagnostic controls and additional variants are not approved implicitly.",
     "hemit_numerical_dataset_20261126": "Eight explicitly named conventional H&E-to-numerical-mIF adaptations on frozen HEMIT author fields. Separate from ORION reverse translation and the HEMIT model identity. Four-GPU full-width positive-LR update/resume gates, source/config/checkpoint/manifest hashes and native-horizon plus fresh patience proof required. Six selected-checkpoint full VAL630/TEST945 reports are final; BBDM/I2SB remain unranked. Canonical DAPI/CD3/panCK uint8/255 storage normalization is not physical calibration; no patient-disjoint, RGB Lab/DAB, clinical, per-tile distribution or uncertainty claims. Parent first-pass results are replaced only by qualified final child records with deduplicated parent history and allocations. PRECISE is user-deferred and not an active objective.",
     "bci_coverage_and_finland_plateau_20261126": "Six explicit BCI HER2 author-model adaptations inherit unchanged frozen source and native scientific configurations from reviewed HER2Match implementations; each requires its own actual BCI four-GPU learned-update/resume gate. Five complete full585VAL/977TEST selected-checkpoint reports are source/manifest/checkpoint bound; HAT remains unranked. Separately record the unfinished original constant-LR Finland BBDM continuation after100k, binding real online/EMA/optimizer resume and original selected checkpoint preservation. Its parent full profile is scored separately; an unfinished extension has no inferred score.",
-    "hemit_expansion_20261127_v1": "Seven explicit conventional HEMIT numerical fluorescence adaptations: Restormer, SwinIR, HAT-L, I2I-Mamba, Palette, Pix2PixHD and Pyramid Pix2Pix. Full native architecture and defining losses retained. Source4c8eaa92 and campaign9554f2f8 independently reviewed; per-method four-H200 learned-update/resume and nine-field recomputation checks precede production. Native80k-update or200-epoch minima plus fresh validation patience at positive LR, original2000-step Palette sampler and declared online selection with native EMA maintained. No scores follow from registration/submission; full VAL630/TEST945 evidence is mandatory."
+    "hemit_expansion_20261127_v1": "Seven explicit conventional HEMIT numerical fluorescence adaptations: Restormer, SwinIR, HAT-L, I2I-Mamba, Palette, Pix2PixHD and Pyramid Pix2Pix. Full native architecture and defining losses retained. Source4c8eaa92 and campaign9554f2f8 independently reviewed; per-method four-H200 learned-update/resume and nine-field recomputation checks precede production. Native80k-update or200-epoch minima plus fresh validation patience at positive LR, original2000-step Palette sampler and declared online selection with native EMA maintained. No scores follow from registration/submission; full VAL630/TEST945 evidence is mandatory.",
+    "hemit_expansion_20261129_v2": "Fourteen explicit HEMIT numeric-mIF adaptations retain defining native objectives/assets/full capacities, four-H200 native learned/resume gates and full630VAL945TEST after native minima plus fresh validation patience. Sourcef88be5f1 and campaign9ec4a032 independently reviewed, including exact rank-local StainExpert routing-state persistence. Grade/chromogen supervision is never fabricated. No score follows from submission.",
+    "hemit_expansion_20261129_catalog": "Native full MUNIT, U-GAT-IT light=False and StarGANv2 AFHQ/no-face-FAN variant; all content/style/G/D/F/E/EMA branches and native optimizer schedules retained. Source d6a41bd8/campaign a4964ab9 independently reviewed. Native1M/1M/100k references then fresh patience; U-GAT has an explicit5%-LR continuation only after native1M schedule. Fixed preregistered Gaussian evaluation latent for MUNIT/StarGAN; no heldout reference conditioning. Real4GPU gates/full630VAL945TEST required; no invented score. U-GAT storage dependency adds no GPU percentage cap.",
+    "hemit_expansion_20261129_cycle_fix": "CycleGAN source23740b16/campaign6e6446d4 independently reviewed as isolated replacement of failed unscored v2 first-step technical check1684012_0. Only metadata tensor fingerprinting uses raw bytes to support BF16; native model/trainer/objective/precision/seed/horizon unchanged. Failed evidence retained and bound in registry; new four-H200 gate required before production. Replacement adds no logical family and cannot replace a scored trial."
   },
-  "reviewed_date": "2026-11-28",
+  "reviewed_date": "2026-11-29",
   "schema": "published-model-policy-v1"
 }

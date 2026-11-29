@@ -4,9 +4,9 @@
 
 A static benchmark for delivered virtual staining models across ORION CRC, BCI, MIST, IHC4BC, Finland mouse prostate, DermaRepo human skin, HER2Match and HEMIT.
 
-The 28 November 2026 snapshot contains **307 public run records and 622 ranked
+The 29 November 2026 snapshot contains **324 public run records and 634 ranked
 dataset/split results across eight datasets**. Every previously published ranked
-evaluation retains its complete payload. HEMIT now has15 submitted model families
+evaluation retains its complete payload. HEMIT now has32 submitted model families
 and an explicit decision for all46 catalog methods. Unfinished training remains
 unranked.
 
@@ -28,19 +28,20 @@ The 19 November refresh preserves every previously published ranked result and a
 
 ## Published architecture expansion
 
-The 28 November HEMIT expansion adds Restormer, SwinIR, HAT, I2I-Mamba, Palette,
-Pix2PixHD and Pyramid Pix2Pix to the original eight. The interactive HEMIT panel
-accounts for all46 catalog entries:29 compatible implementations, six further
+The HEMIT expansion adds24 models to the original eight, including native MUNIT,
+U-GAT-IT, StarGAN v2, DCLGAN, diffusion, transformer and state-space methods.
+The interactive HEMIT panel accounts for all46 catalog entries:32 compatible implementations, three further
 integrations and eleven supervision/source blockers. Search and status filters
 expose every decision. Actual submissions, GPU readiness checks, production and
 final evaluations remain distinct. Four-H200 jobs have no extra array concurrency
-cap. Each new run retains its native architecture/objectives, a native reference
+cap. U-GAT-IT has an explicit checkpoint-space dependency on completed HistDiST
+and MiPHEI-ViT jobs. Each new run retains its native architecture/objectives, a native reference
 horizon followed by fresh validation patience, and complete resume state.
 
-The 26 November refresh adds the **HEMIT dataset**, separate from the HEMIT
-model and ORION's reverse translation task. Six native-horizon-qualified methods
-have complete 630-field validation and 945-field test results; BBDM and I²SB
-retain unranked progress. All eight include full deduplicated parent/continuation
+The **HEMIT dataset** is separate from the HEMIT model and ORION's reverse
+translation task. Twelve native-horizon-qualified methods have complete
+630-field validation and 945-field test results, including BBDM, I²SB,
+Restormer, I2I-Mamba, Pix2PixHD and Pyramid Pix2Pix. Original runs include deduplicated parent/continuation
 histories. Numerical DAPI/CD3/panCK channels use exact released uint8/255 storage
 scaling, without physical fluorescence calibration or a patient-disjoint claim.
 Channel PCC exposes its defined/total field counts. This cohort excludes RGB
@@ -119,8 +120,11 @@ For a HEMIT execution-only update, first run the workspace's
 `artifacts/hemit_expansion_20261127/stage_website_evidence.py`. Then run
 `tools/refresh_hemit_expansion.py`, `tools/build_visual_summary.py` and
 `tools/validate_data.py` using the build environment. This path verifies every
-existing ranked evaluation verbatim and adds only source-bound execution records;
-it does not infer final scores from training logs.
+existing ranked evaluation verbatim. The metadata-only final importers verify
+native training adequacy, actual four-GPU resume gates and complete selected
+checkpoint reports before adding new scores. Training logs alone never qualify
+an evaluation. The current dedicated build environment is the workspace's
+`artifacts/website_update_20261126/qa_env/bin/python` (Python3.14).
 
 `--quick` skips TensorBoard/media extraction for a first preview. `--reuse-curves` may be used after presentation or exporter changes **only if the raw TensorBoard snapshot is unchanged**. It reuses the full exported scalar CSVs, not the downsampled chart data. Dense display curves contain at most 700 points; full measurements remain downloadable.
 
