@@ -193,7 +193,15 @@ test('completed SwinIR joins the source-reviewed native comparison cohorts', asy
   const index=JSON.parse(await readFile(new URL('../dist/data/index.json',import.meta.url),'utf8'));
   const groups=buildProfileCohorts(index);
   for(const run of index.runs.filter(r=>r.model==='swinir'))for(const e of run.evaluations.filter(e=>e.rankable&&e.split==='test')){
-    assert.ok(e.comparison_protocol_review_sha256,'SwinIR metric source equivalence is unbound');
+    if(e.dataset==='hemit_dataset'){
+      // HEMIT has its own exact numerical fluorescence protocol. Its importer
+      // binds source equality directly, rather than the breast wording alias.
+      assert.equal(e.source_sha256,'4c8eaa9203309c284410f8b8535cdcf9c324203c5a6eb14f6d0bf87034a02c4d');
+      assert.equal(e.comparison_protocol,e.protocol);
+      assert.ok(run.sources.some(s=>s.file==='artifacts/hemit_expansion_20261127/review/independent_source_review.json'
+        &&s.sha256==='8a81567a47bf799ece0294ac625be181986b49fc7aa2e89e0f8ccc05cc413550'),
+        'HEMIT SwinIR source/metric/geometry equivalence is unbound');
+    }else assert.ok(e.comparison_protocol_review_sha256,'SwinIR metric source equivalence is unbound');
     const group=groups.find(g=>g.entries.some(entry=>entry.run.id===run.id&&entry.evaluation.id===e.id));
     assert.ok(group,'SwinIR was isolated from its compatible cohort');
     const models=new Set(group.entries.map(entry=>entry.run.model));

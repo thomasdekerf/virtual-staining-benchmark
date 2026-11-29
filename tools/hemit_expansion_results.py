@@ -102,6 +102,11 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
         run=runs.get(rid)
         task_record=submitted.get(model)
         reason=decision.get('reason',decision.get('eligibility_reason',''))
+        if model=='u_frame' and state.get('uframe_data_preparation',{}).get('state')=='FAILED_PHYSICAL_GRID_AUDIT' and not task_record:
+            prep=state['uframe_data_preparation']
+            observation=bound(workspace,prep,'observation','observation_sha256')
+            bindings.append(source(observation,'Actual TRAIN-only U-Frame physical-region preparation failure'))
+            reason='The author trainer was recovered and the native adapter passed CPU checks. Preparation read all 3,717 TRAIN fields, but its physical-region overlap audit did not pass. Source/target geometry diagnosis is ongoing before training can start.'
         eligible=decision.get('runnable_HEMIT',False) or bool(task_record)
         status='preparing' if eligible else 'integrating' if decision['classification']=='integration' else 'blocked'
         job=None;production=False
@@ -131,6 +136,8 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             curve_axis=task.get('curve_axis', 'iteration' if catalog else 'epoch' if task['trainer'] in {'virtual_staining.train_pyramid','virtual_staining.train_uframe'} else 'step')
             if newly_integrated:
                 reason='Native published architecture and complete objectives added and independently reviewed; real four-GPU training/resume checks precede production. '+('Evaluation uses a fixed preregistered latent without target-reference conditioning.' if model in {'munit','stargan_v2'} else 'Deterministic source-only evaluation without target-reference conditioning.')
+                if model=='registain':
+                    reason+=' The HEMIT adaptation uses three H&E input channels and three numerical fluorescence targets; the paper uses two autofluorescence input channels and an H&E target.'
                 meta=next(m for m in data['models'] if m['id']==model)
                 meta['implementation']='Full native published implementation; HEMIT training submitted'
                 meta['notes']=reason
@@ -152,6 +159,9 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             if task_record.get('storage_dependency'):
                 run['storage_dependency']=task_record['storage_dependency']
                 reason+=' '+task_record['storage_dependency']['reason']
+            if model=='u_frame' and q.get('state')=='PENDING' and 'JobHeldUser' in q.get('reason',''):
+                reason+=' Full TRAIN data preparation passed. This four-GPU submission is held until fresh shared checkpoint-storage admission passes; production training has not started.'
+                run['notes']=reason
             status='evaluated' if previously_final else 'checking' if q.get('state')=='RUNNING' else 'queued'
         if run is not None and status!='evaluated' and job:
             q=queue.get(job,{})
@@ -163,6 +173,16 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             if 'failure.json'in files and q.get('state')!='RUNNING':status='failed';reason=read(files['failure.json']).get('error','Native training check failed; diagnosis required')
             if launch.get('phase') in {'failed','evaluation_failed'} and q.get('state') not in {'RUNNING','PENDING'}:
                 status='failed';reason='The native controller recorded a failure; its saved job log requires diagnosis.'
+            numerical=next((f for f in state.get('operational_failures',[]) if f.get('model')==model
+                and f.get('state')=='NUMERICAL_FAILURE_RECURRED_AFTER_SINGLE_CONTROLLED_RETRY'),None)
+            if numerical and status=='failed':
+                proof_path=bound(workspace,numerical,'failure_observation','failure_observation_sha256')
+                reason='MUNIT hit a nonfinite generator gradient again after 13,300 updates. Its valid 13,000-update resume checkpoint is preserved. Further unchanged retries have stopped while the numerical cause is investigated.'
+                run['notes']=reason
+                run['failure_diagnosis']=dict(kind='recurrent_nonfinite_generator_gradient',last_finite_logged_step=13300,
+                    failure_step_window_inclusive=numerical['failure_step_window_inclusive'],safe_resume_checkpoint_step=13000,
+                    further_unchanged_retries_stopped=True,numerical_cause_identified=False)
+                run['sources']=run.get('sources',[])+[source(proof_path,'Actual recurrent MUNIT failure log and preserved production checkpoint evidence')]
             run.update(state={'training':'Training','checking':'Training readiness check','queued':'Queued','failed':'Failed / diagnosis pending'}[status],
                        scheduler_status=q.get('state','Not in active queue'),scheduler_reason=q.get('reason'),
                        training_job=job,status_as_of=captured,live_status=saved,training_complete=False,evaluation_complete=False)

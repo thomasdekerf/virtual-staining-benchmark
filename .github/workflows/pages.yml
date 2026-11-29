@@ -31,6 +31,8 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_publication_policy.py'
           python3 -m unittest discover -s tools -p 'test_hemit_dataset_results.py'
           python3 -m unittest discover -s tools -p 'test_hemit_expansion_final.py'
+          python3 -m unittest discover -s tools -p 'test_hemit_registain_final.py'
+          python3 -m unittest discover -s tools -p 'test_hemit_uframe_final.py'
           python3 -m unittest discover -s tools -p 'test_hemit_original_final.py'
           python3 -m unittest discover -s tools -p 'test_runnable_results.py'
       - name: Check exploratory chart semantics
