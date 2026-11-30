@@ -32,7 +32,11 @@ def queue_rows(snapshot):
     rows={}
     for line in snapshot['queue']['stdout'].splitlines():
         row=line.split('|');require(len(row)>=7,'Malformed actual scheduler row')
-        rows[row[0]]=dict(state=scheduler_code(row[2]),reason=row[4],name=row[1])
+        require(row[0]not in rows,'Duplicate actual scheduler identity')
+        gpu_counts=[int(parts[-1])for item in row[5].split(',')if (parts:=item.split(':'))[0]in {'gres/gpu','gpu'}and parts[-1].isdigit()]
+        require(len(gpu_counts)<=1,'Ambiguous actual GPU resource count')
+        rows[row[0]]=dict(state=scheduler_code(row[2]),reason=row[4],name=row[1],
+            gpus=gpu_counts[0]if gpu_counts else None,nodes=row[6])
     return rows
 
 
@@ -45,7 +49,7 @@ def apply_status(run,target,snapshot,queue,recipe_check=digest):
     if cfg_row.get('exists'):
         require(HEX.fullmatch(cfg_row.get('sha256','')) and hashlib.sha256(cfg_row['text'].encode()).hexdigest()==cfg_row['sha256'],'Actual configuration SHA differs')
         cfg=yaml.safe_load(cfg_row['text'])
-        require(cfg['model']['name']=={'hat':'hat_l'}.get(target['model'],target['model']) and recipe_check(cfg)==run['scientific_config_sha256'],'Current recipe differs from the reviewed public run')
+        require(cfg['model']['name']=={'hat':'hat_l','i2imamba':'i2i_mamba'}.get(target['model'],target['model']) and recipe_check(cfg)==run['scientific_config_sha256'],'Current recipe differs from the reviewed public run')
     if source:
         require(source.get('source_sha256')==run['source_sha256'] and source.get('scientific_config_sha256')==run['scientific_config_sha256']
             and source.get('model')==target['model'] and source.get('world_size')==4,'Current native source/recipe/world/model binding differs')

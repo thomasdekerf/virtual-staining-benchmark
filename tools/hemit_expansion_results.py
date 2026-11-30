@@ -146,6 +146,7 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                     original_jobs['bbdm']=bbdm_candidates[0]
     rows=[];hemit_jobs=[]
     for model in names:
+        if model not in decisions:continue  # Separate reviewed cohorts retain their own dataset scope.
         decision=decisions[model]
         rid=f'hemit_dataset__{model}_seed42'
         run=runs.get(rid)

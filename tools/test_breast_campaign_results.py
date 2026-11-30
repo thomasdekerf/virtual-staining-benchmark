@@ -201,4 +201,210 @@ class BreastCampaignControls(unittest.TestCase):
             self.assertEqual(exported['runs'][1],other)
 
 
+class SealedObservationTests(unittest.TestCase):
+    def test_next_poll_cannot_change_a_published_observation(self):
+        from refresh_breast_campaigns import sealed_snapshot
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp);pointer=root/'live_status.json';pointer.write_text('{"queue":"first"}\n')
+            first=sealed_snapshot(pointer,root);pointer.write_text('{"queue":"second"}\n');second=sealed_snapshot(pointer,root)
+            self.assertNotEqual(first,second);self.assertEqual(first.read_text(),'{"queue":"first"}\n')
+            first.write_text('changed')
+            pointer.write_text('{"queue":"first"}\n')
+            with self.assertRaises(ValueError):sealed_snapshot(pointer,root)
+
+
+def architecture_fixture(root):
+    import breast_architecture_status as native
+    (root/'configs').mkdir();tasks=[]
+    for i,(model,dataset,marker)in enumerate(sorted(native.TUPLES)):
+        counts={'train':100,'val':20,'test':30}
+        cfg={'model':{'name':{'i2imamba':'i2i_mamba'}.get(model,model)},'data':{'datasets':[dataset],'marker':marker},
+            'train':{'max_seconds':0},'paired_protocol':{'split_counts':counts},'breast_protocol':{'status':'untrained'}}
+        path=root/'configs'/f'{model}_{dataset}_{marker}.yml';path.write_text(yaml.safe_dump(cfg))
+        tasks.append(dict(index=i,model=model,dataset=dataset,marker=marker,source_sha256=native.SOURCE,per_task_gpus=4,fresh_from_scratch=True,
+            config='/remote/'+path.name,config_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),scientific_config_sha256=native.native_digest(cfg),
+            public_run_id=f'breast_native__{model}_{dataset}_{marker}_20261130',full_split_counts=counts,native_minimum={'horizon':80000,'patience':8},run_dir='/remote/runs/'+path.stem))
+    plan=root/'campaign.json';plan.write_text(json.dumps(dict(tasks=tasks,source_sha256=native.SOURCE,controller_sha256='c'*64,world_size=4,clinical_grade_labels_used=False,test_used_for_selection=False,marker_pooling=False)))
+    campaign_sha=hashlib.sha256(plan.read_bytes()).hexdigest()
+    review=root/'review.json';review.write_text(json.dumps(dict(passed=True,campaign_sha256=campaign_sha,source_sha256=native.SOURCE,controller_sha256='c'*64)))
+    release=root/'release.json';release.write_text(json.dumps(dict(source_sha256=native.SOURCE,campaign_sha256=campaign_sha,released_utc='2026-11-30T10:00:00Z',task_job_ids=[f'5000_{i}'for i in range(24)])))
+    return native,plan,review,release,campaign_sha
+
+
+class ArchitectureStatusTests(unittest.TestCase):
+    def test_exact24_requires_released_distinct_jobs_and_all_tuples(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            native,plan,review,release,sha=architecture_fixture(Path(tmp))
+            with patch.object(native,'CAMPAIGN',sha):
+                rows=native.reviewed(plan,review,release);self.assertEqual(len(rows),24)
+                original=json.loads(release.read_text())
+                for change in ['unreleased','duplicate','wrong_index']:
+                    value=copy.deepcopy(original)
+                    if change=='unreleased':value.pop('released_utc')
+                    elif change=='duplicate':value['task_job_ids'][1]=value['task_job_ids'][0]
+                    else:value['task_job_ids'][1]='5000_99'
+                    release.write_text(json.dumps(value))
+                    with self.subTest(change=change),self.assertRaises(ValueError):native.reviewed(plan,review,release)
+                release.write_text(json.dumps(original))
+                value=json.loads(plan.read_text());value['tasks'][1].update({k:value['tasks'][0][k]for k in ['model','dataset','marker']});plan.write_text(json.dumps(value))
+                newsha=hashlib.sha256(plan.read_bytes()).hexdigest()
+                for path in [review,release]:
+                    value=json.loads(path.read_text());value['campaign_sha256']=newsha;path.write_text(json.dumps(value))
+                with patch.object(native,'CAMPAIGN',newsha),self.assertRaisesRegex(ValueError,'tuples'):native.reviewed(plan,review,release)
+
+    def test_queued_architectures_never_copy_or_create_ranked_results(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            native,plan,review,release,sha=architecture_fixture(Path(tmp))
+            with patch.object(native,'CAMPAIGN',sha):rows=native.reviewed(plan,review,release)
+            data={'models':[{'id':m,'name':m}for m in ['uformer','swinir','i2imamba']]}
+            snapshot={'captured_utc':'2026-11-30T10:00:00Z','targets':[dict(run_dir=b['task']['run_dir'],job_id=b['job'],model=b['task']['model'],dataset=b['task']['dataset'],marker=b['task']['marker'],metadata={})for b in rows.values()],
+                'accounting':{'returncode':0,'stdout':''}}
+            queue={b['job']:dict(state='PENDING',reason='Resources')for b in rows.values()}
+            results=native.integrate(data,{},snapshot,queue,rows)
+            self.assertEqual(len(results),24);self.assertTrue(all(not r['evaluations']and not r['native_adequacy_verified']for r in results))
+            first=results[0];first['evaluations']=[{'rankable':True,'metrics':{'fake':999}}]
+            with self.assertRaisesRegex(ValueError,'authorize final scores'):native.integrate(data,{first['id']:first},snapshot,queue,rows)
+
+    def test_native_mamba_model_alias_matches_actual_source_configuration(self):
+        run,target,snapshot=fixture(queue='RUNNING');target['model']='i2imamba';run['model']='i2imamba'
+        cfg={'model':{'name':'i2i_mamba'},'data':{'datasets':['BCI']},'train':{'max_seconds':12},'breast_protocol':{'status':'production'}}
+        text=yaml.safe_dump(cfg);target['metadata']['config.yml'].update(text=text,sha256=hashlib.sha256(text.encode()).hexdigest())
+        target['metadata']['training_source.json']['data'].update(model='i2imamba',scientific_config_sha256=digest(cfg));run['scientific_config_sha256']=digest(cfg)
+        apply_status(run,target,snapshot,queue_rows(snapshot));self.assertTrue(run['execution_active'])
+        cfg['model']['name']='i2imamba';text=yaml.safe_dump(cfg);target['metadata']['config.yml'].update(text=text,sha256=hashlib.sha256(text.encode()).hexdigest())
+        with self.assertRaises(ValueError):apply_status(run,target,snapshot,queue_rows(snapshot))
+
+
+class GPUActivityTests(unittest.TestCase):
+    def test_appends_missing_jobs_deduplicates_and_preserves_capacity_timestamp(self):
+        from refresh_breast_campaigns import update_gpu_activity
+        previous={'job':'1','run_id':'old','model':'unet','dataset':'HEMIT','status':'RUNNING','gpus':4,'kind':'training'}
+        data={'gpu_activity':{'snapshot':'old','partition':{'snapshot':'capacity-old','allocated_gpus':100},'jobs':[previous,copy.deepcopy(previous)]}}
+        before=copy.deepcopy(data['gpu_activity']['partition']);snapshot={'captured_utc':'new'}
+        updates={'new':{'id':'new','model':'sheafstain','datasets':['MIST'],'marker':'ER','scheduler_status':'RUNNING','training_job':'2','execution_active':True,'execution_phase':'production_training'}}
+        queue={'1':{'state':'RUNNING','reason':'node1','gpus':4},'2':{'state':'RUNNING','reason':'node2','gpus':4}}
+        result=update_gpu_activity(data,updates,snapshot,queue)
+        self.assertEqual(len(result['jobs']),2);self.assertEqual(result['own_training_gpus'],8)
+        self.assertEqual(result['partition'],before);self.assertEqual(result['partition_snapshot'],'capacity-old');self.assertEqual(result['snapshot'],'new')
+
+    def test_stale_failed_and_completing_jobs_never_count_as_useful_training(self):
+        from refresh_breast_campaigns import update_gpu_activity
+        data={'gpu_activity':{'jobs':[dict(job='old',run_id='old',status='RUNNING',gpus=4),dict(job='bad',run_id='bad',status='FAILED',gpus=4)]}}
+        updates={rid:dict(id=rid,model='hat',datasets=['BCI'],training_job=rid,scheduler_status=state,execution_active=active,execution_phase=phase)for rid,state,active,phase in [('cg','COMPLETING',False,'failed'),('failed','RUNNING',False,'failed'),('pending','PENDING',True,'production_training')]}
+        queue={rid:dict(state=state,reason='observed',gpus=4)for rid,state in [('cg','COMPLETING'),('failed','RUNNING'),('pending','PENDING'),('bad','RUNNING')]}
+        result=update_gpu_activity(data,updates,{'captured_utc':'new'},queue)
+        self.assertEqual(result['own_training_gpus'],0);self.assertEqual(result['own_running_training_jobs'],0)
+        self.assertEqual(next(j for j in result['jobs']if j['job']=='old')['status'],'NOT_CAPTURED')
+        failed=next(j for j in result['jobs']if j['job']=='failed')
+        self.assertEqual(failed['status'],'FAILED');self.assertEqual(failed['scheduler_status'],'RUNNING')
+
+    def test_auxiliary_evaluation_counts_separately_without_adding_a_model(self):
+        from refresh_breast_campaigns import update_gpu_activity
+        data={'runs':[{'id':'model'}]};before=copy.deepcopy(data['runs'])
+        result=update_gpu_activity(data,{}, {'captured_utc':'new'},{'eval':dict(state='RUNNING',reason='node',gpus=4)},
+            [dict(job='eval',run_id='model',model='palette',dataset='BCI',gpus=4,status='RUNNING',kind='held-out evaluation',auxiliary_evaluation=True,logical_models_added=0)])
+        self.assertEqual(result['own_training_gpus'],0);self.assertEqual(result['own_evaluation_gpus'],4);self.assertEqual(data['runs'],before)
+
+    def test_current_queue_duplicates_and_wrong_native_gpu_count_reject(self):
+        run,target,snapshot=fixture();snapshot['queue']['stdout']*=2
+        with self.assertRaisesRegex(ValueError,'Duplicate'):queue_rows(snapshot)
+        from refresh_breast_campaigns import update_gpu_activity
+        update={'r':dict(id='r',model='hat',datasets=['BCI'],training_job='job',scheduler_status='RUNNING',execution_active=True)}
+        with self.assertRaisesRegex(ValueError,'four-GPU'):update_gpu_activity({},update,{'captured_utc':'new'},{'job':dict(state='RUNNING',reason='node',gpus=2)})
+
+
+class HistoricalObservationAliasTests(unittest.TestCase):
+    def test_original_mutable_source_alias_resolves_only_to_matching_archive(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp);site=root/'site';out=site/'dist';(out/'data/runs').mkdir(parents=True)
+            run,target,snapshot=fixture();archive=root/'artifacts/breast_gaps_20261130/live_status_earlier.json';archive.parent.mkdir(parents=True);archive.write_text('old immutable observation')
+            oldsha=hashlib.sha256(archive.read_bytes()).hexdigest();run['sources']=[dict(file='artifacts/breast_gaps_20261130/live_status.json',sha256=oldsha)]
+            data={'runs':[run],'models':[{'id':'hat'}],'metrics':{},'snapshot':'old'}
+            (out/'data/index.json').write_text(json.dumps(data));(out/'data/runs'/f'{RID}.json').write_text(json.dumps(run));path=root/'snapshot.json';path.write_text(json.dumps(snapshot))
+            with patch('refresh_breast_campaigns.subprocess.check_output',return_value=json.dumps(data).encode()):refresh(site,root,path)
+            actual=json.loads((out/'data/runs'/f'{RID}.json').read_text())
+            self.assertIn(dict(file=str(archive.relative_to(root)),sha256=oldsha),actual['sources'])
+            self.assertEqual(actual['evaluations'],run['evaluations'])
+
+
+def continuation_fixture(root):
+    import legacy_breast_status as native
+    from native_breast_status import native_digest
+    (root/'configs').mkdir();tasks=[];resources=[]
+    for i,(model,dataset,marker)in enumerate([('hat','BCI','HER2'),('i2sb','HER2Match','HER2'),('palette','HER2Match','HER2')]):
+        ident=f'{model}_{dataset}_{marker}';parent={'path':'/old/'+ident+'/last.pt','sha256':'a'*64};selected={'path':'/old/'+ident+'/best.pt','sha256':'b'*64}
+        minimum={'kind':'updates','horizon':80000,'patience':8,'guard_field':'warmup_checks'if model=='i2sb'else'warmup_steps'}
+        cfg={'model':{'name':'hat_l'if model=='hat'else model},'data':{'datasets':[dataset],'marker':marker,'crop_size':256,'unpaired':False},
+            'train':{'max_steps':80000,'max_seconds':0,'until_plateau':True,'min_lr_ratio':.05},
+            'validation':{'weights':'ema'if model=='i2sb'else'online','early_stopping':{'enabled':True,'patience':8,'warmup_steps':80001,'warmup_checks':40}},
+            'paired_protocol':{'split_counts':native.COUNTS[dataset],'native_schedule_continuation':{'minimum':minimum}},'breast_protocol':{'split_counts':native.COUNTS[dataset]},
+            'native_continuation':{'parent_checkpoint':parent,'parent_selected_checkpoint':selected,'parent_run_dir':'/old/'+ident,'parent_step':24000,
+                'old_parent_files_readonly':True,'legacy_rng_boundary_disclosed':model!='i2sb','historical_rng_trajectory_reconstructed':model=='i2sb'}}
+        path=root/'configs'/(ident+'.yml');path.write_text(yaml.safe_dump(cfg));job=f'{8000+i}_{i}'
+        tasks.append(dict(index=i,id=ident,model=model,dataset=dataset,marker=marker,source_sha256=native.SOURCE,per_task_gpus=4,
+            config=native.ROOT+'/configs/'+path.name,config_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),scientific_config_sha256=native_digest(cfg),
+            code_dir=native.ROOT+'/code',run_dir=native.ROOT+'/runs/'+ident,smoke_run=native.ROOT+'/technical_gates/'+model,
+            public_run_id=f'breast_native_continuation__{model}_{dataset}_HER2_20261130',full_split_counts=native.COUNTS[dataset],
+            parent_checkpoint=parent,parent_selected_checkpoint=selected,parent_run_dir='/old/'+ident,parent_step=24000,
+            fresh_from_scratch=False,legacy_rng_boundary_disclosed=model!='i2sb'))
+        resources.append(dict(job=job,task=ident,fields={'NumCPUs':'96','CPUs/Task':'96','MinMemoryCPU':'7712M','Command':native.ROOT+'/train.slurm',
+            'Requeue':'1','NumNodes':'1','NumTasks':'1','ReqTRES':'cpu=96,node=1,gres/gpu=4'}))
+    plan=root/'campaign.json';plan.write_text(json.dumps(dict(tasks=tasks,source_sha256=native.SOURCE,remote_root=native.ROOT,world_size=4,test_used_for_selection=False,original_parent_files_preserved=True)))
+    digest=hashlib.sha256(plan.read_bytes()).hexdigest();review=root/'review.json';review.write_text(json.dumps(dict(native.BINDINGS,passed=True,source_sha256=native.SOURCE,campaign_sha256=digest)))
+    release=root/'release.json';release.write_text(json.dumps(dict(source_sha256=native.SOURCE,campaign_sha256=digest,released_utc='2026-11-30T10:00:00Z',
+        storage_admission={'passed':True},parent_quiescence={'passed':True},task_job_ids=[r['job']for r in resources],actual_held_resource_review=resources,arrays=[{}, {}, {}])))
+    return native,plan,review,release,digest
+
+
+class ContinuationStatusTests(unittest.TestCase):
+    def test_three_released_native_lineages_require_storage_and_quiescent_parents(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            native,plan,review,release,digest=continuation_fixture(Path(tmp))
+            with patch.object(native,'CAMPAIGN',digest):
+                rows=native.reviewed(plan,review,release);self.assertEqual(len(rows),3)
+                original=json.loads(release.read_text())
+                for field in ['storage_admission','parent_quiescence']:
+                    value=copy.deepcopy(original);value[field]['passed']=False;release.write_text(json.dumps(value))
+                    with self.subTest(field=field),self.assertRaises(ValueError):native.reviewed(plan,review,release)
+                release.write_text(json.dumps(original))
+                value=json.loads(plan.read_text());value['tasks'][0]['parent_checkpoint']['sha256']='c'*64;plan.write_text(json.dumps(value));changed=hashlib.sha256(plan.read_bytes()).hexdigest()
+                for file in [review,release]:
+                    value=json.loads(file.read_text());value['campaign_sha256']=changed;file.write_text(json.dumps(value))
+                with patch.object(native,'CAMPAIGN',changed),self.assertRaises(ValueError):native.reviewed(plan,review,release)
+
+    def test_continuation_status_does_not_copy_parent_or_technical_scores(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            native,plan,review,release,digest=continuation_fixture(Path(tmp))
+            with patch.object(native,'CAMPAIGN',digest):rows=native.reviewed(plan,review,release)
+            data={'models':[{'id':m,'name':m}for m in ['hat','i2sb','palette']]}
+            parent={'id':'original_parent','evaluations':[{'rankable':True,'metrics':{'ssim':.8}}]};before=copy.deepcopy(parent)
+            snapshot={'captured_utc':'now','accounting':{'returncode':0,'stdout':''},'targets':[dict(run_dir=b['task']['run_dir'],job_id=b['job'],model=b['task']['model'],dataset=b['task']['dataset'],marker='HER2',metadata={})for b in rows.values()]}
+            queue={b['job']:dict(state='PENDING',reason='Resources')for b in rows.values()}
+            result=native.integrate(data,{'original_parent':parent},snapshot,queue,rows)
+            self.assertEqual(parent,before);self.assertEqual(len(result),3)
+            self.assertTrue(all(not r['evaluations']and r['parent_checkpoint_sha256']=='a'*64 for r in result))
+            self.assertTrue(next(r for r in result if r['model']=='hat')['legacy_rng_boundary_disclosed'])
+            self.assertFalse(next(r for r in result if r['model']=='i2sb')['legacy_rng_boundary_disclosed'])
+
+
+class AuxiliaryEvaluationBindingTests(unittest.TestCase):
+    def test_exact_dual_source_evaluation_receipt_adds_only_auxiliary_jobs(self):
+        from refresh_breast_campaigns import auxiliary_evaluation_jobs
+        source='55204e10477d7d6ba0c96f522196afb4a5f0b648c9057636026173f20710480b';evaluation='21e0c2c8a7acd382efffa9cd5b4341bb0a64c3308f03c3ad69ef377db5435bbe'
+        root='/sofia/projects/2026_059/virtual_staining/breast_missing_native_20261130_v1';repair='/sofia/projects/2026_059/virtual_staining/breast_missing_native_20261130_evaluation_repair_v1'
+        jobs=[];resources=[];runs={}
+        for i,model in enumerate(['diffvs','palette','dgr','stainexpert','unistainnet']):
+            job=str(9000+i);parent=f'5000_{i}';rid=f'bci_native__{model}_HER2_20261130';runs[rid]={'source_sha256':source,'training_job':parent,'evaluations':[]}
+            jobs.append(dict(job=job,model=model,parent=parent,run_dir=root+'/runs/'+model+'_BCI_HER2',command=['sbatch','--dependency=afterany:'+parent]))
+            resources.append(dict(job=job,actual_fields={'Command':repair+'/evaluate.slurm','Requeue':'0','NumCPUs':'96','CPUs/Task':'96','MinMemoryCPU':'7712M','ReqTRES':'cpu=96,node=1,gres/gpu=4'}))
+        value=dict(released_utc='now',logical_models_added=0,additional_checkpoint_bytes=0,purpose='full held-out evaluation only',source_sha256=source,evaluation_source_sha256=evaluation,jobs=jobs,actual_held_resources=resources)
+        with tempfile.TemporaryDirectory()as tmp:
+            path=Path(tmp)/'release.json';path.write_text(json.dumps(value));before=copy.deepcopy(runs)
+            rows=auxiliary_evaluation_jobs(path,runs,{'captured_utc':'now'},{});self.assertEqual(len(rows),5);self.assertEqual(runs,before)
+            self.assertTrue(all(r['kind']=='held-out evaluation'and r['logical_models_added']==0 for r in rows))
+            for field in ['source_sha256','evaluation_source_sha256']:
+                bad=copy.deepcopy(value);bad[field]='0'*64;path.write_text(json.dumps(bad))
+                with self.subTest(field=field),self.assertRaises(ValueError):auxiliary_evaluation_jobs(path,runs,{'captured_utc':'now'},{})
+
+
 if __name__=='__main__':unittest.main()

@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 
 from breast_campaign_results import LEGACY, DATASETS, read, sha, require, queue_rows, apply_status, add_qualified_final, validate_raw_record, merge_raw_history
+from execution_state import scheduler_code, failed_run
 
 
 def ranked(data):return {(r['id'],e['id']):copy.deepcopy(e)for r in data['runs']for e in r['evaluations']if e.get('rankable')}
@@ -18,6 +19,108 @@ def verify_preserved(before,after):
     current=ranked(after)
     for key,value in before.items():require(current.get(key)==value,'Changed or removed a published scientific payload: '+str(key))
     return len(before)
+
+
+def sealed_snapshot(path,workspace):
+    """A public source binding must survive the next status collection."""
+    require(path.is_file()and not path.is_symlink(),'Actual regular observation file required')
+    raw=path.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+    destination=workspace/'artifacts/breast_gaps_20261130/snapshot_evidence'/f'{digest}.json'
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    require(not destination.is_symlink(),'Sealed observation cannot be a symlink')
+    if destination.exists():require(destination.read_bytes()==raw,'Sealed observation bytes changed')
+    else:
+        with destination.open('xb')as stream:stream.write(raw)
+    return destination
+
+
+def auxiliary_evaluation_jobs(path,runs,snapshot,queue):
+    """Bind five evaluation allocations to existing BCI runs, adding no run."""
+    value=read(path);source_sha='55204e10477d7d6ba0c96f522196afb4a5f0b648c9057636026173f20710480b'
+    evaluation_sha='21e0c2c8a7acd382efffa9cd5b4341bb0a64c3308f03c3ad69ef377db5435bbe'
+    root='/sofia/projects/2026_059/virtual_staining/breast_missing_native_20261130_v1'
+    repair='/sofia/projects/2026_059/virtual_staining/breast_missing_native_20261130_evaluation_repair_v1'
+    models={'diffvs','palette','dgr','stainexpert','unistainnet'};jobs=value.get('jobs',[])
+    require(value.get('released_utc')and value.get('logical_models_added')==0 and value.get('additional_checkpoint_bytes')==0
+        and value.get('purpose')=='full held-out evaluation only'and value.get('source_sha256')==source_sha
+        and value.get('evaluation_source_sha256')==evaluation_sha and len(jobs)==5
+        and {j['model']for j in jobs}==models and len({j['job']for j in jobs})==5,'Exact released evaluation-only five-job receipt required')
+    resources={r['job']:r['actual_fields']for r in value.get('actual_held_resources',[])};rows=[]
+    for item in jobs:
+        rid=f"bci_native__{item['model']}_HER2_20261130";run=runs.get(rid);job=item['job'];fields=resources.get(job,{})
+        require(isinstance(job,str)and job.isdigit()and run and run.get('source_sha256')==source_sha
+            and item['run_dir']==root+'/runs/'+item['model']+'_BCI_HER2'and item['parent']==run['training_job']
+            and fields.get('Command')==repair+'/evaluate.slurm'and fields.get('Requeue')=='0'
+            and fields.get('NumCPUs')==fields.get('CPUs/Task')=='96'and fields.get('MinMemoryCPU')=='7712M'
+            and dict(x.split('=',1)for x in fields.get('ReqTRES','').split(',')if '='in x).get('gres/gpu')=='4'
+            and '--dependency=afterany:'+item['parent']in item['command'],'Actual evaluation parent/resource/dependency binding differs')
+        actual=queue.get(job,{})
+        rows.append(dict(job=job,run_id=rid,model=item['model'],dataset='BCI',marker='HER2',gpus=4,
+            status=actual.get('state','NOT_CAPTURED'),reason=actual.get('reason'),status_as_of=snapshot['captured_utc'],
+            kind='held-out evaluation',auxiliary_evaluation=True,logical_models_added=0,parent_training_job=item['parent'],
+            source_sha256=source_sha,evaluation_source_sha256=evaluation_sha))
+    return rows
+
+
+def update_gpu_activity(data,updates,snapshot,queue,auxiliary_jobs=()):
+    """Append verified mapped jobs and count only fresh useful allocations.
+
+    Shared node capacity is a separate observation and keeps its own timestamp.
+    This inventory covers public mapped models, not unreviewed/private jobs.
+    """
+    activity=data.setdefault('gpu_activity',{'jobs':[],'download':'data/gpu-activity.json'})
+    previous_snapshot=activity.get('snapshot')
+    activity['partition_snapshot']=activity.get('partition',{}).get('snapshot',activity.get('partition_snapshot',previous_snapshot))
+    jobs={}
+    for previous in activity.get('jobs',[]):
+        job=previous.get('job')
+        require(isinstance(job,str)and job,'Mapped GPU activity needs an actual scheduler identity')
+        if job in jobs:
+            require(jobs[job].get('run_id')==previous.get('run_id'),'One scheduler job cannot belong to different public runs')
+            continue
+        jobs[job]=copy.deepcopy(previous)
+    mapped={}
+    for rid,run in updates.items():
+        job=run['training_job']
+        require(job not in mapped or mapped[job]==rid,'One actual breast job cannot map to multiple public runs')
+        mapped[job]=rid
+        row=jobs.setdefault(job,{})
+        row.update(job=job,run_id=rid,model=run['model'],dataset=run['datasets'][0],marker=run.get('marker'),
+            status=run['scheduler_status'],gpus=4,step=run.get('last_step'),reason=run.get('scheduler_reason'),
+            status_as_of=snapshot['captured_utc'],execution_phase=run.get('execution_phase'),
+            execution_failed=failed_run(run),kind='held-out evaluation'if run.get('execution_phase')=='held_out_evaluation'else'training')
+    for row in auxiliary_jobs:
+        require(row['job']not in mapped,'Auxiliary evaluation must have a separate scheduler allocation')
+        previous=jobs.get(row['job'])
+        require(previous is None or previous.get('run_id')==row['run_id'],'Auxiliary scheduler allocation belongs to another run')
+        jobs[row['job']]=copy.deepcopy(row)
+    for job,row in jobs.items():
+        if job not in mapped and scheduler_code(row.get('status'))in {'FAILED','CANCELLED','TIMEOUT','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED','BOOT_FAIL','DEADLINE'}:
+            row['execution_failed']=True
+        actual=queue.get(job)
+        if actual:
+            if job in mapped and actual.get('gpus')is not None:require(actual['gpus']==4,'Reviewed breast jobs require actual four-GPU resources')
+            row.update(status=actual['state'],reason=actual['reason'],nodes=actual.get('nodes'),
+                status_as_of=snapshot['captured_utc'],current_queue_confirmed=True)
+            if actual.get('gpus')is not None:row['gpus']=actual['gpus']
+            row['scheduler_status']=actual['state']
+            if row.get('execution_failed'):row['status']='FAILED'
+        else:
+            row['current_queue_confirmed']=False
+            # Queue absence cannot preserve a stale RUNNING allocation count.
+            if scheduler_code(row.get('status'))in {'RUNNING','PENDING','CONFIGURING','COMPLETING','SUSPENDED','REQUEUED','REQUEUE_FED'}:
+                row.update(status='NOT_CAPTURED',reason='No allocation in this current queue observation',status_as_of=snapshot['captured_utc'])
+        row['useful_running']=bool(actual and actual['state']=='RUNNING'and not row.get('execution_failed')
+            and (job not in mapped or updates[mapped[job]].get('execution_active')is True))
+        row['running_gpus']=row.get('gpus',0)if actual and actual['state']=='RUNNING'else 0
+    activity['jobs']=list(jobs.values());activity['snapshot']=snapshot['captured_utc']
+    running=[j for j in jobs.values()if j['useful_running']]
+    training=[j for j in running if j.get('kind')not in {'evaluation','held-out evaluation'}];evaluation=[j for j in running if j.get('kind')in {'evaluation','held-out evaluation'}]
+    activity.update(own_training_gpus=sum(j.get('gpus',0)for j in training),own_running_training_jobs=len(training),
+        own_evaluation_gpus=sum(j.get('gpus',0)for j in evaluation),own_running_evaluation_jobs=len(evaluation),
+        hemit_running_gpus=sum(j.get('gpus',0)for j in training if j.get('dataset')in {'HEMIT','hemit_dataset'}),
+        completing_jobs_excluded_from_useful_training=True,mapped_model_activity_snapshot=snapshot['captured_utc'])
+    return activity
 
 
 def raw_request(workspace,snapshot):
@@ -36,14 +139,14 @@ def raw_request(workspace,snapshot):
         output_manifest_schema={'captured_utc':'Actual read-only capture UTC','records':{'PUBLIC_RUN_ID':{'campaign':'Bound local frozen campaign','campaign_sha256':'SHA256','files':{'NAME':{'local_path':'Exact raw staged bytes','sha256':'SHA256'}},'source_check':{'local_path':'Actual source-fingerprint receipt JSON {passed,actual_sha256,code_dir}','sha256':'SHA256'},'source_code_dir':'Approved local immutable source copy for common-code equivalence','captured_utc':'Actual capture UTC'}}})
 
 
-def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None):
+def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None):
     snapshot=read(snapshot_path);require(snapshot.get('read_only')is True and snapshot.get('no_models_or_checkpoint_payloads_loaded')is True,'Read-only actual collector required')
     queue=queue_rows(snapshot);out=site/'dist';published=json.loads(subprocess.check_output(['git','-C',str(site),'show','HEAD:dist/data/index.json']))
     data=read(out/'data/index.json');before=ranked(published);updates={};sources=[];new_scores=0;curve_updates={}
     def source(path,label):
         path=Path(path);row=dict(file=str(path.resolve().relative_to(workspace.resolve())),sha256=sha(path),label=label)
         sources.append(row);return row
-    observation=source(snapshot_path,'Source-bound current breast execution observations; final JSON projection is not scored evidence')
+    observation=source(sealed_snapshot(snapshot_path,workspace),'Source-bound current breast execution observations; final JSON projection is not scored evidence')
     records=read(raw_manifest)['records']if raw_manifest else {}
     summaries={r['id']:r for r in data['runs']}
     for target in snapshot['targets']:
@@ -85,7 +188,43 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
             for item in [observation,*bindings]:
                 if item not in run['sources']:run['sources'].append(item)
             updates[run['id']]=run
+    if any(p is not None for p in [architecture_campaign,architecture_review,architecture_submission]):
+        require(all(p is not None for p in [architecture_campaign,architecture_review,architecture_submission]),'All architecture campaign/review/release bindings required')
+        from breast_architecture_status import reviewed,admit,integrate
+        rows=reviewed(architecture_campaign,architecture_review,architecture_submission)
+        policy_path=site/'tools/published-models.json';policy=admit(read(policy_path),rows,architecture_review,architecture_submission)
+        policy_path.write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
+        known={r['id']:r for r in data['runs']}
+        for rid in rows:
+            if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
+        bindings=[source(p,label)for p,label in [(architecture_campaign,'Exact native MIST/IHC4BC architecture wave'),(architecture_review,'Independent architecture source/configuration review'),(architecture_submission,'Actual durable architecture release receipt')]]
+        for run in integrate(data,known,snapshot,queue,rows):
+            for item in [observation,*bindings]:
+                if item not in run['sources']:run['sources'].append(item)
+            updates[run['id']]=run
+    if any(p is not None for p in [continuation_campaign,continuation_review,continuation_submission]):
+        require(all(p is not None for p in [continuation_campaign,continuation_review,continuation_submission]),'All continuation campaign/review/release bindings required')
+        from legacy_breast_status import reviewed,admit,integrate
+        rows=reviewed(continuation_campaign,continuation_review,continuation_submission)
+        policy_path=site/'tools/published-models.json';policy=admit(read(policy_path),rows,continuation_review,continuation_submission)
+        policy_path.write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
+        known={r['id']:r for r in data['runs']}
+        for rid in rows:
+            if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
+        bindings=[source(p,label)for p,label in [(continuation_campaign,'Exact native full-state breast continuation campaign'),(continuation_review,'Independent native-state migration/source review'),(continuation_submission,'Actual durable continuation release receipt')]]
+        for run in integrate(data,known,snapshot,queue,rows):
+            for item in [observation,*bindings]:
+                if item not in run['sources']:run['sources'].append(item)
+            updates[run['id']]=run
     require(updates,'No reviewed breast records found in collector')
+    # The first published capture used the mutable convenience pointer. Retain
+    # its exact SHA while resolving it to an existing immutable archived capture.
+    archived={sha(p):p for p in (workspace/'artifacts/breast_gaps_20261130').glob('live_status_*.json')}
+    for run in updates.values():
+        for binding in run.get('sources',[]):
+            if binding.get('file')=='artifacts/breast_gaps_20261130/live_status.json':
+                require(binding['sha256']in archived,'Historical breast observation archive is missing')
+                binding['file']=str(archived[binding['sha256']].relative_to(workspace))
     full=[]
     for previous in data['runs']:
         run=updates.get(previous['id'])
@@ -111,11 +250,13 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
             item.update(status=status,scientific_status=run['state'],step=run.get('last_step'),training_complete=run['training_complete'],reason=run.get('new_scores_withheld_reason',item.get('reason')),test_score_available=any(e.get('rankable')and e['dataset']=='her2match'and e['split']=='test'for e in run['evaluations']))
     if data.get('her2match_campaign'):
         data['her2match_campaign'].update(snapshot=snapshot['captured_utc'],counts=dict(Counter(r['status']for r in data['her2match_campaign']['rows'])))
-    # Only actual observed mapped jobs change; shared partition/node capacity
-    # retains its own timestamp and scope.
-    for job in data.get('gpu_activity',{}).get('jobs',[]):
-        if job.get('run_id')in updates:
-            run=updates[job['run_id']];job.update(status=run['scheduler_status'],step=run.get('last_step'),reason=run.get('scheduler_reason'),status_as_of=run['status_as_of'])
+    auxiliary=[]
+    if auxiliary_evaluation_release:
+        auxiliary=auxiliary_evaluation_jobs(auxiliary_evaluation_release,{r['id']:r for r in full},snapshot,queue)
+    activity=update_gpu_activity(data,updates,snapshot,queue,auxiliary)
+    if auxiliary_evaluation_release:
+        binding=source(auxiliary_evaluation_release,'Actual auxiliary held-out evaluation allocations; zero new logical models or scores')
+        if binding not in activity.setdefault('sources',[]):activity['sources'].append(binding)
     data['snapshot']=max(data['snapshot'],snapshot['captured_utc'])
     data.setdefault('audit',{})['breast_status_observed_utc']=snapshot['captured_utc']
     data['breast_campaign']=dict(snapshot=snapshot['captured_utc'],runs=[dict(run_id=r['id'],model=r['model'],datasets=r['datasets'],state=r['state'],execution_active=r['execution_active'],job=r['training_job'],step=r.get('last_step'),result_verification_pending=r['result_verification_pending'])for r in updates.values()],download='data/breast-campaign.json')
@@ -143,9 +284,9 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--workspace',type=Path,default=Path(__file__).resolve().parents[2]);parser.add_argument('--snapshot',type=Path,required=True);parser.add_argument('--raw-evidence',type=Path);parser.add_argument('--publication-review',type=Path);parser.add_argument('--native-campaign',type=Path);parser.add_argument('--native-review',type=Path);parser.add_argument('--native-submission',type=Path);parser.add_argument('--request-raw',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--workspace',type=Path,default=Path(__file__).resolve().parents[2]);parser.add_argument('--snapshot',type=Path,required=True);parser.add_argument('--raw-evidence',type=Path);parser.add_argument('--publication-review',type=Path);parser.add_argument('--native-campaign',type=Path);parser.add_argument('--native-review',type=Path);parser.add_argument('--native-submission',type=Path);parser.add_argument('--architecture-campaign',type=Path);parser.add_argument('--architecture-review',type=Path);parser.add_argument('--architecture-submission',type=Path);parser.add_argument('--continuation-campaign',type=Path);parser.add_argument('--continuation-review',type=Path);parser.add_argument('--continuation-submission',type=Path);parser.add_argument('--auxiliary-evaluation-release',type=Path);parser.add_argument('--request-raw',action='store_true');args=parser.parse_args()
     if args.request_raw:print(json.dumps(raw_request(args.workspace,read(args.snapshot)),indent=2));return
-    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission),indent=2))
+    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release),indent=2))
 
 
 if __name__=='__main__':main()
