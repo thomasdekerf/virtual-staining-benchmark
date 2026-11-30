@@ -38,7 +38,7 @@ def reviewed_native(campaign_path,review_path,submission_path):
     return rows
 
 
-def integrate(data,runs,snapshot,queue,campaign_path,review_path,submission_path,policy):
+def integrate(data,runs,snapshot,queue,campaign_path,review_path,submission_path,policy,published_evaluations=None):
     rows=reviewed_native(campaign_path,review_path,submission_path);targets={t['run_dir']:t for t in snapshot['targets']};names={m['id']:m['name']for m in data['models']};result=[]
     for rid,bound in rows.items():
         task=bound['task'];require(rid in policy['eligible_run_ids']and rid in policy.get('status_only_run_ids',[]),'Native execution identity needs explicit status-only publication admission')
@@ -47,7 +47,8 @@ def integrate(data,runs,snapshot,queue,campaign_path,review_path,submission_path
             configuration=bound['config'].read_text(),source_sha256=SOURCE,scientific_config_sha256=task['scientific_config_sha256'],config_sha256=task['config_sha256'],
             crop_size=256,train_tiles=3311,gate_passed=False,clinical_score_evaluation=False,evaluation_complete=False,independent_final_qualification_pending=True,native_adequacy_verified=False,
             notes='Fresh native full-capacity training. Actual four-GPU update/resume and complete reference plus fresh validation patience precede result qualification. No score is inferred from a submission.'))
-        require(not any(e.get('rankable')for e in run['evaluations']),'Native status-only receipt cannot authorize scientific metrics')
+        ranked=[e for e in run['evaluations']if e.get('rankable')]
+        require(not ranked or published_evaluations is not None and all(published_evaluations.get((rid,e['id']))==e for e in ranked),'Native status receipt can only preserve entire already-published scientific payloads')
         apply_status(run,target,snapshot,queue,recipe_check=native_digest);result.append(run)
     return result
 

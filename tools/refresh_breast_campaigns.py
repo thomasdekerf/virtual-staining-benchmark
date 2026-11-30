@@ -85,10 +85,12 @@ def update_gpu_activity(data,updates,snapshot,queue,auxiliary_jobs=()):
         require(job not in mapped or mapped[job]==rid,'One actual breast job cannot map to multiple public runs')
         mapped[job]=rid
         row=jobs.setdefault(job,{})
+        parent_status=run.get('parent_training_scheduler_status',run['scheduler_status'])
+        parent_phase=run.get('parent_training_execution_phase',run.get('execution_phase'))
         row.update(job=job,run_id=rid,model=run['model'],dataset=run['datasets'][0],marker=run.get('marker'),
-            status=run['scheduler_status'],gpus=4,step=run.get('last_step'),reason=run.get('scheduler_reason'),
-            status_as_of=snapshot['captured_utc'],execution_phase=run.get('execution_phase'),
-            execution_failed=failed_run(run),kind='held-out evaluation'if run.get('execution_phase')=='held_out_evaluation'else'training')
+            status=parent_status,gpus=4,step=run.get('last_step'),reason=run.get('parent_training_scheduler_reason',run.get('scheduler_reason')),
+            status_as_of=snapshot['captured_utc'],execution_phase=parent_phase,
+            execution_failed=failed_run(dict(run,scheduler_status=parent_status,execution_phase=parent_phase)),kind='held-out evaluation'if parent_phase=='held_out_evaluation'else'training')
     for row in auxiliary_jobs:
         require(row['job']not in mapped,'Auxiliary evaluation must have a separate scheduler allocation')
         previous=jobs.get(row['job'])
@@ -139,7 +141,7 @@ def raw_request(workspace,snapshot):
         output_manifest_schema={'captured_utc':'Actual read-only capture UTC','records':{'PUBLIC_RUN_ID':{'campaign':'Bound local frozen campaign','campaign_sha256':'SHA256','files':{'NAME':{'local_path':'Exact raw staged bytes','sha256':'SHA256'}},'source_check':{'local_path':'Actual source-fingerprint receipt JSON {passed,actual_sha256,code_dir}','sha256':'SHA256'},'source_code_dir':'Approved local immutable source copy for common-code equivalence','captured_utc':'Actual capture UTC'}}})
 
 
-def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None):
+def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None):
     snapshot=read(snapshot_path);require(snapshot.get('read_only')is True and snapshot.get('no_models_or_checkpoint_payloads_loaded')is True,'Read-only actual collector required')
     queue=queue_rows(snapshot);out=site/'dist';published=json.loads(subprocess.check_output(['git','-C',str(site),'show','HEAD:dist/data/index.json']))
     data=read(out/'data/index.json');before=ranked(published);updates={};sources=[];new_scores=0;curve_updates={}
@@ -184,10 +186,51 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         for rid in list(known):
             if rid.startswith('bci_native__'):known[rid]=read(out/'data/runs'/f'{rid}.json')
         bindings=[source(p,label)for p,label in [(native_campaign,'Exact native BCI five-family campaign'),(native_review,'Independent native source/configuration review'),(native_submission,'Actual durable native release receipt')]]
-        for run in integrate(data,known,snapshot,queue,native_campaign,native_review,native_submission,read(site/'tools/published-models.json')):
+        preserved_native=[]
+        for run in integrate(data,known,snapshot,queue,native_campaign,native_review,native_submission,read(site/'tools/published-models.json'),published_evaluations=before):
             for item in [observation,*bindings]:
                 if item not in run['sources']:run['sources'].append(item)
             updates[run['id']]=run
+            if any(e.get('rankable')for e in run['evaluations']):preserved_native.append(run['id'])
+        if preserved_native:
+            from native_breast_finals import admit_qualified
+            policy_path.write_text(json.dumps(admit_qualified(read(policy_path),preserved_native),indent=2,ensure_ascii=False)+'\n')
+    if native_finals_manifest:
+        require(all(p is not None for p in [native_campaign,native_review,native_submission,auxiliary_evaluation_release]),'Native finals require the exact training and auxiliary evaluation releases')
+        from native_breast_finals import load_profile,verify_training,import_final,repair_activity,admit_qualified,FINAL_REQUIRED,REQUIRED,canonical
+        profile=load_profile(workspace);raw_native=read(native_finals_manifest)
+        require(raw_native.get('schema')=='native_breast_raw_evidence_v1'and raw_native.get('read_only')is True,'Actual native raw evidence manifest required')
+        require(set(raw_native['records'])==set(native_rows),'Raw capture must cover the exact five native tasks')
+        qualified=[]
+        for rid,row in native_rows.items():
+            run=updates[rid];record=raw_native['records'][rid];task=row['task']
+            already=[e for e in run['evaluations']if e.get('rankable')]
+            if already:
+                require(all(before.get((rid,e['id']))==e for e in already),'Native re-export may preserve only complete previously published evaluation payloads')
+                qualified.append(rid)
+            if REQUIRED<=set(record['files']):
+                bound=verify_training(task,record,profile,workspace,require_complete=False)
+                curve_updates[rid]=merge_raw_history(run,bound['paths']['history.jsonl'],out/'downloads'/f'{rid}_curves.csv')
+                run['curve_snapshot_utc']=record['captured_utc']
+                binding=source(bound['paths']['history.jsonl'],'Exact production scalar history; technical gate history excluded')
+                if binding not in run['sources']:run['sources'].append(binding)
+                # Only the exact observed optional-field traceback can replace
+                # the failed parent's presentation with a real repair job.
+                if bound['status'].get('complete')is True:
+                    observed=next(r for r in bound['capture']['records']if r['run_id']==rid)
+                    logs='\n'.join(r['text']for r in observed.get('logs',{}).values())
+                    if "KeyError: 'target_space'"in logs and "cfg['data']['target_space']"in logs:
+                        run=repair_activity(run,task,record,profile,workspace,auxiliary_evaluation_release)
+            if FINAL_REQUIRED<=set(record['files']):
+                previous=len(run['evaluations']);run,protocol_review=import_final(run,record,profile,workspace,source)
+                new_scores+=len(run['evaluations'])-previous;qualified.append(rid)
+                path=out/'data/protocol-reviews'/(profile['metric_review']['source_sha256']+'_bci_native_rgb.json');raw=canonical(protocol_review)
+                path.parent.mkdir(exist_ok=True)
+                if path.exists():require(path.read_bytes()==raw,'Immutable native BCI metric review changed')
+                else:path.write_bytes(raw)
+            updates[rid]=run
+        policy_path=site/'tools/published-models.json';policy=admit_qualified(read(policy_path),qualified)
+        policy_path.write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
     if any(p is not None for p in [architecture_campaign,architecture_review,architecture_submission]):
         require(all(p is not None for p in [architecture_campaign,architecture_review,architecture_submission]),'All architecture campaign/review/release bindings required')
         from breast_architecture_status import reviewed,admit,integrate
@@ -212,6 +255,34 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         for rid in rows:
             if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
         bindings=[source(p,label)for p,label in [(continuation_campaign,'Exact native full-state breast continuation campaign'),(continuation_review,'Independent native-state migration/source review'),(continuation_submission,'Actual durable continuation release receipt')]]
+        for run in integrate(data,known,snapshot,queue,rows):
+            for item in [observation,*bindings]:
+                if item not in run['sources']:run['sources'].append(item)
+            updates[run['id']]=run
+    if any(p is not None for p in [recent_continuation_campaign,recent_continuation_review,recent_continuation_submission]):
+        require(all(p is not None for p in [recent_continuation_campaign,recent_continuation_review,recent_continuation_submission]),'All recent native continuation campaign/review/release bindings required')
+        from recent_breast_status import reviewed,admit,integrate
+        rows=reviewed(recent_continuation_campaign,recent_continuation_review,recent_continuation_submission)
+        policy_path=site/'tools/published-models.json';policy=admit(read(policy_path),rows,recent_continuation_review,recent_continuation_submission)
+        policy_path.write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
+        known={r['id']:r for r in data['runs']}
+        for rid in rows:
+            if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
+        bindings=[source(p,label)for p,label in [(recent_continuation_campaign,'Exact full native breast continuation campaign'),(recent_continuation_review,'Independent full-state migration, native reference and stopping review'),(recent_continuation_submission,'Actual durable full native continuation release receipt')]]
+        for run in integrate(data,known,snapshot,queue,rows):
+            for item in [observation,*bindings]:
+                if item not in run['sources']:run['sources'].append(item)
+            updates[run['id']]=run
+    if any(p is not None for p in [reference_continuation_campaign,reference_continuation_review,reference_continuation_submission]):
+        require(all(p is not None for p in [reference_continuation_campaign,reference_continuation_review,reference_continuation_submission]),'All native reference-migration campaign/review/release bindings required')
+        from reference_breast_status import reviewed,admit,integrate
+        rows=reviewed(reference_continuation_campaign,reference_continuation_review,reference_continuation_submission)
+        policy_path=site/'tools/published-models.json';policy=admit(read(policy_path),rows,reference_continuation_review,reference_continuation_submission)
+        policy_path.write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
+        known={r['id']:r for r in data['runs']}
+        for rid in rows:
+            if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
+        bindings=[source(p,label)for p,label in [(reference_continuation_campaign,'Exact full-data native epoch-reference migration campaign'),(reference_continuation_review,'Independent full-state historical-prefix and private late-feature source review'),(reference_continuation_submission,'Actual durable reference-migration release receipt')]]
         for run in integrate(data,known,snapshot,queue,rows):
             for item in [observation,*bindings]:
                 if item not in run['sources']:run['sources'].append(item)
@@ -284,9 +355,14 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--workspace',type=Path,default=Path(__file__).resolve().parents[2]);parser.add_argument('--snapshot',type=Path,required=True);parser.add_argument('--raw-evidence',type=Path);parser.add_argument('--publication-review',type=Path);parser.add_argument('--native-campaign',type=Path);parser.add_argument('--native-review',type=Path);parser.add_argument('--native-submission',type=Path);parser.add_argument('--architecture-campaign',type=Path);parser.add_argument('--architecture-review',type=Path);parser.add_argument('--architecture-submission',type=Path);parser.add_argument('--continuation-campaign',type=Path);parser.add_argument('--continuation-review',type=Path);parser.add_argument('--continuation-submission',type=Path);parser.add_argument('--auxiliary-evaluation-release',type=Path);parser.add_argument('--request-raw',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--workspace',type=Path,default=Path(__file__).resolve().parents[2]);parser.add_argument('--snapshot',type=Path,required=True);parser.add_argument('--raw-evidence',type=Path);parser.add_argument('--publication-review',type=Path);parser.add_argument('--native-campaign',type=Path);parser.add_argument('--native-review',type=Path);parser.add_argument('--native-submission',type=Path);parser.add_argument('--architecture-campaign',type=Path);parser.add_argument('--architecture-review',type=Path);parser.add_argument('--architecture-submission',type=Path);parser.add_argument('--continuation-campaign',type=Path);parser.add_argument('--continuation-review',type=Path);parser.add_argument('--continuation-submission',type=Path);parser.add_argument('--auxiliary-evaluation-release',type=Path);parser.add_argument('--request-raw',action='store_true')
+    for field in ['campaign','review','submission']:
+        parser.add_argument('--recent-continuation-'+field,type=Path)
+        parser.add_argument('--reference-continuation-'+field,type=Path)
+    parser.add_argument('--native-finals-manifest',type=Path)
+    args=parser.parse_args()
     if args.request_raw:print(json.dumps(raw_request(args.workspace,read(args.snapshot)),indent=2));return
-    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release),indent=2))
+    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission),indent=2))
 
 
 if __name__=='__main__':main()
