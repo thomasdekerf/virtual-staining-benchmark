@@ -67,6 +67,8 @@ train/loss_dis_total,65,10.788430386582796
 train/loss_dis_total,66,10.524412413652028
 train/loss_dis_total,67,10.231795730580554
 train/loss_dis_total,68,9.964975108371483
+train/loss_dis_total,69,9.748419590799621
+train/loss_dis_total,70,9.527181708838377
 train/loss_gen_adv_a,1,26.64115646349986
 train/loss_gen_adv_a,2,25.765740256519955
 train/loss_gen_adv_a,3,24.08646973893768
@@ -135,6 +137,8 @@ train/loss_gen_adv_a,65,12.862778333724508
 train/loss_gen_adv_a,66,12.903315492479614
 train/loss_gen_adv_a,67,12.934981516988465
 train/loss_gen_adv_a,68,13.010752597011715
+train/loss_gen_adv_a,69,13.062523245747302
+train/loss_gen_adv_a,70,13.115474326297464
 train/loss_gen_adv_b,1,26.920413943743423
 train/loss_gen_adv_b,2,26.028803264106692
 train/loss_gen_adv_b,3,25.610972563596793
@@ -203,6 +207,8 @@ train/loss_gen_adv_b,65,11.329710705801283
 train/loss_gen_adv_b,66,11.348236015718129
 train/loss_gen_adv_b,67,11.27378749959692
 train/loss_gen_adv_b,68,11.309931486171337
+train/loss_gen_adv_b,69,11.298183364041783
+train/loss_gen_adv_b,70,11.380566998947295
 train/loss_gen_cyc_x_a,1,0.09864780704432695
 train/loss_gen_cyc_x_a,2,0.09197171630169414
 train/loss_gen_cyc_x_a,3,0.07142354792838092
@@ -271,6 +277,8 @@ train/loss_gen_cyc_x_a,65,0.07684937690758618
 train/loss_gen_cyc_x_a,66,0.07699595115248282
 train/loss_gen_cyc_x_a,67,0.07737437414608904
 train/loss_gen_cyc_x_a,68,0.07763966280063243
+train/loss_gen_cyc_x_a,69,0.07775127224446715
+train/loss_gen_cyc_x_a,70,0.07799454791465348
 train/loss_gen_cyc_x_b,1,0.03683862922699627
 train/loss_gen_cyc_x_b,2,0.03422307296759079
 train/loss_gen_cyc_x_b,3,0.028420104862171235
@@ -339,6 +347,8 @@ train/loss_gen_cyc_x_b,65,0.023860376654919618
 train/loss_gen_cyc_x_b,66,0.024081195082462346
 train/loss_gen_cyc_x_b,67,0.023806140045946177
 train/loss_gen_cyc_x_b,68,0.023856797462122003
+train/loss_gen_cyc_x_b,69,0.023659740712439023
+train/loss_gen_cyc_x_b,70,0.02380674435738053
 train/loss_gen_recon_kl_a,1,3.4555022082781766
 train/loss_gen_recon_kl_a,2,2.779995248010392
 train/loss_gen_recon_kl_a,3,2.125487444964433
@@ -407,6 +417,8 @@ train/loss_gen_recon_kl_a,65,2.3723535530020525
 train/loss_gen_recon_kl_a,66,2.377370587912006
 train/loss_gen_recon_kl_a,67,2.386803646101762
 train/loss_gen_recon_kl_a,68,2.3898543771456593
+train/loss_gen_recon_kl_a,69,2.4004666202403886
+train/loss_gen_recon_kl_a,70,2.398099646325132
 train/loss_gen_recon_kl_b,1,2.731586143871683
 train/loss_gen_recon_kl_b,2,1.970823609293213
 train/loss_gen_recon_kl_b,3,1.6676475819605288
@@ -475,6 +487,8 @@ train/loss_gen_recon_kl_b,65,2.4212539933373263
 train/loss_gen_recon_kl_b,66,2.427268948153351
 train/loss_gen_recon_kl_b,67,2.4374869295322728
 train/loss_gen_recon_kl_b,68,2.4390330152632216
+train/loss_gen_recon_kl_b,69,2.4466158249630996
+train/loss_gen_recon_kl_b,70,2.453218409797604
 train/loss_gen_recon_kl_cyc_aba,1,2.732618669053967
 train/loss_gen_recon_kl_cyc_aba,2,2.2015072489387895
 train/loss_gen_recon_kl_cyc_aba,3,1.8741450260831414
@@ -543,6 +557,8 @@ train/loss_gen_recon_kl_cyc_aba,65,2.443690477919527
 train/loss_gen_recon_kl_cyc_aba,66,2.454163669561416
 train/loss_gen_recon_kl_cyc_aba,67,2.460078847292807
 train/loss_gen_recon_kl_cyc_aba,68,2.4624991823063986
+train/loss_gen_recon_kl_cyc_aba,69,2.4693077609857266
+train/loss_gen_recon_kl_cyc_aba,70,2.472183082762011
 train/loss_gen_recon_kl_cyc_bab,1,2.963212190631003
 train/loss_gen_recon_kl_cyc_bab,2,2.653761951944543
 train/loss_gen_recon_kl_cyc_bab,3,1.9417881809247195
@@ -611,6 +627,8 @@ train/loss_gen_recon_kl_cyc_bab,65,2.382658189124517
 train/loss_gen_recon_kl_cyc_bab,66,2.3880121395777834
 train/loss_gen_recon_kl_cyc_bab,67,2.397094014851603
 train/loss_gen_recon_kl_cyc_bab,68,2.39944576453598
+train/loss_gen_recon_kl_cyc_bab,69,2.4106270542570796
+train/loss_gen_recon_kl_cyc_bab,70,2.4081134172026126
 train/loss_gen_recon_x_a,1,0.06937401388436996
 train/loss_gen_recon_x_a,2,0.056696178403605815
 train/loss_gen_recon_x_a,3,0.045146350302975084
@@ -679,6 +697,8 @@ train/loss_gen_recon_x_a,65,0.031967673610356524
 train/loss_gen_recon_x_a,66,0.03193463540693146
 train/loss_gen_recon_x_a,67,0.031861356165825486
 train/loss_gen_recon_x_a,68,0.031815387025203326
+train/loss_gen_recon_x_a,69,0.03188991509293997
+train/loss_gen_recon_x_a,70,0.03183308317335032
 train/loss_gen_recon_x_b,1,0.02397598350134631
 train/loss_gen_recon_x_b,2,0.021787955863333625
 train/loss_gen_recon_x_b,3,0.017540231945889873
@@ -747,6 +767,8 @@ train/loss_gen_recon_x_b,65,0.011125080432631055
 train/loss_gen_recon_x_b,66,0.011222827538342412
 train/loss_gen_recon_x_b,67,0.011129168024422216
 train/loss_gen_recon_x_b,68,0.011160976868295747
+train/loss_gen_recon_x_b,69,0.011030748979889876
+train/loss_gen_recon_x_b,70,0.011164149739226904
 train/loss_gen_total,1,55.969072714560255
 train/loss_gen_total,2,53.93766609177523
 train/loss_gen_total,3,51.39915246624736
@@ -815,6 +837,8 @@ train/loss_gen_total,65,25.727001088556097
 train/loss_gen_total,66,25.790654362467055
 train/loss_gen_total,67,25.747582258141335
 train/loss_gen_total,68,25.862610150461432
+train/loss_gen_total,69,25.901584537601572
+train/loss_gen_total,70,26.04163386708825
 train/loss_tv,1,0.00030881719770206866
 train/loss_tv,2,0.0002724653598123685
 train/loss_tv,3,0.00031709685129227935
@@ -883,6 +907,8 @@ train/loss_tv,65,0.0002874153491449469
 train/loss_tv,66,0.00028861331092287865
 train/loss_tv,67,0.00028822555713651176
 train/loss_tv,68,0.0002894790484126072
+train/loss_tv,69,0.00029101517549662715
+train/loss_tv,70,0.0002911606505674208
 val/mif_loss,1,0.04781484480888124
 val/mif_loss,2,0.043512809315016346
 val/mif_loss,3,0.03885450765845321
@@ -951,6 +977,8 @@ val/mif_loss,65,0.03179315923461838
 val/mif_loss,66,0.032058894406590197
 val/mif_loss,67,0.032202696282830505
 val/mif_loss,68,0.031881200366963944
+val/mif_loss,69,0.032189620830236916
+val/mif_loss,70,0.0311028050066578
 val/mif_lpips,1,0.5285842621610278
 val/mif_lpips,2,0.4740806900319599
 val/mif_lpips,3,0.44025384755361646
@@ -1019,6 +1047,8 @@ val/mif_lpips,65,0.37011716055964666
 val/mif_lpips,66,0.37396593467583733
 val/mif_lpips,67,0.3754665325085322
 val/mif_lpips,68,0.371645581627649
+val/mif_lpips,69,0.3718770235303849
+val/mif_lpips,70,0.3698040448483967
 val/mif_mae,1,0.047814845134105
 val/mif_mae,2,0.043512809365278196
 val/mif_mae,3,0.03885450765254005
@@ -1087,6 +1117,8 @@ val/mif_mae,65,0.03179315918139995
 val/mif_mae,66,0.03205889440363362
 val/mif_mae,67,0.03220269631387459
 val/mif_mae,68,0.031881200361050785
+val/mif_mae,69,0.03218962079623625
+val/mif_mae,70,0.031102805080572293
 val/mif_mae_CD3,1,0.060376919238340286
 val/mif_mae_CD3,2,0.06382749445204224
 val/mif_mae_CD3,3,0.05322613952799685
@@ -1155,6 +1187,8 @@ val/mif_mae_CD3,65,0.04214894744829276
 val/mif_mae_CD3,66,0.04311695748231917
 val/mif_mae_CD3,67,0.0432331476132695
 val/mif_mae_CD3,68,0.04257717930154213
+val/mif_mae_CD3,69,0.043531460592076035
+val/mif_mae_CD3,70,0.04104149298627384
 val/mif_mae_DAPI,1,0.03819418863526412
 val/mif_mae_DAPI,2,0.028828444083531697
 val/mif_mae_DAPI,3,0.030398277858538287
@@ -1223,6 +1257,8 @@ val/mif_mae_DAPI,65,0.023707605611592058
 val/mif_mae_DAPI,66,0.024006375528517223
 val/mif_mae_DAPI,67,0.023895584315889413
 val/mif_mae_DAPI,68,0.024069967617591222
+val/mif_mae_DAPI,69,0.024023583336245446
+val/mif_mae_DAPI,70,0.02387739977252389
 val/mif_mae_panCK,1,0.044873422910533256
 val/mif_mae_panCK,2,0.03788248820540806
 val/mif_mae_panCK,3,0.032939102952294644
@@ -1291,6 +1327,8 @@ val/mif_mae_panCK,65,0.029522922731167266
 val/mif_mae_panCK,66,0.0290533472214722
 val/mif_mae_panCK,67,0.029479354708677248
 val/mif_mae_panCK,68,0.02899645204833221
+val/mif_mae_panCK,69,0.029013816313818098
+val/mif_mae_panCK,70,0.02838952017445413
 val/mif_pcc_sum_per_tile_CD3,1,-0.04348858718702504
 val/mif_pcc_sum_per_tile_CD3,2,-0.04669481124716051
 val/mif_pcc_sum_per_tile_CD3,3,0.0027664528504185303
@@ -1359,6 +1397,8 @@ val/mif_pcc_sum_per_tile_CD3,65,0.07821849420823562
 val/mif_pcc_sum_per_tile_CD3,66,0.08063775120532875
 val/mif_pcc_sum_per_tile_CD3,67,0.0773060327199297
 val/mif_pcc_sum_per_tile_CD3,68,0.07919226063983097
+val/mif_pcc_sum_per_tile_CD3,69,0.08862390389289214
+val/mif_pcc_sum_per_tile_CD3,70,0.07008583996018196
 val/mif_pcc_sum_per_tile_DAPI,1,-0.0237228887466389
 val/mif_pcc_sum_per_tile_DAPI,2,0.441041470625208
 val/mif_pcc_sum_per_tile_DAPI,3,0.4711950364879208
@@ -1427,6 +1467,8 @@ val/mif_pcc_sum_per_tile_DAPI,65,0.49674255035438425
 val/mif_pcc_sum_per_tile_DAPI,66,0.4834515763238611
 val/mif_pcc_sum_per_tile_DAPI,67,0.4854796793337328
 val/mif_pcc_sum_per_tile_DAPI,68,0.4867817094637987
+val/mif_pcc_sum_per_tile_DAPI,69,0.49136499118365307
+val/mif_pcc_sum_per_tile_DAPI,70,0.4888793952705811
 val/mif_pcc_sum_per_tile_panCK,1,-0.048079152136775966
 val/mif_pcc_sum_per_tile_panCK,2,0.06564659541641654
 val/mif_pcc_sum_per_tile_panCK,3,0.15307379911351274
@@ -1495,6 +1537,8 @@ val/mif_pcc_sum_per_tile_panCK,65,0.22490026332356527
 val/mif_pcc_sum_per_tile_panCK,66,0.24046494865555823
 val/mif_pcc_sum_per_tile_panCK,67,0.2232221605694995
 val/mif_pcc_sum_per_tile_panCK,68,0.2177990753059777
+val/mif_pcc_sum_per_tile_panCK,69,0.2375174213713482
+val/mif_pcc_sum_per_tile_panCK,70,0.24900242343206305
 val/mif_pcc_valid_fraction_CD3,1,0.9476190476190476
 val/mif_pcc_valid_fraction_CD3,2,0.9476190476190476
 val/mif_pcc_valid_fraction_CD3,3,0.9476190476190476
@@ -1563,6 +1607,8 @@ val/mif_pcc_valid_fraction_CD3,65,0.9476190476190476
 val/mif_pcc_valid_fraction_CD3,66,0.9476190476190476
 val/mif_pcc_valid_fraction_CD3,67,0.9476190476190476
 val/mif_pcc_valid_fraction_CD3,68,0.9476190476190476
+val/mif_pcc_valid_fraction_CD3,69,0.9476190476190476
+val/mif_pcc_valid_fraction_CD3,70,0.9476190476190476
 val/mif_pcc_valid_fraction_DAPI,1,0.9984126984126984
 val/mif_pcc_valid_fraction_DAPI,2,0.9984126984126984
 val/mif_pcc_valid_fraction_DAPI,3,0.9984126984126984
@@ -1631,6 +1677,8 @@ val/mif_pcc_valid_fraction_DAPI,65,0.9984126984126984
 val/mif_pcc_valid_fraction_DAPI,66,0.9984126984126984
 val/mif_pcc_valid_fraction_DAPI,67,0.9984126984126984
 val/mif_pcc_valid_fraction_DAPI,68,0.9984126984126984
+val/mif_pcc_valid_fraction_DAPI,69,0.9984126984126984
+val/mif_pcc_valid_fraction_DAPI,70,0.9984126984126984
 val/mif_pcc_valid_fraction_panCK,1,1.0
 val/mif_pcc_valid_fraction_panCK,2,1.0
 val/mif_pcc_valid_fraction_panCK,3,1.0
@@ -1699,6 +1747,8 @@ val/mif_pcc_valid_fraction_panCK,65,1.0
 val/mif_pcc_valid_fraction_panCK,66,1.0
 val/mif_pcc_valid_fraction_panCK,67,1.0
 val/mif_pcc_valid_fraction_panCK,68,1.0
+val/mif_pcc_valid_fraction_panCK,69,1.0
+val/mif_pcc_valid_fraction_panCK,70,1.0
 val/mif_psnr,1,23.92116688319615
 val/mif_psnr,2,22.68754884023515
 val/mif_psnr,3,23.742990787445553
@@ -1767,6 +1817,8 @@ val/mif_psnr,65,25.318763439239017
 val/mif_psnr,66,25.125658044360932
 val/mif_psnr,67,25.098862535991366
 val/mif_psnr,68,25.21210841527061
+val/mif_psnr,69,25.068898252456908
+val/mif_psnr,70,25.287379043821304
 val/mif_psnr_CD3,1,22.366050241863917
 val/mif_psnr_CD3,2,20.176273615398106
 val/mif_psnr_CD3,3,21.876089026435974
@@ -1835,6 +1887,8 @@ val/mif_psnr_CD3,65,25.497519989619178
 val/mif_psnr_CD3,66,24.772193990434918
 val/mif_psnr_CD3,67,24.67106307801746
 val/mif_psnr_CD3,68,24.667485022166417
+val/mif_psnr_CD3,69,24.38663339766245
+val/mif_psnr_CD3,70,25.185444011385478
 val/mif_psnr_DAPI,1,26.429724190727114
 val/mif_psnr_DAPI,2,27.985970524379184
 val/mif_psnr_DAPI,3,27.842737524850026
@@ -1903,6 +1957,8 @@ val/mif_psnr_DAPI,65,30.183115686689103
 val/mif_psnr_DAPI,66,30.113126748705668
 val/mif_psnr_DAPI,67,30.17985108087933
 val/mif_psnr_DAPI,68,30.136992481776645
+val/mif_psnr_DAPI,69,30.15554259163993
+val/mif_psnr_DAPI,70,30.194406812153165
 val/mif_psnr_panCK,1,25.72940058026995
 val/mif_psnr_panCK,2,30.61547928159199
 val/mif_psnr_panCK,3,30.371099438742984
@@ -1971,6 +2027,8 @@ val/mif_psnr_panCK,65,31.97149120209709
 val/mif_psnr_panCK,66,31.743522489638554
 val/mif_psnr_panCK,67,31.8597530425541
 val/mif_psnr_panCK,68,31.978836722601027
+val/mif_psnr_panCK,69,31.894278199332103
+val/mif_psnr_panCK,70,32.016358632890004
 val/mif_ssim,1,0.39850034103507087
 val/mif_ssim,2,0.5326852596941448
 val/mif_ssim,3,0.5701156285547074
@@ -2039,6 +2097,8 @@ val/mif_ssim,65,0.6847565739873855
 val/mif_ssim,66,0.6904712754582601
 val/mif_ssim,67,0.6866005525702522
 val/mif_ssim,68,0.6852414108458019
+val/mif_ssim,69,0.6845145357979668
+val/mif_ssim,70,0.6951214788452027
 val/mif_ssim_CD3,1,0.13140025255935533
 val/mif_ssim_CD3,2,0.4287999534890765
 val/mif_ssim_CD3,3,0.511283473386651
@@ -2107,6 +2167,8 @@ val/mif_ssim_CD3,65,0.6613331644781052
 val/mif_ssim_CD3,66,0.6602137118577958
 val/mif_ssim_CD3,67,0.657549780701834
 val/mif_ssim_CD3,68,0.6556193168201144
+val/mif_ssim_CD3,69,0.6547118012394224
+val/mif_ssim_CD3,70,0.6722495232782667
 val/mif_ssim_DAPI,1,0.5965900990698073
 val/mif_ssim_DAPI,2,0.6318401599687243
 val/mif_ssim_DAPI,3,0.6204561208921765
@@ -2175,6 +2237,8 @@ val/mif_ssim_DAPI,65,0.7190485740464831
 val/mif_ssim_DAPI,66,0.7222856080721295
 val/mif_ssim_DAPI,67,0.7209880871432168
 val/mif_ssim_DAPI,68,0.7162277136530195
+val/mif_ssim_DAPI,69,0.7175496025690957
+val/mif_ssim_DAPI,70,0.71914400306959
 val/mif_ssim_panCK,1,0.46751064535171266
 val/mif_ssim_panCK,2,0.5374156228606664
 val/mif_ssim_panCK,3,0.5786072353995035
@@ -2243,3 +2307,5 @@ val/mif_ssim_panCK,65,0.673887935470021
 val/mif_ssim_panCK,66,0.6889144540779174
 val/mif_ssim_panCK,67,0.6812637311598612
 val/mif_ssim_panCK,68,0.6838771505961343
+val/mif_ssim_panCK,69,0.6812821481436018
+val/mif_ssim_panCK,70,0.6939708460891058

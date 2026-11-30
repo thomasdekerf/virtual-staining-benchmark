@@ -251,6 +251,38 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                 run['failure_diagnosis']=dict(kind='saved_optimizer_preflight_failure',last_finite_logged_step=10000,
                     saved_checkpoint_step=10001,safe_resume_checkpoint_step=None,exact_failed_predicate_identified=False)
                 run['sources']=run.get('sources',[])+[source(proof,'Actual U-GAT-IT failed accounting and post-segment saved-Adam guard traceback')]
+                if saved_state_failure.get('optimizer_second_moment_overflow_confirmed')is True:
+                    inspection=bound(workspace,saved_state_failure,'checkpoint_inspection_analysis','checkpoint_inspection_analysis_sha256')
+                    facts=read(inspection)
+                    checkpoint_hashes={'3fcf43efbd7f23f29a5da48103825530af10553aa6f6fa9ea263d90e1b1b6f81',
+                                       '1eba7d59ed2d325a5096b102cbd535c88cc8ba4f78870f17bc733205c0892eee'}
+                    require(facts.get('passed')is True and facts.get('inspection_job')=='1689327'
+                        and facts.get('safe_checkpoint_count')==0 and len(facts.get('checkpoints',[]))==2
+                        and {c.get('checkpoint_sha256')for c in facts['checkpoints']}==checkpoint_hashes
+                        and all(c.get('checkpoint_unchanged')is True and c.get('model_weights_finite')is True
+                            and c.get('native_meta_mapping_unambiguous')is True
+                            and c.get('positive_Infinity_second_moment_elements',0)>0 for c in facts['checkpoints']),
+                        'U-GAT-IT optimizer diagnosis needs the actual complete read-only inspection')
+                    reason='U-GAT-IT stopped after10,000 finite logged updates. Read-only inspection confirmed infinite FP32 generator Adam variance in both best4,000 and last10,001 checkpoints. Model weights and first moments are finite, but neither optimizer state is safe to resume. The first original backward primitive remains unidentified; a numerical repair is required.'
+                    run['notes']=reason
+                    run['failure_diagnosis'].update(optimizer_second_moment_overflow_confirmed=True,
+                        model_weights_finite=True,both_saved_optimizer_states_unsafe_to_resume=True,
+                        exact_failed_predicate_identified=True,first_original_backward_primitive_identified=False)
+                    run['sources'].append(source(inspection,'Actual U-GAT-IT named-parameter saved Adam variance overflow inspection'))
+            repaired_failure=next((f for f in state.get('operational_failures',[])if f.get('model')==model
+                and f.get('source_sha256')==run.get('source_sha256')and f.get('job')==job
+                and f.get('state')=='NUMERICAL_GUARD_FAILURE_IN_FP64_PRODUCTION'),None)
+            if repaired_failure and q.get('state')not in {'RUNNING','PENDING'}:
+                proof=bound(workspace,repaired_failure,'failure_observation','failure_observation_sha256');actual=read(proof)
+                require('FAILED|1:0'in actual.get('accounting','')and any('Nonfinite or invalid MUNIT FP32 parameter/gradient or FP64 Adam state before update'in line for line in actual.get('tail',[])),
+                    'Actual numerical recovery failure needs failed accounting and its native pre-update guard')
+                status='failed'
+                reason='MUNIT passed its four-GPU native learning/resume check, but fresh production stopped at the FP32 parameter/gradient or FP64 Adam pre-update guard after1,450 finite logged updates. The1,000-update checkpoint is preserved; the exact failing tensor and a safe resume require private diagnosis. Further unchanged production retries have stopped.'
+                run['notes']=reason
+                run['failure_diagnosis']=dict(kind='FP64_production_preupdate_guard_failure',last_finite_logged_step=1450,
+                    saved_checkpoint_step=1000,safe_resume_checkpoint_step=None,exact_failed_predicate_identified=False,
+                    actual_native_GPU_gate_passed=True,further_unchanged_retries_stopped=True)
+                run['sources']=run.get('sources',[])+[source(proof,'Actual fresh FP64 MUNIT production guard failure after its successful native GPU gate')]
             numerical=next((f for f in state.get('operational_failures',[]) if f.get('model')==model
                 and f.get('source_sha256','d6a41bd8c37ed5cf49905f9f888b052851991170fee3c36ff3639b0971d09653')==run.get('source_sha256')
                 and f.get('state')=='NUMERICAL_FAILURE_RECURRED_AFTER_SINGLE_CONTROLLED_RETRY'),None)
