@@ -19,6 +19,34 @@ def bound(workspace, binding, path_key='path', hash_key='sha256'):
     return path
 
 
+def correct_archived_munit_diagnosis(workspace,run,state,source):
+    """Replace an earlier safe-resume claim with the actual saved-state finding."""
+    failure=next((f for f in state.get('operational_failures',[])
+        if f.get('model')=='munit'and f.get('source_sha256')==run.get('source_sha256')),None)
+    require(failure and failure.get('optimizer_second_moment_overflow_confirmed')is True
+        and failure.get('safe_resume_checkpoint_step')is None,
+        'Archived MUNIT failure needs the corrected bound optimizer inspection')
+    path=bound(workspace,failure,'checkpoint_inspection_analysis','checkpoint_inspection_analysis_sha256')
+    inspection=read(path);checks=inspection.get('checkpoints',[])
+    identities={'best2000':'7d1cab8bb45a78b0fb5e05b2f68e5b0ac8bab7863c08f0ec83d020b907174b00',
+                'last13000':'98f4e4b04d1103b3aa1fa6cf95e0922f0f25d426d80871fe1237fa3a4b49c728'}
+    require(inspection.get('passed')is True and inspection.get('inspection_job')=='1688546'
+        and len(checks)==2 and {c.get('label')for c in checks}==set(identities)
+        and all(c.get('checkpoint_unchanged')is True
+            and c.get('checkpoint',{}).get('sha256')==identities[c['label']]
+            and c.get('native_meta_mapping_unambiguous')is True
+            and c.get('all_system_parameters_and_buffers_finite_and_expected_shape_dtype')is True
+            and c.get('total_positive_Infinity_second_moment_elements',0)>0 for c in checks),
+        'Actual unchanged MUNIT checkpoints must show finite model weights and overflowing variance')
+    diagnosis=copy.deepcopy(run.get('failure_diagnosis',{}))
+    diagnosis.update(safe_resume_checkpoint_step=None,optimizer_second_moment_overflow_confirmed=True,
+        model_weights_finite=True,both_saved_optimizer_states_unsafe_to_resume=True,
+        first_nonfinite_backward_primitive_identified=False,numerical_cause_identified=False)
+    run['failure_diagnosis']=diagnosis
+    evidence=source(path,'Actual named-parameter saved Adam overflow inspection')
+    if evidence not in run.setdefault('sources',[]):run['sources'].append(evidence)
+
+
 def queue_rows(snapshot):
     require(snapshot['queue']['returncode']==0, 'HEMIT publication needs a successful fresh queue query')
     rows={}
@@ -71,8 +99,19 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                 submitted[task['model']]=dict(task=task,job=job,campaign=Path(entry['remote_root']).name,plan=plan,prepared=plan_path.parent/'configs'/Path(task['config']).name)
             for dependency in entry.get('storage_dependencies',[]):
                 submitted[dependency['model']]['storage_dependency']=dependency
+                if dependency.get('resolution'):
+                    bindings.append(source(bound(workspace,dependency['resolution']),
+                        'Actual automatic resolution of the former storage prerequisite'))
             for recovery in entry.get('operational_replacements',[]):
                 proof_path=bound(workspace,recovery,'receipt');proof=read(proof_path)
+                if proof['model'] in superseded[entry['remote_root']]:
+                    old_task=next(t for t in plan['tasks']if t['model']==proof['model'])
+                    require(proof.get('logical_models_added')==0 and proof.get('per_task_gpus')==4
+                            and proof.get('source_sha256')==old_task['source_sha256']
+                            and proof.get('config_sha256')==old_task['config_sha256'],
+                            'Historical operational attempt changed its scientific task')
+                    bindings.append(source(proof_path,'Preserved failed attempt before the separately reviewed fresh numerical lineage'))
+                    continue
                 item=submitted[proof['model']]
                 require(proof.get('logical_models_added')==0 and proof.get('per_task_gpus')==4 and proof['source_sha256']==item['task']['source_sha256']
                     and proof['config_sha256']==item['task']['config_sha256'] and proof['original_job']==item['job'],'Runtime repair is not bound to the original scientific task')
@@ -128,6 +167,29 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             config=yaml.safe_load(prepared.read_text());protocol=config['paired_protocol']
             require(protocol['target_space']=='mif' and protocol['target_channels']==list(CHANNELS) and protocol['split_counts']==COUNTS and protocol['world_size']==4,'Expansion changed the numerical HEMIT protocol')
             previously_final=bool(run and run.get('training_complete') and run.get('evaluation_complete'))
+            from hemit_expansion_final import MUNIT_REPAIR_SOURCE
+            if run and run.get('source_sha256')!=task['source_sha256'] and model=='munit':
+                require(run.get('source_sha256')=='d6a41bd8c37ed5cf49905f9f888b052851991170fee3c36ff3639b0971d09653'
+                        and task['source_sha256']==MUNIT_REPAIR_SOURCE and not previously_final
+                        and not any(e.get('rankable')for e in run.get('evaluations',[])),
+                        'A fresh MUNIT numerical lineage cannot overwrite a scored trial')
+                correct_archived_munit_diagnosis(workspace,run,state,source)
+                prior={k:copy.deepcopy(run[k])for k in ['source_sha256','training_job','state','status_as_of',
+                    'last_step','curve_axis','curve_counts','failure_diagnosis','operational_recoveries',
+                    'training_hours','gpu_hours','sources']if k in run}
+                old_csv=site/'dist/downloads'/f'{rid}_curves.csv'
+                if old_csv.is_file():
+                    archive=old_csv.with_name(f'{rid}_prior_d6a41bd8_curves.csv')
+                    require(not archive.exists() or archive.read_bytes()==old_csv.read_bytes(),'Archived failed MUNIT curve bytes changed')
+                    if not archive.exists():archive.write_bytes(old_csv.read_bytes())
+                    prior['curves_download']=dict(url='downloads/'+archive.name,sha256=sha(archive))
+                    with old_csv.open('w',newline='')as handle:
+                        csv.writer(handle).writerow(['tag','step_or_epoch','value'])
+                run.setdefault('prior_failed_attempts',[]).append(prior)
+                for key in ['last_step','last_epoch','position','live_status','failure_diagnosis','operational_recoveries',
+                            'training_hours','gpu_hours','allocation_segments','time_definition','native_adequacy']:
+                    run.pop(key,None)
+                run.update(curves={},curve_counts={},compute_complete=False,gate_passed=False)
             run=register(run or fresh_run(rid,model,'hemit_dataset',name=names[model]))
             schedule=protocol['native_schedule_continuation']
             minimum=schedule.get('minimum') or dict(kind='updates',horizon=schedule['horizon'],patience=schedule['fresh_full_validation_patience'],guard_field=schedule['guard'])
@@ -138,6 +200,8 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                 reason='Native published architecture and complete objectives added and independently reviewed; real four-GPU training/resume checks precede production. '+('Evaluation uses a fixed preregistered latent without target-reference conditioning.' if model in {'munit','stargan_v2'} else 'Deterministic source-only evaluation without target-reference conditioning.')
                 if model=='registain':
                     reason+=' The HEMIT adaptation uses three H&E input channels and three numerical fluorescence targets; the paper uses two autofluorescence input channels and an H&E target.'
+                if model=='munit'and task['source_sha256']==MUNIT_REPAIR_SOURCE:
+                    reason+=' Fresh seed42 numerical recovery uses FP32 model parameters/forward/backward and FP64 gradient averaging plus native Adam accumulation. All native losses, coupled weight decay, learning rate and the1M reference are preserved; old corrupted optimizer states are not reused.'
                 meta=next(m for m in data['models'] if m['id']==model)
                 meta['implementation']='Full native published implementation; HEMIT training submitted'
                 meta['notes']=reason
@@ -173,14 +237,38 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
             if 'failure.json'in files and q.get('state')!='RUNNING':status='failed';reason=read(files['failure.json']).get('error','Native training check failed; diagnosis required')
             if launch.get('phase') in {'failed','evaluation_failed'} and q.get('state') not in {'RUNNING','PENDING'}:
                 status='failed';reason='The native controller recorded a failure; its saved job log requires diagnosis.'
+            saved_state_failure=next((f for f in state.get('operational_failures',[])if f.get('model')==model
+                and f.get('source_sha256')==run.get('source_sha256')
+                and f.get('job')==job and f.get('state')=='SAVED_ADAM_PREFLIGHT_FAILED_AFTER_FINITE_TRAINING'),None)
+            if saved_state_failure and q.get('state')not in {'RUNNING','PENDING'}:
+                proof=bound(workspace,saved_state_failure,'failure_observation','failure_observation_sha256')
+                actual=read(proof)
+                require('FAILED|1:0'in actual.get('accounting','')and any('Actual finite Adam moments must match'in line for line in actual.get('tail',[])),
+                    'Actual saved-state failure needs failed accounting and the native guard traceback')
+                status='failed'
+                reason='U-GAT-IT logged finite training through10,000 updates, then failed the saved Adam type/shape/finiteness check after its training segment. Both production checkpoints are preserved. A read-only inspection is diagnosing the exact predicate before a safe resume or repair can be selected.'
+                run['notes']=reason
+                run['failure_diagnosis']=dict(kind='saved_optimizer_preflight_failure',last_finite_logged_step=10000,
+                    saved_checkpoint_step=10001,safe_resume_checkpoint_step=None,exact_failed_predicate_identified=False)
+                run['sources']=run.get('sources',[])+[source(proof,'Actual U-GAT-IT failed accounting and post-segment saved-Adam guard traceback')]
             numerical=next((f for f in state.get('operational_failures',[]) if f.get('model')==model
+                and f.get('source_sha256','d6a41bd8c37ed5cf49905f9f888b052851991170fee3c36ff3639b0971d09653')==run.get('source_sha256')
                 and f.get('state')=='NUMERICAL_FAILURE_RECURRED_AFTER_SINGLE_CONTROLLED_RETRY'),None)
             if numerical and status=='failed':
                 proof_path=bound(workspace,numerical,'failure_observation','failure_observation_sha256')
-                reason='MUNIT hit a nonfinite generator gradient again after 13,300 updates. Its valid 13,000-update resume checkpoint is preserved. Further unchanged retries have stopped while the numerical cause is investigated.'
+                reason='MUNIT hit a nonfinite generator gradient again after 13,300 updates. Its saved 13,000-update checkpoint is preserved. Further unchanged retries have stopped while the numerical cause is investigated.'
+                if numerical.get('full_resume_validation_passed')is False:
+                    resume_proof=bound(workspace,numerical,'resume_preflight_failure_audit','resume_preflight_failure_audit_sha256')
+                    reason+=' A private replay stopped before any update because the saved Adam state failed its type/shape/finiteness check. A safe full resume point has not been verified.'
+                    run['sources']=run.get('sources',[])+[source(resume_proof,'Actual saved-Adam preflight failure before private replay')]
+                if numerical.get('optimizer_second_moment_overflow_confirmed')is True:
+                    inspection=bound(workspace,numerical,'checkpoint_inspection_analysis','checkpoint_inspection_analysis_sha256')
+                    reason='MUNIT failed after 13,300 updates. Read-only inspection confirmed infinite FP32 generator Adam variance values in both the saved 2,000-update best and 13,000-update last checkpoints. Model weights are finite, but neither optimizer state is safe to resume. A fresh restart with reviewed higher-precision optimizer accumulation is being prepared; no repair success or score is claimed.'
+                    run['sources']=run.get('sources',[])+[source(inspection,'Actual named-parameter saved Adam overflow inspection')]
                 run['notes']=reason
                 run['failure_diagnosis']=dict(kind='recurrent_nonfinite_generator_gradient',last_finite_logged_step=13300,
-                    failure_step_window_inclusive=numerical['failure_step_window_inclusive'],safe_resume_checkpoint_step=13000,
+                    failure_step_window_inclusive=numerical['failure_step_window_inclusive'],saved_checkpoint_step=13000,
+                    safe_resume_checkpoint_step=numerical.get('safe_resume_checkpoint_step',13000),
                     further_unchanged_retries_stopped=True,numerical_cause_identified=False)
                 run['sources']=run.get('sources',[])+[source(proof_path,'Actual recurrent MUNIT failure log and preserved production checkpoint evidence')]
             run.update(state={'training':'Training','checking':'Training readiness check','queued':'Queued','failed':'Failed / diagnosis pending'}[status],

@@ -21,7 +21,11 @@ from hemit_dataset_results import (
 
 ROOT = 'artifacts/hemit_expansion_20261127'
 BASE_SOURCE = '5d949a2b5b2b33461c5d7bebdce69c37527e7da0a481ecb2dd5d1da7051331fc'
+MUNIT_REPAIR_SOURCE = 'e7b4dd7edb8d7bc34b0f5810a49dc61e21934152a1addf2d270065d178b00a2d'
 PROFILES = {
+    MUNIT_REPAIR_SOURCE:
+        ('source_snapshot_munit_numerical_fix/code', 'source_manifest_munit_numerical_fix.json',
+         'review/independent_source_review_munit_fp64.json', 'catalog'),
     '818c76bb8f8edc26bd4eb13e70075b3c5412d44626ed7474d044d01fac9beb2f':
         ('source_snapshot_uframe_v2/code', 'uframe_preparation/source_freeze_v2.json',
          'uframe_preparation/independent_model_campaign_review_v2.json', 'uframe'),
@@ -234,7 +238,7 @@ def recipe_digest(cfg):
 
 
 def declared_supersessions(workspace, registry, runs):
-    """Exclude only the documented failed CycleGAN gate, never a scored trial."""
+    """Bind isolated failed-run repairs without replacing a scored trial."""
     roots = {entry['remote_root']: entry for entry in registry['campaigns']}
     require(len(roots) == len(registry['campaigns']), 'Duplicate HEMIT campaign root')
     skipped = {}
@@ -243,22 +247,43 @@ def declared_supersessions(workspace, registry, runs):
         require(isinstance(declared, dict), 'Superseded models need explicit per-model proof')
         skipped[entry['remote_root']] = set()
         for model, proof in declared.items():
-            require(model == 'cyclegan' and isinstance(proof, dict), 'Unreviewed model supersession')
+            require(model in {'cyclegan','munit'} and isinstance(proof, dict), 'Unreviewed model supersession')
             old_plan = read(bound(workspace, entry, 'campaign', 'campaign_sha256'))
             replacement = roots.get(proof.get('replacement_remote_root'))
             require(replacement is not None and replacement is not entry, 'Superseded model has no declared active replacement')
             new_plan = read(bound(workspace, replacement, 'campaign', 'campaign_sha256'))
-            require(old_plan['source_sha256'] == 'f88be5f1c9b90493313f08bc7606c3b9cda65383710468bd0e0df67d3081c14e'
-                    and new_plan['source_sha256'] == '23740b16cbef1096daac77e156f3c68d10c27ffe022cfbb2ff84744c0732cb29'
-                    and sum(t['model'] == model for t in old_plan['tasks']) == 1
-                    and [t['model'] for t in new_plan['tasks']] == [model], 'CycleGAN replacement changes the reviewed method scope')
+            require(sum(t['model'] == model for t in old_plan['tasks']) == 1
+                    and [t['model'] for t in new_plan['tasks']] == [model], 'Replacement changes the reviewed method scope')
             failure = read(bound(workspace, proof['failure_receipt']))
-            require('1684012_0' in failure['file'] and 'TypeError' in failure['log'] and 'BFloat16' in failure['log']
-                    and 'FAILED' in failure.get('accounting', ''),
-                    'CycleGAN supersession is not bound to its actual BF16 evidence failure')
+            if model == 'cyclegan':
+                require(old_plan['source_sha256'] == 'f88be5f1c9b90493313f08bc7606c3b9cda65383710468bd0e0df67d3081c14e'
+                        and new_plan['source_sha256'] == '23740b16cbef1096daac77e156f3c68d10c27ffe022cfbb2ff84744c0732cb29',
+                        'CycleGAN source replacement is unreviewed')
+                require('1684012_0' in failure['file'] and 'TypeError' in failure['log'] and 'BFloat16' in failure['log']
+                        and 'FAILED' in failure.get('accounting', ''),
+                        'CycleGAN supersession is not bound to its actual BF16 evidence failure')
+            else:
+                task = new_plan['tasks'][0]
+                require(old_plan['source_sha256'] == 'd6a41bd8c37ed5cf49905f9f888b052851991170fee3c36ff3639b0971d09653'
+                        and new_plan['source_sha256'] == MUNIT_REPAIR_SOURCE
+                        and new_plan.get('fresh_seed42_no_checkpoint_initialization') is True
+                        and task.get('initialization_kind') == 'fresh_seed42'
+                        and task.get('resume_from_existing_checkpoint') is False,
+                        'MUNIT repair must start fresh from the exact reviewed numerical source')
+                checkpoints = {r['label']: r for r in failure.get('checkpoints', [])}
+                expected = {'best2000':'7d1cab8bb45a78b0fb5e05b2f68e5b0ac8bab7863c08f0ec83d020b907174b00',
+                            'last13000':'98f4e4b04d1103b3aa1fa6cf95e0922f0f25d426d80871fe1237fa3a4b49c728'}
+                require(failure.get('passed') is True and failure.get('inspection_job') == '1688546'
+                        and set(checkpoints) == set(expected)
+                        and all(checkpoints[k]['checkpoint']['sha256'] == digest
+                            and checkpoints[k].get('checkpoint_unchanged') is True
+                            and checkpoints[k].get('native_meta_mapping_unambiguous') is True
+                            and checkpoints[k].get('total_positive_Infinity_second_moment_elements', 0) > 0
+                            for k,digest in expected.items()),
+                        'MUNIT replacement lacks exact saved-optimizer overflow evidence')
             rid = f'hemit_dataset__{model}_seed42'
             require(not any(e.get('rankable') and e.get('source_sha256') != new_plan['source_sha256']
-                            for e in runs.get(rid, {}).get('evaluations', [])), 'A scored old CycleGAN trial cannot be silently superseded')
+                            for e in runs.get(rid, {}).get('evaluations', [])), 'A scored old trial cannot be silently superseded')
             skipped[entry['remote_root']].add(model)
     return skipped
 
