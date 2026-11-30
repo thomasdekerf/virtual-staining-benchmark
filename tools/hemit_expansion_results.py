@@ -13,6 +13,15 @@ import re
 from hemit_dataset_results import CHANNELS, COUNTS, MARKER, merge_history, read, require, sha
 
 
+def verify_catalog_scope(items, names, supplemental):
+    decisions={r['model']:r for r in items}
+    extra_names=set(names)-set(decisions)
+    require(len(items)==len(decisions)==46 and set(decisions)<=set(names)
+        and extra_names<=set(supplemental.get('supplemental_model_ids',[]))
+        and (not extra_names or re.fullmatch('[0-9a-f]{64}',supplemental.get('supplemental_recipe_review_sha256',''))),
+        'Frozen46-family HEMIT audit plus independently reviewed publication supplements required')
+
+
 def bound(workspace, binding, path_key='path', hash_key='sha256'):
     path=workspace/binding[path_key]
     require(sha(path)==binding[hash_key], 'HEMIT expansion evidence bytes changed: '+str(path))
@@ -65,7 +74,8 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
     audit=read(audit_path);items=audit['items']
     decisions={r['model']:r for r in items}
     names={m['id']:m['name'] for m in data['models']}
-    require(len(items)==len(decisions)==46 and set(decisions)==set(names), 'HEMIT audit must account for all46 catalog families exactly once')
+    supplemental=read(site/'tools/published-models.json')
+    verify_catalog_scope(items,names,supplemental)
     manifest_path=bound(workspace,read(pointer_path),'manifest')
     evidence=read(manifest_path)
     snapshot_path=bound(workspace,evidence,'progress_snapshot','progress_sha256')
@@ -332,7 +342,7 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
     campaign=data['hemit_campaign']|dict(snapshot=captured,model_families=len(baseline|set(submitted)),catalog_families=46,
         completed_models=counts.get('evaluated',0),unfinished_models=sum(row['status']!='evaluated' and bool(row['run_id']) for row in rows),
         counts=counts,rows=rows,runs=[row for row in rows if row['run_id']],sources=bindings,
-        download='data/hemit-dataset.json',note='All46 catalog methods are accounted for. Preparation and blockers are explicit; only actual submitted runs enter the benchmark. Native GPU checks precede production. Final scores require adequate training and complete VAL630/TEST945 evaluation.')
+        download='data/hemit-dataset.json',note='All46 methods in the frozen HEMIT audit are accounted for. Additional reviewed cohorts keep their own publication and dataset eligibility evidence. Preparation and blockers are explicit; only actual submitted runs enter the benchmark. Native GPU checks precede production. Final scores require adequate training and complete VAL630/TEST945 evaluation.')
     data['hemit_campaign']=campaign;write(site/'dist/data/hemit-dataset.json',campaign)
     gpu=data.get('gpu_activity',{});jobs=[]
     for old in gpu.get('jobs',[]):

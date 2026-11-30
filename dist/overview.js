@@ -1,7 +1,9 @@
 import {buildProfileCohorts, materializeProfileCohort} from './profile-data.js?v=20261129-hemit-full-panel';
+import {cellStyle, hasActivity} from './coverage-state.js?v=20261130-breast-activity';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const number = value => Number(value || 0).toLocaleString('en-GB', {maximumFractionDigits: 0});
 const date = value => value ? new Date(value).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : 'Not recorded';
+const observed = value => value ? new Date(value).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Brussels'})+' Brussels' : 'Not captured';
 const colors = ['#4159dc','#b83475','#147b71','#a95a17','#7844b3','#24749c','#b13e35','#64791b','#745f4a','#9c347e','#30754a','#4b68a0','#965c00','#8a4d62','#006f7e','#5c5b87','#8b5024','#5a713d','#a34451','#3c7283'];
 const dash = ['', '8 4', '3 4','12 3 2 3','6 3 2 3'];
 let snapshotPromise;
@@ -12,19 +14,12 @@ let explorerCleanup, renderSequence=0;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-function cellStyle(cell) {
-  if (cell.evaluated_runs) return 'scored';
-  if (cell.status==='blocked') return 'blocked';
-  if (cell.active_runs || (cell.status && /train|queue|submitted|running|paused|checking/i.test(cell.status))) return 'active';
-  return cell.runs ? 'recorded' : 'absent';
-}
-
 function miniature(data) {
   return `<div class="atlas-mini" role="group" aria-label="Interactive experiment landscape" aria-describedby="landscape-help">${data.coverage.datasets.map((dataset,di) => `<div class="atlas-mini-row"><span>${esc(dataset.short_name || dataset.name || dataset.id)}</span><div>${data.coverage.rows.map((row,mi) => {
     const cell = row.cells.find(c => c.dataset === dataset.id) || {};
-    const label=`${row.name} · ${dataset.name || dataset.id} · ${cell.evaluated_runs||0} scored of ${cell.runs||0} run records · ${cell.active_runs||0} unfinished · ${cell.status||'No recorded work'}${cell.reason?' · '+cell.reason:''}${cell.quality_warning?' · Quality warning: '+cell.quality_warning:''}`;
-    return `<a class="atlas-mini-cell ${cellStyle(cell)} ${cell.quality_warning?'quality-warning':''}" href="#/benchmark?dataset=${encodeURIComponent(dataset.id)}&model=${encodeURIComponent(row.id)}" tabindex="${di===0&&mi===0?'0':'-1'}" data-landscape-dataset="${esc(dataset.id)}" data-landscape-model="${esc(row.id)}" data-landscape-row="${di}" data-landscape-column="${mi}" title="${esc(label)}" aria-label="${esc(label)}"></a>`;
-  }).join('')}</div></div>`).join('')}</div><div class="landscape-legend"><span><i class="scored"></i>Scored evaluation</span><span><i class="active"></i>Training / pending scores</span><span><i class="recorded"></i>Other recorded work</span><span><i class="absent"></i>No record</span><span><i class="blocked"></i>Blocked: labels / code</span><span><i class="quality-warning"></i>Quality issue</span></div><p id="landscape-help" class="landscape-help">Hover or tap a rectangle to identify it. Arrow keys move through the grid; Enter opens matching runs.</p><div class="landscape-inspector" id="landscape-inspector" role="status" aria-live="polite"><strong>Explore a model and dataset</strong><span>Select a rectangle to see its model, dataset and saved evaluation status.</span></div>`;
+    const label=`${row.name} · ${dataset.name || dataset.id} · ${cell.evaluated_runs||0} scored of ${cell.runs||0} run records · ${cell.active_runs||0} active / queued · ${cell.status||'No recorded work'}${cell.status_as_of?' · activity observed '+observed(cell.status_as_of):''}${cell.reason?' · '+cell.reason:''}${cell.quality_warning?' · Quality warning: '+cell.quality_warning:''}`;
+    return `<a class="atlas-mini-cell ${cellStyle(cell)} ${hasActivity(cell)?'has-progress':''} ${cell.quality_warning?'quality-warning':''}" href="#/benchmark?dataset=${encodeURIComponent(dataset.id)}&model=${encodeURIComponent(row.id)}" tabindex="${di===0&&mi===0?'0':'-1'}" data-landscape-dataset="${esc(dataset.id)}" data-landscape-model="${esc(row.id)}" data-landscape-row="${di}" data-landscape-column="${mi}" title="${esc(label)}" aria-label="${esc(label)}"></a>`;
+  }).join('')}</div></div>`).join('')}</div><div class="landscape-legend"><span><i class="scored"></i>Scored evaluation</span><span><i class="active"></i>Training / pending scores</span><span><i class="progress"></i>Active / queued (also on blue)</span><span><i class="recorded"></i>Other recorded work</span><span><i class="absent"></i>No record</span><span><i class="blocked"></i>Blocked: labels / code</span><span><i class="quality-warning"></i>Quality issue</span></div><p id="landscape-help" class="landscape-help">Hover or tap a rectangle to identify it. Arrow keys move through the grid; Enter opens matching runs.</p><div class="landscape-inspector" id="landscape-inspector" role="status" aria-live="polite"><strong>Explore a model and dataset</strong><span>Select a rectangle to see its model, dataset and saved evaluation status.</span></div>`;
 }
 
 function scaleCard(value, label, note) {
@@ -39,7 +34,7 @@ function header(data, layout) {
       <p>Published model families across tissue datasets, with conventional baselines and dataset-specific adaptations. Explore the results and follow each method back to its paper and benchmark evidence.</p>
       <div class="hero-links"><a class="hero-primary" href="#/benchmark">Explore the results <span aria-hidden="true">↗</span></a><a href="#/gallery">Compare tissue predictions</a><a href="#activity">Latest campaign activity <span aria-hidden="true">↓</span></a></div>
     </div><div class="research-hero-evidence"><div class="hero-evidence-top"><span>THE EXPERIMENT LANDSCAPE</span><span>${number(data.coverage.rows.length)} × ${number(data.coverage.datasets.length)}</span></div>
-      ${miniature(data)}<p>Each column is a model family; each row is a dataset. Colours describe evaluation availability, rather than prediction quality.</p>
+      ${miniature(data)}<p>Each column is a model family; each row is a dataset. Blue means scored; orange means pending scores. An orange mark shows active or queued work, including on blue cells. Colours do not rate prediction quality.</p>
     </div>
   </section>
   <div class="scope-stats" aria-label="Research scale">
@@ -82,17 +77,17 @@ function coverage(data) {
   const datasets = data.coverage.datasets;
   const rows = data.coverage.rows;
   return `<div class="atlas-layout"><section class="visual-panel coverage-panel"><div class="visual-panel-heading"><div><div class="eyebrow">Example 01 / The scope of the programme</div><h2>The coverage atlas</h2><p>Model families × datasets. Numbers count run records, including separate stains and training recipes.</p></div><span class="chart-badge">${number(rows.length)} families · ${number(datasets.length)} datasets</span></div>
-    <div class="coverage-legend"><span><i class="scored"></i>Has scored evaluation</span><span><i class="recorded"></i>Other recorded work</span><span><i class="active"></i>Training / pending scores</span><span><i class="absent"></i>No record</span><span><i class="blocked"></i>Blocked: labels / code</span><span><i class="quality-warning"></i>Quality issue</span></div>
+    <div class="coverage-legend"><span><i class="scored"></i>Has scored evaluation</span><span><i class="recorded"></i>Other recorded work</span><span><i class="active"></i>Training / pending scores</span><span><i class="progress"></i>Active / queued mark</span><span><i class="absent"></i>No record</span><span><i class="blocked"></i>Blocked: labels / code</span><span><i class="quality-warning"></i>Quality issue</span></div>
     <div class="coverage-scroll"><table class="coverage-table"><caption class="sr-only">Number of run records per model family and dataset. A pooled run can occur in several columns.</caption><thead><tr><th>Model family</th>${datasets.map(d=>`<th scope="col">${esc(d.short_name || d.name || d.id)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr><th scope="row">${esc(row.name)}</th>${datasets.map(d=>{
       const c=row.cells.find(c=>c.dataset===d.id)||{};
       const style=cellStyle(c), runs=c.runs||0;
-      const label=`${row.name}, ${d.name || d.id}: ${runs} run records, ${c.evaluated_runs||0} with scored evaluations; ${c.status||'no record'}`;
-      return `<td><a class="coverage-cell ${style}" href="${'#/benchmark?dataset='+encodeURIComponent(d.id)+'&model='+encodeURIComponent(row.id)}" aria-label="${esc(label)}" title="${esc(label)}"><span>${runs || '—'}</span><span class="cell-detail">${style==='scored'?'scored':style==='active'?'pending':style==='recorded'?'recorded':''}</span></a></td>`;
+      const label=`${row.name}, ${d.name || d.id}: ${runs} run records, ${c.evaluated_runs||0} with scored evaluations; ${c.status||'no record'}; ${c.active_runs||0} active / queued${c.status_as_of?'; activity observed '+observed(c.status_as_of):''}`;
+      return `<td><a class="coverage-cell ${style} ${hasActivity(c)?'has-progress':''}" href="${'#/benchmark?dataset='+encodeURIComponent(d.id)+'&model='+encodeURIComponent(row.id)}" aria-label="${esc(label)}" title="${esc(label)}"><span>${runs || '—'}</span>${hasActivity(c)?'<span class="coverage-progress" aria-label="Active or queued work">●</span>':''}<span class="cell-detail">${style==='scored'?'scored':style==='active'?'pending':style==='recorded'?'recorded':''}</span></a></td>`;
     }).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="visual-caption">A record is not a claim that training or evaluation finished. Pooled runs appear in more than one dataset column; column totals must not be added as distinct runs.</p>
     </section><aside class="atlas-aside"><section class="visual-panel"><div class="eyebrow">Distinct families with held-out tests</div><h3>Model breadth by dataset</h3><p class="family-count-note">Each family counts once. Recipe variants do not increase these bars.</p><div class="dataset-bars">${data.datasets.map(d=>{
       const max=Math.max(...data.datasets.map(x=>familyCount(data,x)),1),counted=familyCount(data,d);
-      return `<a href="${'#/benchmark?dataset='+encodeURIComponent(d.id)}" class="dataset-bar-row"><span>${esc(d.short_name || d.name)}</span><strong>${number(counted)}</strong><div class="dataset-bar-track"><i style="width:${100*counted/max}%"></i></div><small>${typeof d.trained_model_families==='number'?number(d.trained_model_families)+' trained families · ':''}${number(d.runs)} run records</small></a>`;
+      return `<a href="${'#/benchmark?dataset='+encodeURIComponent(d.id)}" class="dataset-bar-row"><span>${esc(d.short_name || d.name)}</span><strong>${number(counted)}</strong><div class="dataset-bar-track"><i style="width:${100*counted/max}%"></i></div><small>${typeof d.trained_model_families==='number'?number(d.trained_model_families)+' trained families · ':''}${number(d.runs)} run records${d.activity_snapshot?' · activity '+observed(d.activity_snapshot):''}</small></a>`;
     }).join('')}</div></section>
     <section class="view-verdict"><span class="verdict-number">01</span><h3>Best first impression</h3><p>The atlas makes breadth and gaps visible together. Use it as the opening page; follow it with curves and metric profiles.</p><div><strong>Shows</strong> coverage, variants, missing results</div><div><strong>Doesn’t show</strong> which model is best</div></section>
     <section class="visual-panel evidence-totals"><h3>More than a leaderboard</h3><p><strong>${number(data.scale.evaluated_runs)}</strong> run records with a scored evaluation</p><p><strong>${number(data.scale.paired_fields)}</strong> retained paired tissue previews</p><p><strong>${number(data.scale.recorded_gpu_hours)}</strong> recorded GPU hours</p><small>Compute is recorded for ${number(data.scale.compute_runs)} runs only. Missing and parent allocations are not estimated.</small></section></aside></div>`;
@@ -227,7 +222,7 @@ function bind(main, data, layout) {
       const cell=row?.cells.find(c=>c.dataset===dataset?.id)||{},style=cellStyle(cell);
       const state=style==='scored'?'Scored evaluation available':style==='active'?'Training recorded or awaiting scores':style==='recorded'?'Recorded work; no scored evaluation':'No run recorded';
       cells.forEach(c=>{c.classList.toggle('landscape-column-active',c.dataset.landscapeModel===row?.id);c.classList.toggle('landscape-cell-active',c===element);c.tabIndex=c===element?0:-1;});
-      inspector.innerHTML=`<strong>${esc(row?.name)} <span>· ${esc(dataset?.name||dataset?.id)}</span></strong><span>${esc(state)} · ${number(cell.runs)} run records · ${number(cell.evaluated_runs)} scored · ${number(cell.tested_runs)} with tests${cell.active_runs?' · '+number(cell.active_runs)+' unfinished':''}</span><small>${esc(cell.status||'No recorded work')}.${cell.reason?' '+esc(cell.reason):''}${cell.quality_warning?' Quality warning: '+esc(cell.quality_warning):''} <a href="${esc(element.getAttribute('href'))}">Open matching runs</a></small>`;
+      inspector.innerHTML=`<strong>${esc(row?.name)} <span>· ${esc(dataset?.name||dataset?.id)}</span></strong><span>${esc(state)} · ${number(cell.runs)} run records · ${number(cell.evaluated_runs)} scored · ${number(cell.tested_runs)} with tests${cell.active_runs?' · '+number(cell.active_runs)+' active / queued':''}</span><small>${esc(cell.status||'No recorded work')}.${cell.status_as_of?' Activity observed '+observed(cell.status_as_of)+'.':''}${cell.reason?' '+esc(cell.reason):''}${cell.quality_warning?' Quality warning: '+esc(cell.quality_warning):''} <a href="${esc(element.getAttribute('href'))}">Open matching runs</a></small>`;
     };
     cells.forEach(element=>{
       let pointerType;

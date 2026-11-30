@@ -173,6 +173,7 @@ def activity(workspace, names):
 
 def build(dist, workspace):
     from publication_policy import filter_activity
+    from execution_state import active_run, pending_scores, latest_observation
     index_path = dist / 'data/index.json'
     data = read_json(index_path)
     entries = data['runs']
@@ -214,6 +215,7 @@ def build(dist, workspace):
             tested_model_families=len({r['model'] for r in tested}),trained_model_families=len({r['model'] for r in mine if trained(r)}),
             benchmark_trained_model_families=len({r['model'] for r in mine if trained(r) and '__research_' not in r['id']}),
             registered_model_families=len({r['model'] for r in mine}),
+            activity_snapshot=latest_observation(mine),
             rankable_evaluations=sum(bool(e.get('rankable')) and e['dataset']==dataset['id'] for r in mine for e in r['evaluations']),
             **({k:dataset[k] for k in ['counts','cases'] if k in dataset})))
     if not any(d['id']=='her2match' for d in datasets):
@@ -229,18 +231,22 @@ def build(dist, workspace):
             scored=[r for r in mine if any(e.get('rankable') and e['dataset']==dataset['id'] for e in r['evaluations'])]
             tests=[r for r in mine if any(e.get('rankable') and e['dataset']==dataset['id'] and e['split']=='test' for e in r['evaluations'])]
             state='evaluated' if scored else 'trained / unscored' if any(trained(r) for r in mine) else 'registered' if mine else 'none'
-            pending=[r for r in mine if not any(e.get('rankable') and e['dataset']==dataset['id'] for e in r['evaluations']) and r.get('training_job') and any(word in r.get('state','').lower() for word in ('queued','training','pending','paused'))]
+            pending=[r for r in mine if active_run(r)]
+            awaiting_scores=[r for r in mine if pending_scores(r,dataset['id'])]
             if pending and not scored:state=pending[0]['state']
+            elif awaiting_scores and not scored:state=awaiting_scores[0].get('state',state)
+            if not scored and any(r.get('scientific_blocker')for r in mine):state='blocked'
             decision=hemit_decisions.get(model) if dataset['id']=='hemit_dataset' else None
             if decision and not scored:state=decision['status']
             if dataset['id']=='her2match' and not scored and model in HER2_MODELS:
                 state=next(r for r in recent['her2match'] if r['id']==model)['state']
             row['cells'].append(dict(dataset=dataset['id'],runs=len(mine),evaluated_runs=len(scored),tested_runs=len(tests),active_runs=len(pending),
+                pending_score_runs=len(awaiting_scores),status_as_of=latest_observation(mine),
                 score_rows=sum(bool(e.get('rankable')) and e['dataset']==dataset['id'] for r in mine for e in r['evaluations']),status=state,
-                reason=decision.get('reason') if decision else None,
+                reason=decision.get('reason') if decision else next((r.get('scientific_blocker')or r.get('new_scores_withheld_reason')for r in mine if r.get('scientific_blocker')or r.get('new_scores_withheld_reason')),None),
                 quality_warning=next((r['quality_warning'] for r in mine if r.get('quality_failure')),None)))
         cells.append(row)
-    coverage=dict(datasets=[dict(id=d['id'],name=d['name']) for d in datasets],rows=cells,
+    coverage=dict(datasets=[dict(id=d['id'],name=d['name'],activity_snapshot=d.get('activity_snapshot')) for d in datasets],rows=cells,
         note='Cells count reviewed published-method run records; pooled records occur in each applicable dataset. Dataset bars use distinct model families with full held-out tests. Local experimental recipes are omitted.')
     balance=None
     plan_path=workspace/'artifacts/coverage_balance_20261119/prepared/campaign.json'

@@ -53,6 +53,8 @@ def validate_publication_scope(dist, index, policy=None):
     for row in entries:
         require(row['model'] in models and is_published_run(row, policy),
                 'Unreviewed experimental recipe entered published scope: ' + row['id'])
+        require(row['id'] not in policy.get('status_only_run_ids', []) or not any(e.get('rankable') for e in row.get('evaluations', [])),
+                'Status-only publication review cannot authorize scores: ' + row['id'])
     require(scope.get('model_count') == len(models) and scope.get('run_records') == len(entries),
             'Published-model counts differ from visible inventory')
     require(scope.get('rankable_evaluations') == sum(bool(e.get('rankable'))

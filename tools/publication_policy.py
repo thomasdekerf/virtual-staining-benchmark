@@ -84,6 +84,9 @@ def apply_policy(dist, policy=None, archive=None):
     index = read(dist / 'data/index.json')
     before = index.get('publication_scope', {})
     all_runs = index['runs']
+    status_only = set(policy.get('status_only_run_ids', []))
+    if any(row['id'] in status_only and any(e.get('rankable') for e in row.get('evaluations', [])) for row in all_runs):
+        raise ValueError('Status-only paper eligibility is not scientific result qualification')
     runs = [r for r in all_runs if is_published_run(r, policy)]
     ids = {r['id'] for r in runs}
     excluded = {r['id'] for r in all_runs} - ids

@@ -502,6 +502,59 @@
         "https://proceedings.mlr.press/v202/liu23ai.html",
         "https://github.com/NVlabs/I2SB"
       ]
+    },
+    "m2plgan": {
+      "title": "M2PL-GAN: Multi-View Multi-Level Pathology Semantic Perception Learning for H&E-to-IHC Virtual Staining",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41747115/",
+      "status": "paper_verified",
+      "publication_type": "peer_reviewed",
+      "code_url": "https://github.com/Pikachu-one/M2PL-GAN",
+      "provenance_urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/41747115/",
+        "https://github.com/Pikachu-one/M2PL-GAN",
+        "https://raw.githubusercontent.com/Pikachu-one/M2PL-GAN/138c6c35a9785a90ca6525eecdb09a74468a91ff/models/m2plgan_model.py"
+      ],
+      "variant_disclosures": [
+        "M2PL-GAN, BCI-recipe benchmark adaptation at native256; not exact512crop authorprotocol.",
+        "Two deepest CACM feature grids have only one64px window at256, making those contextual correlations numerically trivial; no loss was silently removed.",
+        "MIST authorcommands use70+10epochs; the benchmark transfers40+10BCIrecipe. Referenceepochs must not be called actualdataepochs when reference-stepcount is capped."
+      ]
+    },
+    "pixrestore": {
+      "title": "PixRestore: Unified Image Restoration via Pixel Diffusion Transformer",
+      "url": "https://arxiv.org/abs/2608.16793",
+      "status": "paper_verified",
+      "publication_type": "preprint",
+      "code_url": "https://github.com/csslc/PixRestore",
+      "provenance_urls": [
+        "https://arxiv.org/abs/2608.16793",
+        "https://arxiv.org/html/2608.16793v1",
+        "https://github.com/csslc/PixRestore",
+        "https://raw.githubusercontent.com/csslc/PixRestore/909ca06e614cf72e218d52b4fa41077c603d872b/pixrestore/models/pixel_dit.py"
+      ],
+      "variant_disclosures": [
+        "PixRestore-S standard flow-matching stage;4Euler steps at256, no one-stepGAN/finalpaperpipeline claim.",
+        "Paper standardstage uses250000updates and separateoptional100000GANupdates; currentbenchmark nominal80000minimum is a shorter declaredadaptation, not paperbudget.",
+        "ORION pixelpath uses all17channels while DINO/router sees fixed3channelview. NumericmIF featureloss is a cross-modality adaptation, not clinical imageperception."
+      ]
+    },
+    "sheafstain": {
+      "title": "SheafStain: Sheaf-Theoretic Schrödinger Bridge for Spatially and Biologically Coherent Virtual Staining",
+      "url": "https://arxiv.org/abs/2606.11846",
+      "status": "paper_verified",
+      "publication_type": "preprint",
+      "code_url": "https://github.com/deepnoid-ai/SheafStain",
+      "provenance_urls": [
+        "https://arxiv.org/abs/2606.11846",
+        "https://arxiv.org/html/2606.11846v1",
+        "https://github.com/deepnoid-ai/SheafStain",
+        "https://raw.githubusercontent.com/deepnoid-ai/SheafStain/2420b8ae3eaf77b8e0a5b9cd4ecba99ba8285bc3/config.yaml"
+      ],
+      "variant_disclosures": [
+        "SheafStain-UNI patch adaptation at256; reflected margins/onlinefeatures/smallerbatch; not full1024stitched-image paperprotocol or demonstratedwhole-slidecoherence.",
+        "Reflected adjacentwindows are synthetic bordercontext, not newly observed neighboring tissue.",
+        "All DAB and lateVFM terms must remain for breastpublishedvariant; no clinicalscore/classifier claims."
+      ]
     }
   },
   "eligible_run_ids": [
@@ -830,7 +883,42 @@
     "hemit_dataset__u_gat_it_seed42",
     "hemit_dataset__stargan_v2_seed42",
     "hemit_dataset__registain_seed42",
-    "hemit_dataset__u_frame_seed42"
+    "hemit_dataset__u_frame_seed42",
+    "architecture__m2plgan_BCI_HER2_20261129",
+    "architecture__m2plgan_HER2Match_HER2_20261129",
+    "architecture__m2plgan_IHC4BC_ER_20261129",
+    "architecture__m2plgan_IHC4BC_HER2_20261129",
+    "architecture__m2plgan_IHC4BC_Ki67_20261129",
+    "architecture__m2plgan_IHC4BC_PR_20261129",
+    "architecture__m2plgan_MIST_ER_20261129",
+    "architecture__m2plgan_MIST_HER2_20261129",
+    "architecture__m2plgan_MIST_Ki67_20261129",
+    "architecture__m2plgan_MIST_PR_20261129",
+    "architecture__pixrestore_BCI_HER2_20261129",
+    "architecture__pixrestore_HER2Match_HER2_20261129",
+    "architecture__pixrestore_IHC4BC_ER_20261129",
+    "architecture__pixrestore_IHC4BC_HER2_20261129",
+    "architecture__pixrestore_IHC4BC_Ki67_20261129",
+    "architecture__pixrestore_IHC4BC_PR_20261129",
+    "architecture__pixrestore_MIST_ER_20261129",
+    "architecture__pixrestore_MIST_HER2_20261129",
+    "architecture__pixrestore_MIST_Ki67_20261129",
+    "architecture__pixrestore_MIST_PR_20261129",
+    "architecture__sheafstain_BCI_HER2_20261129",
+    "architecture__sheafstain_HER2Match_HER2_20261129",
+    "architecture__sheafstain_IHC4BC_ER_20261129",
+    "architecture__sheafstain_IHC4BC_HER2_20261129",
+    "architecture__sheafstain_IHC4BC_Ki67_20261129",
+    "architecture__sheafstain_IHC4BC_PR_20261129",
+    "architecture__sheafstain_MIST_ER_20261129",
+    "architecture__sheafstain_MIST_HER2_20261129",
+    "architecture__sheafstain_MIST_Ki67_20261129",
+    "architecture__sheafstain_MIST_PR_20261129",
+    "bci_native__dgr_HER2_20261130",
+    "bci_native__diffvs_HER2_20261130",
+    "bci_native__palette_HER2_20261130",
+    "bci_native__stainexpert_HER2_20261130",
+    "bci_native__unistainnet_HER2_20261130"
   ],
   "excluded_runs": {
     "priority_pyramid_orion_production_job1383267": {
@@ -1206,6 +1294,62 @@
     "hemit_expansion_20261129_uframe": "Explicit U-Frame HEMIT numerical fluorescence adaptation using recovered official trainer7505da53 and source818c76bb/campaign541aca64; flat independent review48417488. Full two generators, two native3718-class multiscale discriminators, defining objectives, correlation/inverse-histogram sampler,80 native epochs and fresh8 full630 validation patience retained. Physical TRAIN source-region IDs were proved across all3717 original pairs and6490 exact source overlaps; target DAPI overlap differences remain disclosed/unchanged and are not fabricated biological annotations. Submission1688504_0 is held for fresh shared storage admission until a release receipt proves otherwise. Source/control approval does not imply actual four-H200 learned/resume gate or training completion. Full630VAL945TEST/source/config/selected-checkpoint/native adequacy proof required for scores; private technical outputs remain unranked.",
     "hemit_munit_numerical_recovery_20261129": "Explicitly reviewed sourcee7b4dd7e/campaignb5130dab retains full published MUNIT G_A/G_B/D_A/D_B, all defining losses, original coupled Adam weight_decay1e-4, LR1e-4/betas/epsilon and1M native reference plus fresh8 full630 validation patience. Both prior native saved G-Adam variances contain Infinity and remain preserved/unranked. The isolated recovery starts freshseed42: model parameters/forward/backward stayFP32; gradient collectives, effective coupled gradients and Adam moments/update arithmetic useFP64 to address verified overflow. No clipping, loss/hyperparameter change, Inf-state zeroing, old/private initialization, new architecture or extra logical method. Independent780-file/nativeCPU+serialization/resume review84f77e7b; actual own4H200 FP64 learned/resume and independent9-field gate mandatory before production. Neither registration nor CPU evidence implies long-run success or a score; full1M+freshpatience/VAL630/TEST945 source/checkpoint proof required."
   },
-  "reviewed_date": "2026-11-29",
-  "schema": "published-model-policy-v1"
+  "reviewed_date": "2026-11-30",
+  "schema": "published-model-policy-v1",
+  "supplemental_model_ids": [
+    "m2plgan",
+    "pixrestore",
+    "sheafstain"
+  ],
+  "supplemental_recipe_review_sha256": "346331c67522c285e835dabb01529b1da038dc5a1ae733a7764d86b708089017",
+  "status_only_run_ids": [
+    "architecture__m2plgan_BCI_HER2_20261129",
+    "architecture__m2plgan_HER2Match_HER2_20261129",
+    "architecture__m2plgan_IHC4BC_ER_20261129",
+    "architecture__m2plgan_IHC4BC_HER2_20261129",
+    "architecture__m2plgan_IHC4BC_Ki67_20261129",
+    "architecture__m2plgan_IHC4BC_PR_20261129",
+    "architecture__m2plgan_MIST_ER_20261129",
+    "architecture__m2plgan_MIST_HER2_20261129",
+    "architecture__m2plgan_MIST_Ki67_20261129",
+    "architecture__m2plgan_MIST_PR_20261129",
+    "architecture__pixrestore_BCI_HER2_20261129",
+    "architecture__pixrestore_HER2Match_HER2_20261129",
+    "architecture__pixrestore_IHC4BC_ER_20261129",
+    "architecture__pixrestore_IHC4BC_HER2_20261129",
+    "architecture__pixrestore_IHC4BC_Ki67_20261129",
+    "architecture__pixrestore_IHC4BC_PR_20261129",
+    "architecture__pixrestore_MIST_ER_20261129",
+    "architecture__pixrestore_MIST_HER2_20261129",
+    "architecture__pixrestore_MIST_Ki67_20261129",
+    "architecture__pixrestore_MIST_PR_20261129",
+    "architecture__sheafstain_BCI_HER2_20261129",
+    "architecture__sheafstain_HER2Match_HER2_20261129",
+    "architecture__sheafstain_IHC4BC_ER_20261129",
+    "architecture__sheafstain_IHC4BC_HER2_20261129",
+    "architecture__sheafstain_IHC4BC_Ki67_20261129",
+    "architecture__sheafstain_IHC4BC_PR_20261129",
+    "architecture__sheafstain_MIST_ER_20261129",
+    "architecture__sheafstain_MIST_HER2_20261129",
+    "architecture__sheafstain_MIST_Ki67_20261129",
+    "architecture__sheafstain_MIST_PR_20261129",
+    "bci_native__dgr_HER2_20261130",
+    "bci_native__diffvs_HER2_20261130",
+    "bci_native__palette_HER2_20261130",
+    "bci_native__stainexpert_HER2_20261130",
+    "bci_native__unistainnet_HER2_20261130"
+  ],
+  "native_breast_status_review": {
+    "source_sha256": "55204e10477d7d6ba0c96f522196afb4a5f0b648c9057636026173f20710480b",
+    "campaign_sha256": "5ee8d1f693592b03d562054ee85bbfb51ff0e091d8571e176c398fa2dbf9a77d",
+    "source_review_sha256": "de6adfb336856a03566c5ebd75ef01132551164b16183ab3387a5ca940935def",
+    "actual_release_receipt_sha256": "41f1ba294cba538b5b28a8ee68f527afd5097b7632e5a6ea935c96265003a3cd",
+    "status_only_run_ids": [
+      "bci_native__dgr_HER2_20261130",
+      "bci_native__diffvs_HER2_20261130",
+      "bci_native__palette_HER2_20261130",
+      "bci_native__stainexpert_HER2_20261130",
+      "bci_native__unistainnet_HER2_20261130"
+    ]
+  }
 }

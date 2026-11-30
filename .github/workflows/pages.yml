@@ -19,6 +19,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+      - name: Install explicit metadata-test dependencies
+        run: python3 -m pip install --disable-pip-version-check -r tools/requirements-ci.txt
       - name: Validate the published snapshot
         run: |
           python3 tools/validate_data.py
@@ -36,6 +38,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_hemit_munit_recovery.py'
           python3 -m unittest discover -s tools -p 'test_hemit_original_final.py'
           python3 -m unittest discover -s tools -p 'test_runnable_results.py'
+          python3 -m unittest discover -s tools -p 'test_breast_campaign_results.py'
       - name: Check exploratory chart semantics
         run: node --test tools/test_*semantics.mjs
       - uses: actions/configure-pages@v5

@@ -62,3 +62,6 @@
 .her2-completion-card.has-quality-warning{border:2px solid #b94d40}.her2-quality-label{color:#a8342b}.her2-quality-note{border-left:3px solid #b94d40;background:#fff2ef;padding:12px 15px;line-height:1.65}.atlas-mini-cell.quality-warning{outline:2px solid #bf4a3c;outline-offset:-1px}.landscape-legend i.quality-warning{background:#fff2ef;border:2px solid #bf4a3c}.gpu-preparation{margin:24px 0}.gpu-preparation p{font-size:14px;line-height:1.65}
 
 .landscape-legend i.blocked,.coverage-legend i.blocked{background:#e5daef}
+
+/* Current work remains visible independently of existing scientific scores. */
+.atlas-mini-cell.has-progress{position:relative;box-shadow:inset 0 0 0 1px #ed9f54}.atlas-mini-cell.has-progress::after{content:"";position:absolute;right:0;top:0;width:4px;height:4px;background:#ffb76c;border-radius:50%}.coverage-cell.has-progress{position:relative;box-shadow:inset 0 0 0 2px #d78c3d}.coverage-progress{color:#a5530b;font-size:10px;margin-left:5px}.coverage-cell.scored .coverage-progress{color:#ffd19d}.landscape-legend i.progress,.coverage-legend i.progress{background:#9aaafa;box-shadow:inset 0 0 0 2px #ed9f54}
