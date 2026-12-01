@@ -1444,13 +1444,11 @@
     "recent_native_continuation__pixrestore_MIST_HER2_20261130",
     "recent_native_continuation__pixrestore_MIST_Ki67_20261130",
     "recent_native_continuation__pixrestore_MIST_PR_20261130",
-    "recent_native_continuation__sheafstain_BCI_HER2_20261130",
     "recent_native_continuation__sheafstain_HER2Match_HER2_20261130",
     "recent_native_continuation__sheafstain_IHC4BC_ER_20261130",
     "recent_native_continuation__sheafstain_IHC4BC_HER2_20261130",
     "recent_native_continuation__sheafstain_IHC4BC_Ki67_20261130",
     "recent_native_continuation__sheafstain_IHC4BC_PR_20261130",
-    "recent_native_continuation__sheafstain_MIST_ER_20261130",
     "recent_native_continuation__sheafstain_MIST_HER2_20261130",
     "recent_native_continuation__sheafstain_MIST_Ki67_20261130",
     "recent_native_continuation__sheafstain_MIST_PR_20261130"
@@ -1614,7 +1612,9 @@
     "recent_native_continuation__m2plgan_IHC4BC_PR_20261130",
     "recent_native_continuation__m2plgan_MIST_ER_20261130",
     "recent_native_continuation__m2plgan_MIST_HER2_20261130",
-    "recent_native_continuation__m2plgan_MIST_Ki67_20261130"
+    "recent_native_continuation__m2plgan_MIST_Ki67_20261130",
+    "recent_native_continuation__sheafstain_BCI_HER2_20261130",
+    "recent_native_continuation__sheafstain_MIST_ER_20261130"
   ],
   "pixrestore_selected_position_recovery_review": {
     "source_sha256": "adb85b8d38332bdfb0a415a94a2c266bfbbd24cfc998b9aa4a5916a289aac669",

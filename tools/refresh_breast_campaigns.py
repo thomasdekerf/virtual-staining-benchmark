@@ -141,7 +141,7 @@ def raw_request(workspace,snapshot):
         output_manifest_schema={'captured_utc':'Actual read-only capture UTC','records':{'PUBLIC_RUN_ID':{'campaign':'Bound local frozen campaign','campaign_sha256':'SHA256','files':{'NAME':{'local_path':'Exact raw staged bytes','sha256':'SHA256'}},'source_check':{'local_path':'Actual source-fingerprint receipt JSON {passed,actual_sha256,code_dir}','sha256':'SHA256'},'source_code_dir':'Approved local immutable source copy for common-code equivalence','captured_utc':'Actual capture UTC'}}})
 
 
-def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None,completed_finals_manifest=None,production_curves_manifest=None,pixrestore_recovery_campaign=None,pixrestore_recovery_review=None,pixrestore_recovery_submission=None,swinir_finals_manifest=None,pixrestore_position_recovery_campaign=None,pixrestore_position_recovery_review=None,pixrestore_position_recovery_submission=None):
+def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None,completed_finals_manifest=None,production_curves_manifest=None,pixrestore_recovery_campaign=None,pixrestore_recovery_review=None,pixrestore_recovery_submission=None,swinir_finals_manifest=None,pixrestore_position_recovery_campaign=None,pixrestore_position_recovery_review=None,pixrestore_position_recovery_submission=None,sheaf_finals_manifest=None):
     snapshot=read(snapshot_path);require(snapshot.get('read_only')is True and snapshot.get('no_models_or_checkpoint_payloads_loaded')is True,'Read-only actual collector required')
     queue=queue_rows(snapshot);out=site/'dist';published=json.loads(subprocess.check_output(['git','-C',str(site),'show','HEAD:dist/data/index.json']))
     data=read(out/'data/index.json');before=ranked(published);updates={};sources=[];new_scores=0;curve_updates={}
@@ -396,6 +396,41 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
                 updates[rid]=run
         policy_path=site/'tools/published-models.json'
         policy_path.write_text(json.dumps(admit_qualified(read(policy_path),qualified),indent=2,ensure_ascii=False)+'\n')
+    if sheaf_finals_manifest:
+        from sheaf_breast_finals import load_profiles, expected_ids, import_final, admit_qualified, REQUIRED
+        from native_breast_finals import canonical
+        profiles=load_profiles(workspace);raw_completed=read(sheaf_finals_manifest)
+        require(raw_completed.get('schema')=='sheaf_breast10_raw_evidence_v1'
+                and raw_completed.get('read_only')is True
+                and set(raw_completed.get('records',{}))==expected_ids(),
+                'Exact raw source-bound evidence for the ten exact SHEAF native reference-migration tasks required')
+        binding=source(sheaf_finals_manifest,'Full source-bound production histories, actual gates and selected-checkpoint final reports')
+        qualified=[]
+        for profile in profiles.values():
+            for rid in profile['rows']:
+                from breast_campaign_results import bound_file
+                candidate=raw_completed['records'][rid]
+                if not REQUIRED<=set(candidate.get('files',{})):continue
+                status=read(bound_file(candidate['files']['status.json'],workspace))
+                if status.get('complete')is not True:continue
+                require(rid in updates,'Qualified final requires its reviewed current execution record')
+                run=updates[rid];previous=len(run['evaluations'])
+                run,review=import_final(run,raw_completed['records'][rid],profile,workspace,source)
+                new_scores+=len(run['evaluations'])-previous;qualified.append(rid)
+                if binding not in run['sources']:run['sources'].append(binding)
+                from breast_campaign_results import bound_file
+                history=bound_file(raw_completed['records'][rid]['files']['history.jsonl'],workspace)
+                curve_updates[rid]=merge_raw_history(run,history,out/'downloads'/f'{rid}_curves.csv')
+                history_binding=source(history,'Exact production scalar history; private technical checks excluded')
+                if history_binding not in run['sources']:run['sources'].append(history_binding)
+                path=out/'data/protocol-reviews'/(profile['source']+'_breast_native_rgb.json');raw=canonical(review)
+                path.parent.mkdir(exist_ok=True)
+                if path.exists():require(path.read_bytes()==raw,'Immutable native breast metric review changed')
+                else:path.write_bytes(raw)
+                updates[rid]=run
+        policy_path=site/'tools/published-models.json'
+        policy_path.write_text(json.dumps(admit_qualified(read(policy_path),qualified),indent=2,ensure_ascii=False)+'\n')
+        if qualified:data['snapshot']=max(data['snapshot'],raw_completed['captured_utc'])
     require(updates,'No reviewed breast records found in collector')
     # The first published capture used the mutable convenience pointer. Retain
     # its exact SHA while resolving it to an existing immutable archived capture.
@@ -474,9 +509,10 @@ def main():
     parser.add_argument('--completed-finals-manifest',type=Path)
     parser.add_argument('--production-curves-manifest',type=Path)
     parser.add_argument('--swinir-finals-manifest',type=Path)
+    parser.add_argument('--sheaf-finals-manifest',type=Path)
     args=parser.parse_args()
     if args.request_raw:print(json.dumps(raw_request(args.workspace,read(args.snapshot)),indent=2));return
-    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission,args.completed_finals_manifest,args.production_curves_manifest,args.pixrestore_recovery_campaign,args.pixrestore_recovery_review,args.pixrestore_recovery_submission,args.swinir_finals_manifest,args.pixrestore_position_recovery_campaign,args.pixrestore_position_recovery_review,args.pixrestore_position_recovery_submission),indent=2))
+    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission,args.completed_finals_manifest,args.production_curves_manifest,args.pixrestore_recovery_campaign,args.pixrestore_recovery_review,args.pixrestore_recovery_submission,args.swinir_finals_manifest,args.pixrestore_position_recovery_campaign,args.pixrestore_position_recovery_review,args.pixrestore_position_recovery_submission,args.sheaf_finals_manifest),indent=2))
 
 
 if __name__=='__main__':main()
