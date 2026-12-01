@@ -141,7 +141,7 @@ def raw_request(workspace,snapshot):
         output_manifest_schema={'captured_utc':'Actual read-only capture UTC','records':{'PUBLIC_RUN_ID':{'campaign':'Bound local frozen campaign','campaign_sha256':'SHA256','files':{'NAME':{'local_path':'Exact raw staged bytes','sha256':'SHA256'}},'source_check':{'local_path':'Actual source-fingerprint receipt JSON {passed,actual_sha256,code_dir}','sha256':'SHA256'},'source_code_dir':'Approved local immutable source copy for common-code equivalence','captured_utc':'Actual capture UTC'}}})
 
 
-def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None,completed_finals_manifest=None,production_curves_manifest=None,pixrestore_recovery_campaign=None,pixrestore_recovery_review=None,pixrestore_recovery_submission=None,swinir_finals_manifest=None):
+def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None,completed_finals_manifest=None,production_curves_manifest=None,pixrestore_recovery_campaign=None,pixrestore_recovery_review=None,pixrestore_recovery_submission=None,swinir_finals_manifest=None,pixrestore_position_recovery_campaign=None,pixrestore_position_recovery_review=None,pixrestore_position_recovery_submission=None):
     snapshot=read(snapshot_path);require(snapshot.get('read_only')is True and snapshot.get('no_models_or_checkpoint_payloads_loaded')is True,'Read-only actual collector required')
     queue=queue_rows(snapshot);out=site/'dist';published=json.loads(subprocess.check_output(['git','-C',str(site),'show','HEAD:dist/data/index.json']))
     data=read(out/'data/index.json');before=ranked(published);updates={};sources=[];new_scores=0;curve_updates={}
@@ -303,6 +303,22 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
             updates[run['id']]=run
             previous=updates.get(run['operational_replacement_for'])
             if previous is not None:previous['operational_replaced_by']=run['id']
+    if any(p is not None for p in [pixrestore_position_recovery_campaign,pixrestore_position_recovery_review,pixrestore_position_recovery_submission]):
+        require(all(p is not None for p in [pixrestore_position_recovery_campaign,pixrestore_position_recovery_review,pixrestore_position_recovery_submission]),'All actual PixRestore replacement bindings required')
+        from pixrestore_position_recovery_status import reviewed,admit,integrate
+        rows=reviewed(pixrestore_position_recovery_campaign,pixrestore_position_recovery_review,pixrestore_position_recovery_submission,workspace)
+        policy_path=site/'tools/published-models.json'
+        policy_path.write_text(json.dumps(admit(read(policy_path),rows,pixrestore_position_recovery_review,pixrestore_position_recovery_submission),indent=2,ensure_ascii=False)+'\n')
+        known={r['id']:r for r in data['runs']}
+        for rid in rows:
+            if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
+        bindings=[source(p,label)for p,label in [(pixrestore_position_recovery_campaign,'Exact native PixRestore operational replacements'),(pixrestore_position_recovery_review,'Independent source and unchanged native recipe review'),(pixrestore_position_recovery_submission,'Actual replacement release with global quota and parent quiescence proof')]]
+        for run in integrate(data,known,snapshot,queue,rows):
+            for item in [observation,*bindings]:
+                if item not in run['sources']:run['sources'].append(item)
+            updates[run['id']]=run
+            previous=updates.get(run['operational_replacement_for'])
+            if previous is not None:previous['operational_replaced_by']=run['id']
     if production_curves_manifest:
         from breast_production_curves import load_profiles,import_curves
         from breast_campaign_results import bound_file
@@ -453,13 +469,14 @@ def main():
         parser.add_argument('--recent-continuation-'+field,type=Path)
         parser.add_argument('--reference-continuation-'+field,type=Path)
         parser.add_argument('--pixrestore-recovery-'+field,type=Path)
+        parser.add_argument('--pixrestore-position-recovery-'+field,type=Path)
     parser.add_argument('--native-finals-manifest',type=Path)
     parser.add_argument('--completed-finals-manifest',type=Path)
     parser.add_argument('--production-curves-manifest',type=Path)
     parser.add_argument('--swinir-finals-manifest',type=Path)
     args=parser.parse_args()
     if args.request_raw:print(json.dumps(raw_request(args.workspace,read(args.snapshot)),indent=2));return
-    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission,args.completed_finals_manifest,args.production_curves_manifest,args.pixrestore_recovery_campaign,args.pixrestore_recovery_review,args.pixrestore_recovery_submission,args.swinir_finals_manifest),indent=2))
+    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission,args.completed_finals_manifest,args.production_curves_manifest,args.pixrestore_recovery_campaign,args.pixrestore_recovery_review,args.pixrestore_recovery_submission,args.swinir_finals_manifest,args.pixrestore_position_recovery_campaign,args.pixrestore_position_recovery_review,args.pixrestore_position_recovery_submission),indent=2))
 
 
 if __name__=='__main__':main()
