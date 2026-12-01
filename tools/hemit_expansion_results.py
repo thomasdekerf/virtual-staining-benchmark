@@ -250,7 +250,8 @@ def integrate(site,workspace,data,runs,register,fresh_run,source,write):
                 status='failed';reason='The native controller recorded a failure; its saved job log requires diagnosis.'
             saved_state_failure=next((f for f in state.get('operational_failures',[])if f.get('model')==model
                 and f.get('source_sha256')==run.get('source_sha256')
-                and f.get('job')==job and f.get('state')=='SAVED_ADAM_PREFLIGHT_FAILED_AFTER_FINITE_TRAINING'),None)
+                and f.get('job')==job and f.get('state')in {'SAVED_ADAM_PREFLIGHT_FAILED_AFTER_FINITE_TRAINING',
+                    'SAVED_ADAM_SECOND_MOMENT_OVERFLOW_CONFIRMED_REPAIR_REQUIRED'}),None)
             if saved_state_failure and q.get('state')not in {'RUNNING','PENDING'}:
                 proof=bound(workspace,saved_state_failure,'failure_observation','failure_observation_sha256')
                 actual=read(proof)

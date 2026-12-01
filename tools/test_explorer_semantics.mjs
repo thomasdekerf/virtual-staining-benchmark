@@ -217,6 +217,10 @@ test('completed SwinIR joins the source-reviewed native comparison cohorts', asy
     const group=groups.find(g=>g.entries.some(entry=>entry.run.id===run.id&&entry.evaluation.id===e.id));
     assert.ok(group,'SwinIR was isolated from its compatible cohort');
     const models=new Set(group.entries.map(entry=>entry.run.model));
-    for(const baseline of ['unet','hemit','bbdm'])assert.ok(models.has(baseline),'SwinIR lost the '+baseline+' matched baseline');
+    // ER/PR/Ki67 panels currently have conventional paired baselines;
+    // HEMIT and BBDM have no scored records in those exact marker cohorts.
+    const baselines=e.dataset==='hemit_dataset'||e.marker==='HER2'
+      ?['unet','hemit','bbdm']:['unet','pix2pix','uformer','i2imamba'];
+    for(const baseline of baselines)assert.ok(models.has(baseline),'SwinIR lost the '+baseline+' matched baseline');
   }
 });

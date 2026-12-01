@@ -1,12 +1,12 @@
 {
   "schema": "virtual-staining-coverage-audit-v1",
-  "benchmark_snapshot": "2026-12-01T09:33:43.157005+00:00",
-  "evidence_observed": "2026-12-01T09:33:43.157005+00:00",
+  "benchmark_snapshot": "2026-12-01T19:59:00.212049+00:00",
+  "evidence_observed": "2026-12-01T19:58:04.280235+00:00",
   "hemit_reviewed": "2026-12-01T09:37:32.758427+00:00",
   "source_sha256": {
     "recipe_review": "346331c67522c285e835dabb01529b1da038dc5a1ae733a7764d86b708089017",
     "native_horizon_review": "8707a570952c4c93252e9ffd2c3be4ef635858c9fd5bf5520b9b93497159b7a2",
-    "training_observation": "5d6a287d87ed948947dd5b691980ff88e94ba1f4f096f5769b8fac7a039cc7ca",
+    "training_observation": "2916566ae148a6c0325e7cfbc0b60e473ea07dd3dd544728b63d373039465880",
     "hemit_scope_review": "be0aa2cc95f9dd891eedb70a7be423cbe95af90a1afa9fd5c2968106faf89b8a"
   },
   "recent_runs": {
