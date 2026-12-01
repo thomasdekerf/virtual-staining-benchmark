@@ -1,5 +1,7 @@
 """Validate scientific snapshot consistency and static references before deployment."""
 import hashlib, json, math, re
+from build_coverage_audit import verify_public_inventory
+from build_experiment_results import FEED, validate_feed
 from followup_results import verify_gpu_snapshot
 from publication_validation import validate_publication_scope
 from datetime import datetime
@@ -58,6 +60,10 @@ for entry in index['runs']:
         for metric,s in stats.items():
             assert s['n']>0 and s['quantiles']==sorted(s['quantiles'])
             assert all(math.isfinite(x) and 0<=d<=1 for x,d in s['density'])
+
+verify_public_inventory(root, index, run_details)
+experiment_counts = validate_feed(json.loads((root / FEED).read_text()))
+assert all(experiment_counts.values()), 'Experiment results are missing'
 
 unstained_rows=sum(e['rankable'] and r['task']=='unstained' for r in index['runs'] for e in r['evaluations'])
 assert unstained_rows==index['audit']['unstained_result_rows_verified'], 'Unreconciled unstained scores'
@@ -128,7 +134,8 @@ assert abs(pilot['metrics']['psnr']-22.67256396994569)<1e-10 and pilot['n']==24
 # training workspace, SSH access, evaluator checkpoints or activity receipts.
 for filename in ['index.html','app.js','overview.js','styles.css','overview.css',
                  'profile-data.js','learning-explorer.js','learning-explorer.css',
-                 'data-laboratory.js','data-laboratory.css']:
+                 'data-laboratory.js','data-laboratory.css','experiment-explorer.js',
+                 'experiment-explorer.css','coverage-audit.js','coverage-audit.css','data/coverage-audit.json']:
     assert (root/filename).is_file(), f'Missing overview asset: {filename}'
 html=(root/'index.html').read_text()
 for reference in re.findall(r'(?:src|href)=[\"\']([^\"\']+)[\"\']',html):

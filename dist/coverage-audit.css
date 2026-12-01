@@ -1,0 +1,19 @@
+.coverage-audit { max-width: 1330px; margin-inline: auto; }
+.coverage-audit .audit-table { border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.coverage-audit .audit-table thead th { border-top: 0; }
+.coverage-audit .audit-table-compact th[scope="row"] { min-width: 0; width: clamp(6.5rem, 24%, 10rem); }
+.coverage-audit .audit-table-compact td { white-space: normal; }
+.coverage-audit th[scope="row"] { background: white; color: var(--ink); min-width: 9rem; }
+.coverage-audit tr:last-child th[scope="row"] { border-bottom: 0; }
+.coverage-audit th { white-space: normal; }
+.coverage-audit td small, .coverage-audit th small { display: block; margin-top: .3rem; color: var(--muted); font-size: .85rem; white-space: normal; }
+.coverage-audit .audit-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
+.coverage-audit .audit-totals div { background: #f7f9fc; border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+.coverage-audit .audit-totals dt { color: var(--muted); }
+.coverage-audit .audit-totals dd { font-size: 1.55rem; font-variant-numeric: tabular-nums; font-weight: 650; margin: .2rem 0 0; }
+.coverage-audit .page-note:last-child { margin-bottom: 0; }
+.coverage-audit .audit-scroll-note { display: none; }
+@media (max-width: 700px) {
+  .coverage-audit .audit-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coverage-audit .audit-scroll-note { display: block; color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
+}

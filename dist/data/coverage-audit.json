@@ -1,0 +1,176 @@
+{
+  "schema": "virtual-staining-coverage-audit-v1",
+  "benchmark_snapshot": "2026-12-01T09:33:43.157005+00:00",
+  "evidence_observed": "2026-12-01T09:33:43.157005+00:00",
+  "hemit_reviewed": "2026-12-01T09:37:32.758427+00:00",
+  "source_sha256": {
+    "recipe_review": "346331c67522c285e835dabb01529b1da038dc5a1ae733a7764d86b708089017",
+    "native_horizon_review": "8707a570952c4c93252e9ffd2c3be4ef635858c9fd5bf5520b9b93497159b7a2",
+    "training_observation": "5d6a287d87ed948947dd5b691980ff88e94ba1f4f096f5769b8fac7a039cc7ca",
+    "hemit_scope_review": "be0aa2cc95f9dd891eedb70a7be423cbe95af90a1afa9fd5c2968106faf89b8a"
+  },
+  "recent_runs": {
+    "reviewed": 56,
+    "status_eligible": 39,
+    "outside_published_scope": 17,
+    "present": 30,
+    "additional_status_records": [
+      {
+        "id": "architecture__m2plgan_Finland_HE_20261129",
+        "model": "m2plgan",
+        "dataset": "finland",
+        "variant": "M2PL-GAN · BCI recipe at 256 px",
+        "observed_updates": 96000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 5979,
+          "test": 5179
+        },
+        "reviewed_minimum_updates": 360100,
+        "rankable": false
+      },
+      {
+        "id": "architecture__pixrestore_Finland_HE_20261129",
+        "model": "pixrestore",
+        "dataset": "finland",
+        "variant": "PixRestore-S · standard flow stage, four sampling steps at 256 px",
+        "observed_updates": 158000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 5979,
+          "test": 5179
+        },
+        "reviewed_minimum_updates": 250000,
+        "rankable": false
+      },
+      {
+        "id": "architecture__m2plgan_DermaRepo_HE_20261129",
+        "model": "m2plgan",
+        "dataset": "skin",
+        "variant": "M2PL-GAN · BCI recipe at 256 px",
+        "observed_updates": 42000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 275,
+          "test": 125
+        },
+        "reviewed_minimum_updates": 19850,
+        "rankable": false
+      },
+      {
+        "id": "architecture__pixrestore_DermaRepo_HE_20261129",
+        "model": "pixrestore",
+        "dataset": "skin",
+        "variant": "PixRestore-S · standard flow stage, four sampling steps at 256 px",
+        "observed_updates": 108000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 275,
+          "test": 125
+        },
+        "reviewed_minimum_updates": 250000,
+        "rankable": false
+      },
+      {
+        "id": "architecture__m2plgan_HEMIT_DAPI_CD3_panCK_20261129",
+        "model": "m2plgan",
+        "dataset": "hemit_dataset",
+        "variant": "M2PL-GAN · BCI recipe at 256 px",
+        "observed_updates": 26000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 630,
+          "test": 945
+        },
+        "reviewed_minimum_updates": 46500,
+        "rankable": false
+      },
+      {
+        "id": "architecture__pixrestore_HEMIT_DAPI_CD3_panCK_20261129",
+        "model": "pixrestore",
+        "dataset": "hemit_dataset",
+        "variant": "PixRestore-S · standard flow stage, four sampling steps at 256 px",
+        "observed_updates": 100000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 630,
+          "test": 945
+        },
+        "reviewed_minimum_updates": 250000,
+        "rankable": false
+      },
+      {
+        "id": "architecture__m2plgan_ORION_HE_20261129",
+        "model": "m2plgan",
+        "dataset": "orion",
+        "variant": "M2PL-GAN · BCI recipe at 256 px",
+        "observed_updates": 80000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 12402,
+          "test": 10952
+        },
+        "reviewed_minimum_updates": 3688700,
+        "rankable": false
+      },
+      {
+        "id": "architecture__pixrestore_ORION_HE_20261129",
+        "model": "pixrestore",
+        "dataset": "orion",
+        "variant": "PixRestore-S · standard flow stage, four sampling steps at 256 px",
+        "observed_updates": 360000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 12402,
+          "test": 10952
+        },
+        "reviewed_minimum_updates": 250000,
+        "rankable": false
+      },
+      {
+        "id": "architecture__virtues_m2_HEMIT_DAPI_CD3_panCK_20261129",
+        "model": "virtues_m2",
+        "dataset": "hemit_dataset",
+        "variant": "VirTues-M2 · released frozen ViT-L and paired marker decoder",
+        "observed_updates": 24000,
+        "training_stopped": true,
+        "report_full_splits": true,
+        "split_fields": {
+          "val": 630,
+          "test": 945
+        },
+        "reviewed_minimum_updates": null,
+        "rankable": false
+      }
+    ]
+  },
+  "hemit": {
+    "catalogued": 49,
+    "original_review": 46,
+    "decisions": [
+      {
+        "model": "m2plgan",
+        "status": "INTEGRATION_PENDING",
+        "reason": "The paired objectives can operate on numerical fluorescence. The existing run stopped at 26,000 updates. The reviewed minimum is 46,500 updates with fresh validation patience."
+      },
+      {
+        "model": "pixrestore",
+        "status": "INTEGRATION_PENDING",
+        "reason": "The standard flow and frozen-DINO objectives can transfer to numerical fluorescence. The existing run stopped at 100,000 updates. The reviewed minimum is 250,000 updates with fresh validation patience."
+      },
+      {
+        "model": "sheafstain",
+        "status": "INCOMPATIBLE_PUBLISHED_OBJECTIVE",
+        "reason": "The released DAB and late stain-feature objectives require chromogenic IHC targets. Numerical DAPI, CD3 and panCK cannot supply these targets."
+      }
+    ]
+  }
+}

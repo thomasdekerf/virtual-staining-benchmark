@@ -4,11 +4,19 @@
 
 A static benchmark for delivered virtual staining models across ORION CRC, BCI, MIST, IHC4BC, Finland mouse prostate, DermaRepo human skin, HER2Match and HEMIT.
 
-The 29 November 2026 snapshot contains **324 public run records and 642 ranked
-dataset/split results across eight datasets**. Every previously published ranked
-evaluation retains its complete payload. HEMIT now has32 submitted model families
-and an explicit decision for all46 catalog methods. Unfinished training remains
-unranked.
+The 1 December 2026 snapshot contains **427 public run records and 726 ranked
+evaluations across eight datasets**, with 863 evaluation records in total.
+The refresh added 28 qualified breast finals, two qualified HEMIT finals and
+training histories for 46 run records. Every previously published ranked
+evaluation retains its complete payload.
+
+[Experiments 1–5](https://thomasdekerf.github.io/virtual-staining-benchmark/#/experiments)
+lets you choose which result set, comparisons and metrics to display for each
+experiment. The explorer includes measurement units, cohort definitions, evidence
+status and downloadable values. [Run and data coverage](https://thomasdekerf.github.io/virtual-staining-benchmark/#/coverage-audit)
+shows which datasets have held-out scores, curves, run previews and tile-level
+distributions. It also documents nine historical runs awaiting score
+qualification, plus three supplemental HEMIT compatibility decisions.
 
 The first view is a visual atlas of reviewed, paper-backed methods across eight datasets. Every catalog method links to its paper; preprints are labelled. Conventional dataset adaptations remain, while unpublished local gates, fusion modules, refiners, marker-panel studies and other research recipes are omitted. The dataset bars count distinct model families with held-out test evidence, once per family. Training and planned coverage remain separate from completed test scores.
 
@@ -28,21 +36,19 @@ The 19 November refresh preserves every previously published ranked result and a
 
 ## Published architecture expansion
 
-The HEMIT expansion adds24 models to the original eight, including native MUNIT,
-U-GAT-IT, StarGAN v2, DCLGAN, diffusion, transformer and state-space methods.
-The interactive HEMIT panel accounts for all46 catalog entries:32 compatible implementations, three further
-integrations and eleven supervision/source blockers. Search and status filters
-expose every decision. Actual submissions, GPU readiness checks, production and
-final evaluations remain distinct. Four-H200 jobs have no extra array concurrency
-cap. U-GAT-IT has an explicit checkpoint-space dependency on completed HistDiST
-and MiPHEI-ViT jobs. Each new run retains its native architecture/objectives, a native reference
-horizon followed by fresh validation patience, and complete resume state.
+The HEMIT expansion includes native MUNIT, U-GAT-IT, StarGAN v2, DCLGAN,
+diffusion, transformer and state-space methods. In the 1 December snapshot,
+34 families have submitted training runs and 30 have full evaluations. Search
+and status filters expose the 46 original catalogue decisions in the HEMIT
+panel. The coverage audit adds M2PL-GAN and PixRestore-S, whose integrations
+are pending, and SheafStain, whose full published objective requires chromogenic
+IHC targets. The campaign distinguishes submission, GPU readiness checks,
+production and final evaluation. Qualified runs retain their native objectives,
+training horizon followed by fresh validation patience, and resume evidence.
 
 The **HEMIT dataset** is separate from the HEMIT model and ORION's reverse
-translation task. Sixteen native-horizon-qualified methods have complete
-630-field validation and 945-field test results, including BBDM, I²SB,
-Restormer, I2I-Mamba, Pix2PixHD, Pyramid Pix2Pix, ASP, MiPHEI-ViT, DGR and
-CSSP2P. Original runs include deduplicated parent/continuation
+translation task. Thirty native-horizon-qualified methods have complete
+630-field validation and 945-field test results. Original runs include deduplicated parent/continuation
 histories. Numerical DAPI/CD3/panCK channels use exact released uint8/255 storage
 scaling, without physical fluorescence calibration or a patient-disjoint claim.
 Channel PCC exposes its defined/total field counts. This cohort excludes RGB
@@ -51,7 +57,7 @@ correspondence and Uformer's weak CD3 correspondence are explicitly flagged.
 Per-field predictions and score distributions are unavailable in this snapshot.
 PRECISE is user-deferred, with no active objective.
 
-The same refresh adds the newly completed HER2Match HAT, original Finland BBDM,
+The 29 November refresh added HER2Match HAT, original Finland BBDM,
 and five BCI HER2 full profiles (I2I-Mamba, PD-UNIST, STABLE, HistDiST and D-VST),
 while retaining all previous scored means exactly. BCI HAT and the separate
 Finland BBDM plateau continuation remain unranked. A completed parent result does
@@ -113,6 +119,13 @@ bash tools/sync_evidence.sh
 .build-env/bin/python tools/build_visual_summary.py --workspace /path/to/VirtualStaining
 .build-env/bin/python tools/validate_data.py
 ```
+
+Refresh the experiment explorer from the reviewed manuscript evidence with
+`.build-env/bin/python tools/build_experiment_results.py --workspace /path/to/VirtualStaining`.
+Update the supplementary coverage notes with
+`.build-env/bin/python tools/build_coverage_audit.py --workspace /path/to/VirtualStaining --observation /path/to/read-only-run-metadata.json`.
+The coverage builder reconciles every indexed evaluation against its run detail
+and results CSV before exporting the reviewed status evidence.
 
 First refresh the workspace campaign progress snapshots and Excel from completed evaluation reports. The synchronizer only reads allowed result files into the ignored `.source-cache/` directory. It does not copy model weights or change jobs. `BENCHMARK_SSH_HOST` and `BENCHMARK_REMOTE_ROOT` can override its source. Completed unstained scores, sample counts and checkpoint/manifest fingerprints are reconciled with Excel. Workbook mismatches stop export rather than silently replacing values. Excel is never edited by the exporter.
 
