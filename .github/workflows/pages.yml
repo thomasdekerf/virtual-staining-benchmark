@@ -41,6 +41,10 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_breast_campaign_results.py'
           python3 -m unittest discover -s tools -p 'test_recent_breast_status.py'
           python3 -m unittest discover -s tools -p 'test_native_breast_finals.py'
+          python3 -m unittest discover -s tools -p 'test_completed_breast_finals.py'
+          python3 -m unittest discover -s tools -p 'test_completed_breast_finals_v2.py'
+          python3 -m unittest discover -s tools -p 'test_breast_production_curves.py'
+          python3 -m unittest discover -s tools -p 'test_pixrestore_recovery_status.py'
           python3 -m unittest discover -s tools -p 'test_reference_breast_status.py'
       - name: Check exploratory chart semantics
         run: node --test tools/test_*semantics.mjs

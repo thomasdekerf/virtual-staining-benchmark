@@ -42,7 +42,7 @@ def admit(policy,rows,review_path,release_path):
     result['breast_architecture_status_review']=dict(source_sha256=SOURCE,campaign_sha256=CAMPAIGN,source_review_sha256=sha(review_path),actual_release_receipt_sha256=sha(release_path),status_only_run_ids=sorted(rows))
     return result
 
-def integrate(data,runs,snapshot,queue,rows):
+def integrate(data,runs,snapshot,queue,rows,published_evaluations=None):
     names={m['id']:m['name']for m in data['models']};targets={t['run_dir']:t for t in snapshot['targets']};result=[]
     for rid,b in rows.items():
         t=b['task'];target=targets.get(t['run_dir'])
@@ -51,7 +51,8 @@ def integrate(data,runs,snapshot,queue,rows):
             configuration=b['config'].read_text(),source_sha256=SOURCE,scientific_config_sha256=t['scientific_config_sha256'],config_sha256=t['config_sha256'],
             crop_size=256,train_tiles=t['full_split_counts']['train'],gate_passed=False,evaluation_complete=False,native_adequacy_verified=False,clinical_score_evaluation=False,
             independent_final_qualification_pending=True,notes='Independent stain-specific native training; source groups do not establish patient-disjoint splits. Actual four-GPU learned/resume proof and full native training/VAL/TEST qualification precede scores.'))
-        require(not any(e.get('rankable')for e in run['evaluations']),'Architecture status review cannot authorize final scores')
+        ranked=[e for e in run['evaluations']if e.get('rankable')]
+        require(not ranked or published_evaluations is not None and run.get('native_adequacy_verified')is True and run.get('evaluation_complete')is True and all(published_evaluations.get((rid,e['id']))==e for e in ranked),'Architecture status receipt cannot authorize final scores; it can only preserve entire previously qualified scientific payloads')
         require(run['model']==t['model']and run.get('source_sha256')==SOURCE
             and run.get('scientific_config_sha256')==t['scientific_config_sha256'],'Existing architecture record belongs to another native lineage')
         apply_status(run,target,snapshot,queue,recipe_check=native_digest);result.append(run)

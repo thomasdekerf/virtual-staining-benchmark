@@ -184,7 +184,19 @@ test('published breast comparisons include the new families while preserving raw
     const expected=new Set(index.runs.filter(run=>run.evaluations.some(e=>e.rankable&&e.dataset===dataset&&e.marker==='HER2'&&e.split==='test'&&e.comparison_protocol===group.metric_protocol)).map(run=>run.model));
     assert.ok(expected.size>=13,dataset+' lost the previously reviewed families');
     assert.equal(new Set(group.entries.map(e=>e.run.model)).size,expected.size,dataset+' lost eligible families');
-    assert.equal(new Set(group.entries.map(e=>e.evaluation.metric_protocol)).size,2,'raw source protocol descriptions changed');
+    const nativeProtocols=new Map([
+      ['55204e10477d7d6ba0c96f522196afb4a5f0b648c9057636026173f20710480b','FP32 native256 center-crop RGB; project11x11 boxSSIM,AlexNetLPIPS,PSNR,MAE,DeltaE76; tilemean'],
+      ['c4d87f20a9813208a618c9220d8db13fab5b63f1ca14f16cf84a17b9071f2a0e','FP32 native256 RGB center-crop tile means; project11x11 boxSSIM,AlexNetLPIPS,PSNR,MAE,DeltaE76 and separate DAB image summaries; no clinical grade inference'],
+      ['dbd3dc9c4bd8683860c6781d998ad6a6e7b471aa9a9fcbf351653c26f45e910d','Original breast RGB PSNR/SSIM/LPIPS/MAE/DeltaE76 tile means with the original RGB DAB optical-density summaries; full unpadded native cohorts; no clinical grade or biological calibration claims'],
+      ['6043d7022ea6193f1364c6ed77c72aec2df3b34db8d9c4f4ea6fda8c67212795','Original breast RGB PSNR/SSIM/LPIPS/MAE/DeltaE76 tile means and original RGB DAB optical-density summaries; no clinical grade or biological calibration claims']
+    ]);
+    const newlyQualified=group.entries.filter(e=>/^(bci_native__|breast_native__|recent_native_continuation__)/.test(e.run.id));
+    const inherited=group.entries.filter(e=>!newlyQualified.includes(e));
+    assert.equal(new Set(inherited.map(e=>e.evaluation.metric_protocol)).size,2,'inherited raw source protocol descriptions changed');
+    for(const entry of newlyQualified){
+      assert.ok(nativeProtocols.has(entry.evaluation.training_source_sha256),'unreviewed native source entered the cohort');
+      assert.equal(entry.evaluation.metric_protocol,nativeProtocols.get(entry.evaluation.training_source_sha256),'native raw protocol wording was rewritten');
+    }
     assert.ok(group.entries.every(e=>e.evaluation.comparison_protocol_review_sha256 && e.evaluation.crop_size===256));
   }
 });

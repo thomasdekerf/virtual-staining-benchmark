@@ -160,7 +160,7 @@ def admit(policy, rows, review_path, release_path):
     return result
 
 
-def integrate(data, runs, snapshot, queue, rows):
+def integrate(data, runs, snapshot, queue, rows, published_evaluations=None):
     names = {m['id']: m['name'] for m in data['models']}
     targets = {t['run_dir']: t for t in snapshot['targets']}
     result = []
@@ -180,7 +180,9 @@ def integrate(data, runs, snapshot, queue, rows):
             notes='Full-state native continuation with original selected best and resume files retained. '
                   'The original native learning-rate schedule, full-data reference and four-rank stochastic states are preserved. '
                   'Technical checks and parent evaluations are not new scientific scores.'))
-        require(not any(e.get('rankable') for e in run['evaluations']), 'Status-only continuation cannot authorize scores')
+        ranked = [e for e in run['evaluations'] if e.get('rankable')]
+        require(not ranked or published_evaluations is not None and run.get('native_adequacy_verified') is True and run.get('evaluation_complete') is True and all(published_evaluations.get((rid, e['id'])) == e for e in ranked),
+                'Continuation status receipt can only preserve entire previously qualified scientific payloads')
         run.update(parent_run_id=bound['parent_run_id'], continuation_of=bound['parent_run_id'],
             parent_checkpoint_sha256=task['parent_checkpoint']['sha256'],
             parent_selected_checkpoint_sha256=task['parent_selected_checkpoint']['sha256'],

@@ -86,7 +86,11 @@ for entry in hemit:
         assert not r['evaluations'] and not r['training_complete']
     else:
         assert r['native_adequacy_verified'] and len(r['evaluations'])==2
-        if r['curve_axis']=='epoch':assert r['selected_completed_epoch']==r['position']['epoch']+1
+        if r['curve_axis']=='epoch':
+            if r['model']=='u_frame':
+                assert r['selected_position_units']=='completed native epochs (one-based)'
+                assert r['selected_completed_epoch']==r['position']['epoch']
+            else:assert r['selected_completed_epoch']==r['position']['epoch']+1
     for e in r['evaluations']:
         assert e['rankable'] and e['n']==COUNTS[e['split']] and e['target_space']=='mif'
         assert all(k.startswith('mif_') for k in e['metrics'])

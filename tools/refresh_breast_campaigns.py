@@ -141,7 +141,7 @@ def raw_request(workspace,snapshot):
         output_manifest_schema={'captured_utc':'Actual read-only capture UTC','records':{'PUBLIC_RUN_ID':{'campaign':'Bound local frozen campaign','campaign_sha256':'SHA256','files':{'NAME':{'local_path':'Exact raw staged bytes','sha256':'SHA256'}},'source_check':{'local_path':'Actual source-fingerprint receipt JSON {passed,actual_sha256,code_dir}','sha256':'SHA256'},'source_code_dir':'Approved local immutable source copy for common-code equivalence','captured_utc':'Actual capture UTC'}}})
 
 
-def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None):
+def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None,completed_finals_manifest=None,production_curves_manifest=None,pixrestore_recovery_campaign=None,pixrestore_recovery_review=None,pixrestore_recovery_submission=None):
     snapshot=read(snapshot_path);require(snapshot.get('read_only')is True and snapshot.get('no_models_or_checkpoint_payloads_loaded')is True,'Read-only actual collector required')
     queue=queue_rows(snapshot);out=site/'dist';published=json.loads(subprocess.check_output(['git','-C',str(site),'show','HEAD:dist/data/index.json']))
     data=read(out/'data/index.json');before=ranked(published);updates={};sources=[];new_scores=0;curve_updates={}
@@ -241,7 +241,7 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         for rid in rows:
             if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
         bindings=[source(p,label)for p,label in [(architecture_campaign,'Exact native MIST/IHC4BC architecture wave'),(architecture_review,'Independent architecture source/configuration review'),(architecture_submission,'Actual durable architecture release receipt')]]
-        for run in integrate(data,known,snapshot,queue,rows):
+        for run in integrate(data,known,snapshot,queue,rows,published_evaluations=before):
             for item in [observation,*bindings]:
                 if item not in run['sources']:run['sources'].append(item)
             updates[run['id']]=run
@@ -269,7 +269,7 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         for rid in rows:
             if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
         bindings=[source(p,label)for p,label in [(recent_continuation_campaign,'Exact full native breast continuation campaign'),(recent_continuation_review,'Independent full-state migration, native reference and stopping review'),(recent_continuation_submission,'Actual durable full native continuation release receipt')]]
-        for run in integrate(data,known,snapshot,queue,rows):
+        for run in integrate(data,known,snapshot,queue,rows,published_evaluations=before):
             for item in [observation,*bindings]:
                 if item not in run['sources']:run['sources'].append(item)
             updates[run['id']]=run
@@ -283,10 +283,74 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         for rid in rows:
             if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
         bindings=[source(p,label)for p,label in [(reference_continuation_campaign,'Exact full-data native epoch-reference migration campaign'),(reference_continuation_review,'Independent full-state historical-prefix and private late-feature source review'),(reference_continuation_submission,'Actual durable reference-migration release receipt')]]
+        for run in integrate(data,known,snapshot,queue,rows,published_evaluations=before):
+            for item in [observation,*bindings]:
+                if item not in run['sources']:run['sources'].append(item)
+            updates[run['id']]=run
+    if any(p is not None for p in [pixrestore_recovery_campaign,pixrestore_recovery_review,pixrestore_recovery_submission]):
+        require(all(p is not None for p in [pixrestore_recovery_campaign,pixrestore_recovery_review,pixrestore_recovery_submission]),'All actual PixRestore replacement bindings required')
+        from pixrestore_recovery_status import reviewed,admit,integrate
+        rows=reviewed(pixrestore_recovery_campaign,pixrestore_recovery_review,pixrestore_recovery_submission,workspace)
+        policy_path=site/'tools/published-models.json'
+        policy_path.write_text(json.dumps(admit(read(policy_path),rows,pixrestore_recovery_review,pixrestore_recovery_submission),indent=2,ensure_ascii=False)+'\n')
+        known={r['id']:r for r in data['runs']}
+        for rid in rows:
+            if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
+        bindings=[source(p,label)for p,label in [(pixrestore_recovery_campaign,'Exact native PixRestore operational replacements'),(pixrestore_recovery_review,'Independent source and unchanged native recipe review'),(pixrestore_recovery_submission,'Actual replacement release with global quota and parent quiescence proof')]]
         for run in integrate(data,known,snapshot,queue,rows):
             for item in [observation,*bindings]:
                 if item not in run['sources']:run['sources'].append(item)
             updates[run['id']]=run
+            previous=updates.get(run['operational_replacement_for'])
+            if previous is not None:previous['operational_replaced_by']=run['id']
+    if production_curves_manifest:
+        from breast_production_curves import load_profiles,import_curves
+        from breast_campaign_results import bound_file
+        profiles=load_profiles(workspace);raw_curves=read(production_curves_manifest)
+        required_ids=set().union(*(set(p['rows'])for p in profiles.values()))
+        require(raw_curves.get('schema')=='breast_production33_curves_v1'and raw_curves.get('read_only')is True
+                and set(raw_curves.get('records',{}))==required_ids,'Exact reviewed production-curve observation required')
+        binding=source(production_curves_manifest,'Source-bound actual production scalar histories and native GPU checks')
+        for profile in profiles.values():
+            for rid in profile['rows']:
+                require(rid in updates,'Production curves require a reviewed current execution record')
+                record=raw_curves['records'][rid]
+                run,proof=import_curves(updates[rid],record,profile,workspace)
+                if proof['eligible']:
+                    history=bound_file(record['files']['history.jsonl'],workspace)
+                    curve_updates[rid]=merge_raw_history(run,history,out/'downloads'/f'{rid}_curves.csv')
+                    for item in [binding,source(history,'Exact production scalar history; private technical checks excluded')]:
+                        if item not in run['sources']:run['sources'].append(item)
+                updates[rid]=run
+    if completed_finals_manifest:
+        from completed_breast_finals_v2 import load_profiles, expected_ids, import_final, admit_qualified
+        from native_breast_finals import canonical
+        profiles=load_profiles(workspace);raw_completed=read(completed_finals_manifest)
+        require(raw_completed.get('schema')=='completed_breast25_raw_evidence_v2'
+                and raw_completed.get('read_only')is True
+                and set(raw_completed.get('records',{}))==expected_ids(),
+                'Exact raw source-bound evidence for the twenty-five completed native breast runs required')
+        binding=source(completed_finals_manifest,'Full source-bound production histories, actual gates and selected-checkpoint final reports')
+        qualified=[]
+        for profile in profiles.values():
+            for rid in profile['rows']:
+                require(rid in updates,'Qualified final requires its reviewed current execution record')
+                run=updates[rid];previous=len(run['evaluations'])
+                run,review=import_final(run,raw_completed['records'][rid],profile,workspace,source)
+                new_scores+=len(run['evaluations'])-previous;qualified.append(rid)
+                if binding not in run['sources']:run['sources'].append(binding)
+                from breast_campaign_results import bound_file
+                history=bound_file(raw_completed['records'][rid]['files']['history.jsonl'],workspace)
+                curve_updates[rid]=merge_raw_history(run,history,out/'downloads'/f'{rid}_curves.csv')
+                history_binding=source(history,'Exact production scalar history; private technical checks excluded')
+                if history_binding not in run['sources']:run['sources'].append(history_binding)
+                path=out/'data/protocol-reviews'/(profile['source']+'_breast_native_rgb.json');raw=canonical(review)
+                path.parent.mkdir(exist_ok=True)
+                if path.exists():require(path.read_bytes()==raw,'Immutable native breast metric review changed')
+                else:path.write_bytes(raw)
+                updates[rid]=run
+        policy_path=site/'tools/published-models.json'
+        policy_path.write_text(json.dumps(admit_qualified(read(policy_path),qualified),indent=2,ensure_ascii=False)+'\n')
     require(updates,'No reviewed breast records found in collector')
     # The first published capture used the mutable convenience pointer. Retain
     # its exact SHA while resolving it to an existing immutable archived capture.
@@ -359,10 +423,13 @@ def main():
     for field in ['campaign','review','submission']:
         parser.add_argument('--recent-continuation-'+field,type=Path)
         parser.add_argument('--reference-continuation-'+field,type=Path)
+        parser.add_argument('--pixrestore-recovery-'+field,type=Path)
     parser.add_argument('--native-finals-manifest',type=Path)
+    parser.add_argument('--completed-finals-manifest',type=Path)
+    parser.add_argument('--production-curves-manifest',type=Path)
     args=parser.parse_args()
     if args.request_raw:print(json.dumps(raw_request(args.workspace,read(args.snapshot)),indent=2));return
-    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission),indent=2))
+    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission,args.completed_finals_manifest,args.production_curves_manifest,args.pixrestore_recovery_campaign,args.pixrestore_recovery_review,args.pixrestore_recovery_submission),indent=2))
 
 
 if __name__=='__main__':main()
