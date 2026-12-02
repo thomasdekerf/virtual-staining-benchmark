@@ -73,7 +73,19 @@ from hemit_dataset_results import CHANNELS, COUNTS, FINAL_MODELS, MODELS
 hemit=[r for r in index['runs'] if 'hemit_dataset' in r['datasets']]
 campaign=index['hemit_campaign']
 planned={r['model'] for r in campaign.get('rows',campaign['runs']) if r.get('run_id',r.get('id'))}
-assert len(hemit)==len(planned)==campaign['model_families'] and {r['model'] for r in hemit}==planned
+assert len(planned)==campaign['model_families'] and {r['model'] for r in hemit}==planned
+# A reviewed numerical replacement is a separate allocation within one family.
+from hemit_ugatit_recovery_status import RID, OLD_RID, SOURCE, OLD_SOURCE, JOB
+replacements=[r for r in hemit if r.get('operational_replacement_for')]
+assert len(hemit)==len(planned)+len(replacements)
+assert len({r['id']for r in replacements})==len(replacements)<=1
+for replacement in replacements:
+    assert replacement['id']==RID and replacement['operational_replacement_for']==OLD_RID
+    assert replacement['model']=='u_gat_it' and replacement['source_sha256']==SOURCE
+    assert replacement['training_job']==JOB and replacement['logical_models_added']==0
+    assert replacement['fresh_from_scratch'] and replacement['old_checkpoint_initialization_forbidden']
+    assert not any(replacement.get(k)for k in ['evaluations','has_curves','training_complete','evaluation_complete','gate_passed'])
+    assert run_details[OLD_RID]['source_sha256']==OLD_SOURCE
 assert set(MODELS)<=planned
 assert set(FINAL_MODELS)<={r['model'] for r in hemit if r['evaluation_complete']}
 if campaign.get('rows'):

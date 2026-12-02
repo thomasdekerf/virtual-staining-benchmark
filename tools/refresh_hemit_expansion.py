@@ -51,7 +51,12 @@ def refresh(site,workspace):
     campaign['completed_models']=campaign['counts'].get('evaluated',0)
     campaign['unfinished_models']=sum(row['status']!='evaluated'and bool(row['run_id'])for row in campaign['rows'])
     campaign['final_result_policy']=qualified['policy']
-    data['hemit_campaign']=campaign;write(out/'data/hemit-dataset.json',campaign)
+    data['hemit_campaign']=campaign
+    from hemit_ugatit_recovery_status import integrate as integrate_ugatit_recovery
+    recovery=integrate_ugatit_recovery(workspace,data,runs,register,fresh_run,source,
+        policy=json.loads((site/'tools/published-models.json').read_text()))
+    write(site/'tools/published-models.json',recovery['policy'])
+    campaign=recovery['campaign'];write(out/'data/hemit-dataset.json',campaign)
     write(out/'data/gpu-activity.json',data.get('gpu_activity',{}))
     preserved=0
     for run in published['runs']:
