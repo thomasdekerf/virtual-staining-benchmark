@@ -995,7 +995,10 @@
     "pixrestore_selected_position_recovery__pixrestore_MIST_HER2_20261201",
     "pixrestore_selected_position_recovery__pixrestore_MIST_Ki67_20261201",
     "pixrestore_selected_position_recovery__pixrestore_MIST_PR_20261201",
-    "hemit_dataset__u_gat_it_fp64_recovery_seed42"
+    "hemit_dataset__u_gat_it_fp64_recovery_seed42",
+    "hemit_dataset__u_gat_it_inference_recovery_seed42",
+    "hemit_added49_native__m2plgan_seed42",
+    "hemit_added49_native__pixrestore_seed42"
   ],
   "excluded_runs": {
     "priority_pyramid_orion_production_job1383267": {
@@ -1411,11 +1414,13 @@
     "architecture__sheafstain_MIST_Ki67_20261129",
     "architecture__sheafstain_MIST_PR_20261129",
     "bci_native__palette_HER2_20261130",
-    "bci_native__stainexpert_HER2_20261130",
     "breast_native_continuation__hat_BCI_HER2_20261130",
     "breast_native_continuation__i2sb_HER2Match_HER2_20261130",
     "breast_native_continuation__palette_HER2Match_HER2_20261130",
+    "hemit_added49_native__m2plgan_seed42",
+    "hemit_added49_native__pixrestore_seed42",
     "hemit_dataset__u_gat_it_fp64_recovery_seed42",
+    "hemit_dataset__u_gat_it_inference_recovery_seed42",
     "pixrestore_router_recovery__pixrestore_BCI_HER2_20261130",
     "pixrestore_router_recovery__pixrestore_HER2Match_HER2_20261130",
     "pixrestore_router_recovery__pixrestore_IHC4BC_ER_20261130",
@@ -1440,8 +1445,7 @@
     "recent_native_continuation__sheafstain_IHC4BC_ER_20261130",
     "recent_native_continuation__sheafstain_IHC4BC_HER2_20261130",
     "recent_native_continuation__sheafstain_IHC4BC_Ki67_20261130",
-    "recent_native_continuation__sheafstain_IHC4BC_PR_20261130",
-    "recent_native_continuation__sheafstain_MIST_HER2_20261130"
+    "recent_native_continuation__sheafstain_IHC4BC_PR_20261130"
   ],
   "native_breast_status_review": {
     "source_sha256": "55204e10477d7d6ba0c96f522196afb4a5f0b648c9057636026173f20710480b",
@@ -1502,6 +1506,7 @@
   "native_breast_qualified_run_ids": [
     "bci_native__dgr_HER2_20261130",
     "bci_native__diffvs_HER2_20261130",
+    "bci_native__stainexpert_HER2_20261130",
     "bci_native__unistainnet_HER2_20261130"
   ],
   "recent_native_breast_status_review": {
@@ -1615,6 +1620,7 @@
     "recent_native_continuation__m2plgan_MIST_Ki67_20261130",
     "recent_native_continuation__sheafstain_BCI_HER2_20261130",
     "recent_native_continuation__sheafstain_MIST_ER_20261130",
+    "recent_native_continuation__sheafstain_MIST_HER2_20261130",
     "recent_native_continuation__sheafstain_MIST_Ki67_20261130",
     "recent_native_continuation__sheafstain_MIST_PR_20261130"
   ],
@@ -1647,5 +1653,32 @@
     "logical_models_added": 0,
     "final_metrics_authorized": false,
     "gate_pass_not_inferred": true
+  },
+  "hemit_ugatit_inference_recovery_status_review": {
+    "source_sha256": "0cfbdac7d6921d2647afd6c0238519f69b7902b94f5bdcd6ef65965153675fba",
+    "campaign_sha256": "fd68cac5e137f0b1f62567ff920ebcd66265def1519a0d65429d012e41594c52",
+    "source_review_sha256": "ca2fe1219d1f577e59f371f54e0f75b129a62d53993177bfd2762cb9d22eaa25",
+    "actual_release_receipt_sha256": "e4f0f68c54882e7d152aa4513b995d1978d99f1cfad834a3249e11446a57d51e",
+    "job": "1699685_0",
+    "new_status_only_run_id": "hemit_dataset__u_gat_it_inference_recovery_seed42",
+    "operational_replacement_for": "hemit_dataset__u_gat_it_fp64_recovery_seed42",
+    "previous_source_sha256": "7765dc8f4ff8a736c96ed309658ecc604ef493207958a56868402277c8a55e48",
+    "original_unsafe_source_sha256": "d6a41bd8c37ed5cf49905f9f888b052851991170fee3c36ff3639b0971d09653",
+    "prior_failed_run_id": "hemit_dataset__u_gat_it_fp64_recovery_seed42",
+    "logical_models_added": 0,
+    "final_metrics_authorized": false,
+    "gate_pass_not_inferred": true
+  },
+  "hemit_added49_execution_review": {
+    "source_sha256": "251eb89faa43286afb2b8778c3a47d578751627b1cbbf285b360f8ffd12a70a1",
+    "campaign_sha256": "86761e06634785b24435d0c6358552decd36d7c5c54a4cb31cf8fa9691735d79",
+    "actual_source_review_sha256": "e59ae9a1018cd0877bd26a721473ff5ca4c6f7a109fe786b5fcc1cee260864ee",
+    "actual_parent_inspection_sha256": "031beec15cba1b1385d485e174c1e4ba17fe659e24aefcbd104f18cf47ff19f0",
+    "new_status_only_run_ids": [
+      "hemit_added49_native__m2plgan_seed42",
+      "hemit_added49_native__pixrestore_seed42"
+    ],
+    "scores_authorized": false,
+    "technical_and_parent_scores_imported": false
   }
 }

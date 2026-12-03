@@ -37,6 +37,9 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_hemit_uframe_final.py'
           python3 -m unittest discover -s tools -p 'test_hemit_munit_recovery.py'
           python3 -m unittest discover -s tools -p 'test_hemit_ugatit_recovery_status.py'
+          python3 -m unittest discover -s tools -p 'test_hemit_ugatit_recovery_status_v3.py'
+          python3 -m unittest discover -s tools -p 'test_hemit_ugatit_inference_recovery_status.py'
+          python3 -m unittest discover -s tools -p 'test_hemit_added49_execution.py'
           python3 -m unittest discover -s tools -p 'test_hemit_original_final.py'
           python3 -m unittest discover -s tools -p 'test_runnable_results.py'
           python3 -m unittest discover -s tools -p 'test_breast_campaign_results.py'
@@ -50,6 +53,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_breast_production_curves.py'
           python3 -m unittest discover -s tools -p 'test_pixrestore_recovery_status.py'
           python3 -m unittest discover -s tools -p 'test_pixrestore_position_recovery_status.py'
+          python3 -m unittest discover -s tools -p 'test_refresh_breast_pixrestore_repeat.py'
           python3 -m unittest discover -s tools -p 'test_reference_breast_status.py'
       - name: Check exploratory chart semantics
         run: node --test tools/test_*semantics.mjs

@@ -52,9 +52,18 @@ def refresh(site,workspace):
     campaign['unfinished_models']=sum(row['status']!='evaluated'and bool(row['run_id'])for row in campaign['rows'])
     campaign['final_result_policy']=qualified['policy']
     data['hemit_campaign']=campaign
-    from hemit_ugatit_recovery_status import integrate as integrate_ugatit_recovery
+    from hemit_ugatit_recovery_status_v3 import integrate as integrate_ugatit_recovery
     recovery=integrate_ugatit_recovery(workspace,data,runs,register,fresh_run,source,
         policy=json.loads((site/'tools/published-models.json').read_text()))
+    from hemit_ugatit_inference_recovery_status import integrate as integrate_inference_recovery
+    recovery=integrate_inference_recovery(workspace,data,runs,register,fresh_run,source,
+        policy=recovery['policy'])
+    # Additional released lineages are integrated only from their reviewed
+    # actual release and immutable execution evidence. No score authority.
+    from hemit_added49_execution import integrate as integrate_native_two
+    native_two=integrate_native_two(workspace,data,runs,register,fresh_run,source,
+        policy=recovery['policy'])
+    recovery.update(policy=native_two['policy'],campaign=native_two['campaign'])
     write(site/'tools/published-models.json',recovery['policy'])
     campaign=recovery['campaign'];write(out/'data/hemit-dataset.json',campaign)
     write(out/'data/gpu-activity.json',data.get('gpu_activity',{}))

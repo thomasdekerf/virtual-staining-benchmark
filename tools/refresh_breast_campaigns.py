@@ -21,6 +21,39 @@ def verify_preserved(before,after):
     return len(before)
 
 
+def partition_qualified_pixrestore_status(rows,known,published_evaluations):
+    """Keep published full finals out of the execution-only replacement adapter.
+
+    This preserves existing objects, never qualifies a result. The strict raw
+    all-ten final importer still replays later in this refresh.
+    """
+    from pixrestore_position_recovery_status import SOURCE
+    pending={};preserved={}
+    for rid,bound in rows.items():
+        task=bound['task'];run=known.get(rid);evaluations=run.get('evaluations',[])if run else []
+        complete=bool(run and run.get('id')==rid==task['public_run_id']
+            and run.get('model')==task['model']=='pixrestore'
+            and run.get('datasets')==[DATASETS[task['dataset']]]and run.get('marker')==task['marker']
+            and run.get('source_sha256')==task['source_sha256']==SOURCE
+            and run.get('config_sha256')==task['config_sha256']
+            and run.get('scientific_config_sha256')==task['scientific_config_sha256']
+            and run.get('training_job')==bound['job']and run.get('full_evaluation_source_sha256')==SOURCE
+            and all(run.get(k)is True for k in ['native_adequacy_verified','evaluation_complete','training_complete','gate_passed'])
+            and len(evaluations)==2 and {e.get('split')for e in evaluations}=={'val','test'})
+        if complete:
+            complete=all(e.get('rankable')is True and e.get('partial')is False
+                and e.get('dataset')==DATASETS[task['dataset']]and e.get('marker')==task['marker']
+                and type(e.get('n'))is int and e['n']==task['full_split_counts'][e['split']]
+                and e.get('manifest_sha256')==task['manifest_sha256'][e['split']]
+                and e.get('training_source_sha256')==e.get('evaluation_source_sha256')==SOURCE
+                and e.get('checkpoint_sha256')==run.get('checkpoint_sha256')and bool(run.get('checkpoint_sha256'))
+                and bool(e.get('metrics'))and set(e.get('coverage',{}))==set(e['metrics'])
+                and all(type(n)is int and n==e['n']for n in e['coverage'].values())
+                and published_evaluations.get((rid,e.get('id')))==e for e in evaluations)
+        (preserved if complete else pending)[rid]=run if complete else bound
+    return pending,preserved
+
+
 def sealed_snapshot(path,workspace):
     """A public source binding must survive the next status collection."""
     require(path.is_file()and not path.is_symlink(),'Actual regular observation file required')
@@ -313,7 +346,10 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         for rid in rows:
             if rid in known:known[rid]=read(out/'data/runs'/f'{rid}.json')
         bindings=[source(p,label)for p,label in [(pixrestore_position_recovery_campaign,'Exact native PixRestore operational replacements'),(pixrestore_position_recovery_review,'Independent source and unchanged native recipe review'),(pixrestore_position_recovery_submission,'Actual replacement release with global quota and parent quiescence proof')]]
-        for run in integrate(data,known,snapshot,queue,rows):
+        status_rows,preserved=partition_qualified_pixrestore_status(rows,known,before)
+        require(not preserved or pixrestore_position_finals_manifest is not None,'Previously qualified PixRestore records require strict all-ten raw final replay')
+        updates.update(preserved)
+        for run in integrate(data,known,snapshot,queue,status_rows):
             for item in [observation,*bindings]:
                 if item not in run['sources']:run['sources'].append(item)
             updates[run['id']]=run

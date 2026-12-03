@@ -76,21 +76,36 @@ planned={r['model'] for r in campaign.get('rows',campaign['runs']) if r.get('run
 assert len(planned)==campaign['model_families'] and {r['model'] for r in hemit}==planned
 # A reviewed numerical replacement is a separate allocation within one family.
 from hemit_ugatit_recovery_status import RID, OLD_RID, SOURCE, OLD_SOURCE, JOB
+from hemit_ugatit_inference_recovery_status import RID as INFERENCE_RID, OLD_RID as INFERENCE_OLD_RID, SOURCE as INFERENCE_SOURCE, JOB as INFERENCE_JOB
 replacements=[r for r in hemit if r.get('operational_replacement_for')]
 assert len(hemit)==len(planned)+len(replacements)
-assert len({r['id']for r in replacements})==len(replacements)<=1
+expected_replacements={RID:(OLD_RID,SOURCE,JOB),INFERENCE_RID:(INFERENCE_OLD_RID,INFERENCE_SOURCE,INFERENCE_JOB)}
+assert {r['id']for r in replacements}==set(expected_replacements)
 for replacement in replacements:
-    assert replacement['id']==RID and replacement['operational_replacement_for']==OLD_RID
-    assert replacement['model']=='u_gat_it' and replacement['source_sha256']==SOURCE
-    assert replacement['training_job']==JOB and replacement['logical_models_added']==0
+    parent,source,job=expected_replacements[replacement['id']]
+    assert replacement['operational_replacement_for']==parent
+    assert replacement['model']=='u_gat_it' and replacement['source_sha256']==source
+    assert replacement['training_job']==job and replacement['logical_models_added']==0
     assert replacement['fresh_from_scratch'] and replacement['old_checkpoint_initialization_forbidden']
     assert not any(replacement.get(k)for k in ['evaluations','has_curves','training_complete','evaluation_complete','gate_passed'])
     assert run_details[OLD_RID]['source_sha256']==OLD_SOURCE
 assert set(MODELS)<=planned
 assert set(FINAL_MODELS)<={r['model'] for r in hemit if r['evaluation_complete']}
 if campaign.get('rows'):
-    assert len(campaign['rows'])==46 and len({r['model']for r in campaign['rows']})==46
+    assert len(campaign['rows'])==49 and len({r['model']for r in campaign['rows']})==49
+    assert campaign['catalog_families']==49 and campaign['model_families']==36
     assert all(r['reason'] for r in campaign['rows'])
+from hemit_added49_execution import RUN_IDS as NATIVE_TWO_IDS, SOURCE as NATIVE_TWO_SOURCE
+for model,rid in NATIVE_TWO_IDS.items():
+    row=run_details[rid]
+    assert row['model']==model and row['source_sha256']==NATIVE_TWO_SOURCE
+    assert row['actual_parent_inspection_passed'] and row['actual_parent_inspection_sha256']=='031beec15cba1b1385d485e174c1e4ba17fe659e24aefcbd104f18cf47ff19f0'
+    assert row['native_minimum']['horizon']=={'m2plgan':46500,'pixrestore':250000}[model]
+    assert row['native_minimum']['patience']==8
+    assert not any(row.get(key)for key in ['evaluations','curves','gallery','distributions','training_complete','evaluation_complete'])
+    if row.get('last_step'):
+        assert row['gate_passed'] and row['production_progress_evidence_imported']
+        assert row['last_step']>=row['parent_step'] and row['new_optimizer_updates']==row['last_step']-row['parent_step']
 for entry in hemit:
     r=run_details[entry['id']]
     assert r['task']=='he_to_mif' and r['target_channels']==list(CHANNELS)
