@@ -4,10 +4,11 @@
 
 A static benchmark for delivered virtual staining models across ORION CRC, BCI, MIST, IHC4BC, Finland mouse prostate, DermaRepo human skin, HER2Match and HEMIT.
 
-The 3 December 2026 snapshot contains **441 public run records and 778 ranked
+The 3 December 2026 snapshot contains **455 public run records and 778 ranked
 evaluations across eight datasets**, with 915 evaluation records in total.
-The latest refresh adds the previously trained M2PL-GAN MIST/PR result with
-704 validation fields and 700 test fields, and updates breast training status.
+The latest refresh shows fourteen released DCLGAN and ImplicitStainer marker
+jobs on MIST and IHC4BC, with queued work kept separate from completed scores.
+The previously trained M2PL-GAN MIST/PR result has 704 validation and 700 test fields.
 Every previously published evaluation retains its complete payload.
 
 [Experiments 1–5](https://thomasdekerf.github.io/virtual-staining-benchmark/#/experiments)
