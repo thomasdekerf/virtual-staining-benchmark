@@ -54,6 +54,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_pixrestore_recovery_status.py'
           python3 -m unittest discover -s tools -p 'test_pixrestore_position_recovery_status.py'
           python3 -m unittest discover -s tools -p 'test_refresh_breast_pixrestore_repeat.py'
+          python3 -m unittest discover -s tools -p 'test_original_mist_pr_final.py'
           python3 -m unittest discover -s tools -p 'test_reference_breast_status.py'
       - name: Check exploratory chart semantics
         run: node --test tools/test_*semantics.mjs

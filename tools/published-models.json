@@ -1392,7 +1392,6 @@
     "architecture__m2plgan_MIST_ER_20261129",
     "architecture__m2plgan_MIST_HER2_20261129",
     "architecture__m2plgan_MIST_Ki67_20261129",
-    "architecture__m2plgan_MIST_PR_20261129",
     "architecture__pixrestore_BCI_HER2_20261129",
     "architecture__pixrestore_HER2Match_HER2_20261129",
     "architecture__pixrestore_IHC4BC_ER_20261129",
@@ -1680,5 +1679,37 @@
     ],
     "scores_authorized": false,
     "technical_and_parent_scores_imported": false
+  },
+  "original_mist_pr_qualified_run_ids": [
+    "architecture__m2plgan_MIST_PR_20261129"
+  ],
+  "original_mist_pr_native_qualification_review": {
+    "passed": true,
+    "public_run_id": "architecture__m2plgan_MIST_PR_20261129",
+    "source_sha256": "16670497c605f09627369e45b50188ecd04951f9cb5f3fc2fa67ce611056c56d",
+    "profile_sha256": "9d6df943e4626592c29908ef265151993ebc0ca58dfa924922b084ba1f8a6f06",
+    "qualifier_sha256": "0cd1e249b334f29463270fed8fc6400f1630177fa883ae11c4559657a195b3ca",
+    "raw_capture_sha256": "ba7d80cae393ddcfe380e6365038f799c20a3c95872fccaba4ed8449da6aa2f1",
+    "checkpoint_sha256": "62be4bb1bee1600e721ca5dc532de6d4a78a274394db7b9362f809fd76c14f11",
+    "schema": "independent_original_M2PL_MIST_PR_final_review_v1",
+    "reviewer": "root",
+    "reviewed_utc": "2026-12-03T15:49:22.088451+00:00",
+    "actual_native_GDF_learned_resume_and_shape_gate_verified": true,
+    "allocated_finite_Adam_allrank_RNG_inspection_verified": true,
+    "original714_source_and_full_raw_metric_DAB_rank_sums_verified": true,
+    "full_val_test_counts": {
+      "val": 704,
+      "test": 700
+    },
+    "selected_position": 46700,
+    "terminal_position": 62000,
+    "native_actual_epochs": 50,
+    "fresh_original_patience": 8,
+    "positive_LR_verified": true,
+    "controls_independently_passed": 25,
+    "artifact_only_qualifier_no_model_imports_or_new_HPC_jobs": true,
+    "original_source_checkpoint_metric_report_unchanged": true,
+    "other_published_evaluations_curves_gallery_config_preserved": true,
+    "not_part_of_current61_continuation_wave": true
   }
 }

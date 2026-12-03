@@ -174,7 +174,7 @@ def raw_request(workspace,snapshot):
         output_manifest_schema={'captured_utc':'Actual read-only capture UTC','records':{'PUBLIC_RUN_ID':{'campaign':'Bound local frozen campaign','campaign_sha256':'SHA256','files':{'NAME':{'local_path':'Exact raw staged bytes','sha256':'SHA256'}},'source_check':{'local_path':'Actual source-fingerprint receipt JSON {passed,actual_sha256,code_dir}','sha256':'SHA256'},'source_code_dir':'Approved local immutable source copy for common-code equivalence','captured_utc':'Actual capture UTC'}}})
 
 
-def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None,completed_finals_manifest=None,production_curves_manifest=None,pixrestore_recovery_campaign=None,pixrestore_recovery_review=None,pixrestore_recovery_submission=None,swinir_finals_manifest=None,pixrestore_position_recovery_campaign=None,pixrestore_position_recovery_review=None,pixrestore_position_recovery_submission=None,sheaf_finals_manifest=None,pixrestore_position_finals_manifest=None):
+def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=None,native_campaign=None,native_review=None,native_submission=None,architecture_campaign=None,architecture_review=None,architecture_submission=None,continuation_campaign=None,continuation_review=None,continuation_submission=None,auxiliary_evaluation_release=None,recent_continuation_campaign=None,recent_continuation_review=None,recent_continuation_submission=None,native_finals_manifest=None,reference_continuation_campaign=None,reference_continuation_review=None,reference_continuation_submission=None,completed_finals_manifest=None,production_curves_manifest=None,pixrestore_recovery_campaign=None,pixrestore_recovery_review=None,pixrestore_recovery_submission=None,swinir_finals_manifest=None,pixrestore_position_recovery_campaign=None,pixrestore_position_recovery_review=None,pixrestore_position_recovery_submission=None,sheaf_finals_manifest=None,pixrestore_position_finals_manifest=None,original_mist_pr_review=None):
     snapshot=read(snapshot_path);require(snapshot.get('read_only')is True and snapshot.get('no_models_or_checkpoint_payloads_loaded')is True,'Read-only actual collector required')
     queue=queue_rows(snapshot);out=site/'dist';published=json.loads(subprocess.check_output(['git','-C',str(site),'show','HEAD:dist/data/index.json']))
     data=read(out/'data/index.json');before=ranked(published);updates={};sources=[];new_scores=0;curve_updates={}
@@ -196,7 +196,9 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
             if 'final_evaluation.json'in raw:new_scores+=add_qualified_final(run,record,workspace,site,source,before)
             if 'history.jsonl'in raw:
                 curve_updates[rid]=merge_raw_history(run,raw['history.jsonl'],out/'downloads'/f'{rid}_curves.csv')
-                run['curve_snapshot_utc']=record['captured_utc'];run['sources'].append(source(raw['history.jsonl'],'Exact complete native scalar history'))
+                run['curve_snapshot_utc']=record['captured_utc']
+                history_binding=source(raw['history.jsonl'],'Exact complete native scalar history')
+                if history_binding not in run['sources']:run['sources'].append(history_binding)
         updates[rid]=run
     if publication_review:
         from reviewed_breast_cohort import integrate
@@ -204,6 +206,9 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         known={r['id']:r for r in data['runs']}
         for rid,row in list(known.items()):
             if row['model']in {'m2plgan','pixrestore','sheafstain'}:known[rid]=read(out/'data/runs'/f'{rid}.json')
+        if original_mist_pr_review:
+            from original_mist_pr_final import status_view
+            known=status_view(known,workspace,original_mist_pr_review)
         binding=source(publication_review,'Independent paper and exact recipe eligibility; status-only, no score qualification')
         for run in integrate(data,known,snapshot,queue,workspace,publication_review,policy):
             for item in [observation,binding]:
@@ -501,6 +506,18 @@ def refresh(site,workspace,snapshot_path,raw_manifest=None,publication_review=No
         policy_path=site/'tools/published-models.json'
         policy_path.write_text(json.dumps(admit_qualified(read(policy_path),qualified),indent=2,ensure_ascii=False)+'\n')
         data['snapshot']=max(data['snapshot'],raw_completed['captured_utc'])
+    if original_mist_pr_review:
+        from original_mist_pr_final import integrate, RID
+        run=updates.get(RID) or read(out/'data/runs'/f'{RID}.json')
+        previous=len(read(out/'data/runs'/f'{RID}.json')['evaluations']);policy_path=site/'tools/published-models.json'
+        run,policy=integrate(run,read(policy_path),workspace,original_mist_pr_review)
+        policy_path.write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
+        new_scores+=len(run['evaluations'])-previous
+        binding=source(original_mist_pr_review,'Independent original M2PL MIST/PR native finite-state/fullVALTEST qualification; no new training')
+        if binding not in run['sources']:run['sources'].append(binding)
+        run['native_stopping_review_required']=False
+        updates[RID]=run
+        data['snapshot']=max(data['snapshot'],max(e['as_of']for e in run['evaluations']))
     require(updates,'No reviewed breast records found in collector')
     # The first published capture used the mutable convenience pointer. Retain
     # its exact SHA while resolving it to an existing immutable archived capture.
@@ -581,9 +598,10 @@ def main():
     parser.add_argument('--swinir-finals-manifest',type=Path)
     parser.add_argument('--sheaf-finals-manifest',type=Path)
     parser.add_argument('--pixrestore-position-finals-manifest',type=Path)
+    parser.add_argument('--original-mist-pr-review',type=Path)
     args=parser.parse_args()
     if args.request_raw:print(json.dumps(raw_request(args.workspace,read(args.snapshot)),indent=2));return
-    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission,args.completed_finals_manifest,args.production_curves_manifest,args.pixrestore_recovery_campaign,args.pixrestore_recovery_review,args.pixrestore_recovery_submission,args.swinir_finals_manifest,args.pixrestore_position_recovery_campaign,args.pixrestore_position_recovery_review,args.pixrestore_position_recovery_submission,args.sheaf_finals_manifest,args.pixrestore_position_finals_manifest),indent=2))
+    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.raw_evidence,args.publication_review,args.native_campaign,args.native_review,args.native_submission,args.architecture_campaign,args.architecture_review,args.architecture_submission,args.continuation_campaign,args.continuation_review,args.continuation_submission,args.auxiliary_evaluation_release,args.recent_continuation_campaign,args.recent_continuation_review,args.recent_continuation_submission,args.native_finals_manifest,args.reference_continuation_campaign,args.reference_continuation_review,args.reference_continuation_submission,args.completed_finals_manifest,args.production_curves_manifest,args.pixrestore_recovery_campaign,args.pixrestore_recovery_review,args.pixrestore_recovery_submission,args.swinir_finals_manifest,args.pixrestore_position_recovery_campaign,args.pixrestore_position_recovery_review,args.pixrestore_position_recovery_submission,args.sheaf_finals_manifest,args.pixrestore_position_finals_manifest,args.original_mist_pr_review),indent=2))
 
 
 if __name__=='__main__':main()

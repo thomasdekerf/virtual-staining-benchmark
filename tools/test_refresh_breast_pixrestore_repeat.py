@@ -1,6 +1,7 @@
 """Repeated export must preserve finals without relaxing execution-only guards."""
 import ast
 import copy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -73,9 +74,17 @@ class RepeatRefresh(unittest.TestCase):
         workspace=Path(__file__).resolve().parents[2]
         original=workspace/'artifacts/publication_20261203_morning/refresh_breast_campaigns_before_pixrestore_refresh_fix.py'
         if not original.exists():self.skipTest('Historical private author snapshot absent')
-        current=Path(__file__).with_name('refresh_breast_campaigns.py').read_text();before=original.read_text()
+        live=Path(__file__).with_name('refresh_breast_campaigns.py').read_text();before=original.read_text()
+        # Preserve the historical exact-delta proof against its frozen b102
+        # successor; the later MIST/PR hook has its own supplemental review.
+        frozen=workspace/'artifacts/breast_expansion_20261203/current_completion/website_publication/refresh_breast_campaigns_b102.py'
+        if not frozen.exists():self.skipTest('Historical reviewed b102 successor absent')
+        self.assertEqual(hashlib.sha256(frozen.read_bytes()).hexdigest(),'b102ef80051c57cacdd7edc434bf5b64f7d1dfac3388a43204b4b577c34f5b06')
+        current=frozen.read_text()
         start='    if pixrestore_position_finals_manifest:';end='    require(updates,'
         self.assertEqual(current[current.index(start):current.index(end)],before[before.index(start):before.index(end)])
+        live_end=live.index('    if original_mist_pr_review:',live.index(start))
+        self.assertEqual(live[live.index(start):live_end],current[current.index(start):current.index(end)])
         self.assertIn('status_rows,preserved=partition_qualified_pixrestore_status(rows,known,before)',current)
         self.assertIn("require(not preserved or pixrestore_position_finals_manifest is not None",current)
         # Outside the one status branch and new partition helper all execution is unchanged.
