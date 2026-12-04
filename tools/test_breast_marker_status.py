@@ -3,7 +3,7 @@ import copy
 import unittest
 
 import breast_marker_status as m
-from refresh_breast_marker_expansion import merge_gpu_activity,partition_capacity
+from refresh_breast_marker_expansion import merge_gpu_activity,merge_pending_reasons,partition_capacity,previous_campaign_summary
 from execution_state import active_run
 
 
@@ -63,6 +63,55 @@ def production_status(contract,snapshot,step=200,complete=False,phase='productio
 
 
 class MarkerStatus(unittest.TestCase):
+    def test_account_minute_reason_uses_actual_pending_queue_and_expires_on_next_observation(self):
+        command=['squeue','-r','-h','-u','vsc20775','-o','%i|%j|%T|%M|%R|%b|%N|%a|%P']
+        capture=dict(captured_utc='2026-12-04T08:32:35+00:00',commands=[dict(command=command,returncode=0,stdout='1|training|PENDING|0:00|(AssocGrpGRESMinutes)|gres/gpu:4||account|zen4_h200')])
+        activity=dict(jobs=[dict(job='1',status='PENDING',gpus=4),dict(job='2',status='RUNNING',gpus=4)])
+        result,reasons=merge_pending_reasons(activity,capture)
+        self.assertEqual(reasons,{'1':'AssocGrpGRESMinutes'});self.assertEqual(result['account_gpu_minute_limited_jobs'],1)
+        self.assertNotIn('scheduler_pending_reason',activity['jobs'][0]);self.assertNotIn('scheduler_pending_reason',result['jobs'][1])
+        capture['commands'][0]['stdout']=''
+        result,reasons=merge_pending_reasons(result,capture)
+        self.assertEqual(reasons,{});self.assertNotIn('scheduler_pending_reason',result['jobs'][0])
+
+    def test_pending_reason_rejects_bad_columns_duplicates_and_gpu_mismatch(self):
+        command=['squeue','-r','-h','-u','vsc20775','-o','%i|%j|%T|%M|%R|%b|%N|%a|%P'];valid='1|training|PENDING|0:00|(AssocGrpGRESMinutes)|gres/gpu:4||account|zen4_h200'
+        activity=dict(jobs=[dict(job='1',status='PENDING',gpus=4)])
+        for text in [valid+'|extra',valid+'\n'+valid,valid.replace('gres/gpu:4','gres/gpu:8')]:
+            capture=dict(captured_utc='2026-12-04T08:32:35+00:00',commands=[dict(command=command,returncode=0,stdout=text)])
+            with self.assertRaises(ValueError):merge_pending_reasons(activity,capture)
+
+    def previous_fixture(self):
+        policy={};runs=[];qualified=[]
+        groups=[('native_breast_status_review',5),('breast_architecture_status_review',24),
+            ('legacy_breast_continuation_status_review',3),('recent_native_breast_status_review',5),
+            ('reference_native_breast_status_review',14),('pixrestore_selected_position_recovery_review',10)]
+        for key,count in groups:
+            ids=[('recent_native_continuation__m2plgan_'if key=='recent_native_breast_status_review'else key+'_')+str(i)for i in range(count)]
+            policy[key]={'status_only_run_ids':ids}
+            for rid in ids:
+                verified=len(qualified)<53
+                if verified:qualified.append(rid)
+                runs.append(dict(id=rid,native_adequacy_verified=verified,training_complete=verified,evaluation_complete=verified,evaluations=[dict(rankable=True)]if verified else[]))
+        policy['native_breast_qualified_run_ids']=qualified[:5];policy['completed_breast_qualified_run_ids']=qualified[5:]
+        return {'runs':runs},policy
+
+    def test_previous61_count_follows_qualified_records_and_excludes_other_campaigns(self):
+        data,policy=self.previous_fixture();data['runs'].append(dict(id='original_MIST_PR',native_adequacy_verified=True,evaluation_complete=True,training_complete=True,evaluations=[dict(rankable=True)]))
+        policy['completed_breast_qualified_run_ids'].append('other_new_campaign_result')
+        self.assertEqual(previous_campaign_summary(data,policy),dict(targets=61,qualified=53,unfinished=8,scope='Separate existing native breast campaign'))
+        data['runs'][53].update(native_adequacy_verified=True,evaluation_complete=True,training_complete=True,evaluations=[dict(rankable=True)])
+        policy['completed_breast_qualified_run_ids'].append(data['runs'][53]['id'])
+        self.assertEqual(previous_campaign_summary(data,policy)['qualified'],54)
+
+    def test_previous61_rejects_duplicate_partial_scope_or_unverified_policy_admission(self):
+        for mutation in [lambda d,p:p['native_breast_status_review']['status_only_run_ids'].pop(),
+                lambda d,p:p['breast_architecture_status_review']['status_only_run_ids'].__setitem__(0,p['native_breast_status_review']['status_only_run_ids'][0]),
+                lambda d,p:d['runs'][0].update(native_adequacy_verified=False),
+                lambda d,p:p['native_breast_qualified_run_ids'].pop()]:
+            data,policy=self.previous_fixture();mutation(data,policy)
+            with self.assertRaises(ValueError):previous_campaign_summary(data,policy)
+
     def test_all14_queued_native_gates_do_not_become_trained_steps_metrics_or_scores(self):
         contract,snapshot,configs=fixture();runs=m.import_runs(snapshot,contract,{},configs,[])
         self.assertEqual(len(runs),14)

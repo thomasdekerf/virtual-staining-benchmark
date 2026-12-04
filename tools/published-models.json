@@ -1426,7 +1426,6 @@
     "architecture__sheafstain_MIST_HER2_20261129",
     "architecture__sheafstain_MIST_Ki67_20261129",
     "architecture__sheafstain_MIST_PR_20261129",
-    "bci_native__palette_HER2_20261130",
     "breast_marker_native__dclgan_IHC4BC_ER_20261203",
     "breast_marker_native__dclgan_IHC4BC_HER2_20261203",
     "breast_marker_native__dclgan_IHC4BC_Ki67_20261203",
@@ -1435,12 +1434,6 @@
     "breast_marker_native__dclgan_MIST_HER2_20261203",
     "breast_marker_native__dclgan_MIST_Ki67_20261203",
     "breast_marker_native__dclgan_MIST_PR_20261203",
-    "breast_marker_native__implicitstainer_IHC4BC_ER_20261203",
-    "breast_marker_native__implicitstainer_IHC4BC_Ki67_20261203",
-    "breast_marker_native__implicitstainer_IHC4BC_PR_20261203",
-    "breast_marker_native__implicitstainer_MIST_ER_20261203",
-    "breast_marker_native__implicitstainer_MIST_Ki67_20261203",
-    "breast_marker_native__implicitstainer_MIST_PR_20261203",
     "breast_native_continuation__hat_BCI_HER2_20261130",
     "breast_native_continuation__i2sb_HER2Match_HER2_20261130",
     "breast_native_continuation__palette_HER2Match_HER2_20261130",
@@ -1533,6 +1526,7 @@
   "native_breast_qualified_run_ids": [
     "bci_native__dgr_HER2_20261130",
     "bci_native__diffvs_HER2_20261130",
+    "bci_native__palette_HER2_20261130",
     "bci_native__stainexpert_HER2_20261130",
     "bci_native__unistainnet_HER2_20261130"
   ],
@@ -1756,5 +1750,13 @@
     "breast_marker_native__implicitstainer_MIST_Ki67_20261203",
     "breast_marker_native__implicitstainer_MIST_PR_20261203"
   ],
-  "breast_marker_expansion_status_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58"
+  "breast_marker_expansion_status_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+  "breast_marker_qualified_run_ids": [
+    "breast_marker_native__implicitstainer_IHC4BC_ER_20261203",
+    "breast_marker_native__implicitstainer_IHC4BC_Ki67_20261203",
+    "breast_marker_native__implicitstainer_IHC4BC_PR_20261203",
+    "breast_marker_native__implicitstainer_MIST_ER_20261203",
+    "breast_marker_native__implicitstainer_MIST_Ki67_20261203",
+    "breast_marker_native__implicitstainer_MIST_PR_20261203"
+  ]
 }

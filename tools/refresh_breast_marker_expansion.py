@@ -14,6 +14,29 @@ def write(path,value):Path(path).write_text(json.dumps(value,ensure_ascii=False,
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def previous_campaign_summary(data,policy):
+    """Count the separate, exact61 native objectives from qualified records."""
+    scopes=[('native_breast_status_review',5),('breast_architecture_status_review',24),
+        ('legacy_breast_continuation_status_review',3),('recent_native_breast_status_review',5),
+        ('reference_native_breast_status_review',14),('pixrestore_selected_position_recovery_review',10)]
+    owners=[]
+    for key,count in scopes:
+        ids=policy[key]['status_only_run_ids']
+        if key=='recent_native_breast_status_review':ids=[rid for rid in ids if rid.startswith('recent_native_continuation__m2plgan_')]
+        if len(ids)!=count or len(set(ids))!=count:raise ValueError('Exact previous61 native campaign scope required')
+        owners+=ids
+    if len(owners)!=61 or len(set(owners))!=61:raise ValueError('Previous native objectives must be61 distinct owners')
+    by_id={r['id']:r for r in data['runs']}
+    admitted=set(policy.get('native_breast_qualified_run_ids',[]))|set(policy.get('completed_breast_qualified_run_ids',[]))
+    qualified=[]
+    for rid in owners:
+        run=by_id[rid]
+        verified=all(run.get(k)is True for k in ['native_adequacy_verified','training_complete','evaluation_complete'])and any(e.get('rankable')is True for e in run['evaluations'])
+        if verified!=(rid in admitted):raise ValueError('Previous native qualification flags and reviewed policy differ')
+        if verified:qualified.append(rid)
+    return dict(targets=61,qualified=len(qualified),unfinished=61-len(qualified),scope='Separate existing native breast campaign')
+
+
 def partition_capacity(capture,previous):
     """Derive capacity from actual node TRES; unavailable nodes are never free."""
     if not(capture.get('read_only')is True and capture.get('no_checkpoint_reads')is True and capture.get('no_HPC_mutations')is True):raise ValueError('Actual read-only capacity capture required')
@@ -65,13 +88,43 @@ def merge_gpu_activity(previous,snapshot,runs):
     return result
 
 
-def refresh(site,workspace,snapshot_path,capacity_path):
+def merge_pending_reasons(activity,capacity):
+    """Use the separately dated full queue for actual pending reasons only."""
+    command=['squeue','-r','-h','-u','vsc20775','-o','%i|%j|%T|%M|%R|%b|%N|%a|%P']
+    matches=[row for row in capacity['commands']if row['command']==command]
+    if not matches:return activity,{}
+    if len(matches)!=1 or matches[0]['returncode']!=0:raise ValueError('Successful unique actual pending-reason queue required')
+    observed={}
+    for line in matches[0]['stdout'].splitlines():
+        fields=line.split('|')
+        if len(fields)!=9 or fields[0]in observed:raise ValueError('Exact distinct nine-field pending-reason queue required')
+        observed[fields[0]]=fields
+    result=copy.deepcopy(activity);reasons={}
+    for job in result['jobs']:
+        # A previous reason must never survive a newer observation silently.
+        job.pop('scheduler_pending_reason',None);job.pop('pending_reason_observed_utc',None)
+        row=observed.get(job['job'])
+        if row and row[2]=='PENDING'and job['status']=='PENDING':
+            if row[5]!='gres/gpu:'+str(job['gpus']):raise ValueError('Pending reason does not match the recorded GPU allocation')
+            job['scheduler_pending_reason']=row[4].strip('()');job['pending_reason_observed_utc']=capacity['captured_utc'];reasons[job['job']]=job['scheduler_pending_reason']
+    result['pending_reasons_observed_utc']=capacity['captured_utc']
+    result['account_gpu_minute_limited_jobs']=sum(reason=='AssocGrpGRESMinutes'for reason in reasons.values())
+    return result,reasons
+
+
+def refresh(site,workspace,snapshot_path,capacity_path,qualified_finals_review=None):
     from refresh_live_results import clean
     from publication_policy import apply_policy
     from followup_results import verify_gpu_snapshot
     site=Path(site);workspace=Path(workspace);snapshot_path=Path(snapshot_path);dist=site/'dist';contract=load_contract(workspace);tasks=verify_contract(contract);snapshot=read(snapshot_path)
     before=read(dist/'data/index.json');data=copy.deepcopy(before);policy=read(site/'tools/published-models.json');old_policy=copy.deepcopy(policy)
     known={r['id']:read(dist/'data/runs'/f'{r["id"]}.json')for r in before['runs']if r['id']in tasks}
+    final_module=final_review=None;qualified_ids=set()
+    if qualified_finals_review is not None:
+        from breast_marker_finals import load_reviewed
+        final_module,final_review,qualified=load_reviewed(workspace,qualified_finals_review)
+        qualified_ids=set(qualified)
+        known=final_module.status_view(known,final_review,workspace)
     configs={}
     for rid,task in tasks.items():
         path=workspace/(PREFIX+'preparation/prepared/configs/'+Path(task['config']).name)
@@ -79,20 +132,35 @@ def refresh(site,workspace,snapshot_path,capacity_path):
         configs[rid]=clean(path.read_text())
     bindings=[dict(file=str(snapshot_path.resolve().relative_to(workspace.resolve())),sha256=sha(snapshot_path),label='Actual full-training metadata only; no scores or technical-step promotion')]
     bindings += [dict(file=PREFIX+path,sha256=digest,label='Source-bound '+key+' for actual native production')for key,(path,digest)in PINS.items()]
-    runs=import_runs(snapshot,contract,known,configs,bindings);by_id={r['id']:r for r in runs}
+    runs=import_runs(snapshot,contract,known,configs,bindings)
+    if final_module is not None:
+        runs=[final_module.import_run(run,final_review,workspace)if run['id']in qualified_ids else run for run in runs]
+        binding=dict(file=str(Path(qualified_finals_review).resolve().relative_to(workspace.resolve())),sha256=sha(qualified_finals_review),label='Independent exact six-marker native adequacy and full selected validation/test qualification')
+        bindings.append(binding)
+        for run in runs:
+            if run['id']in qualified_ids:run['full_report_observed_but_not_qualified']=False
+            if run['id']in qualified_ids and binding not in run['sources']:run['sources'].append(binding)
+    by_id={r['id']:r for r in runs}
     summaries=[r for r in data['runs']if r['id']not in by_id]
     for run in runs:
         summaries.append({k:v for k,v in run.items()if k not in {'curves','gallery','distributions','configuration'}}|dict(has_curves=False,image_count=0,distribution_splits=[]))
     data['runs']=summaries;data['snapshot']=max(data['snapshot'],snapshot['captured_utc'])
     data['breast_marker_expansion']=campaign_summary(snapshot,contract,runs)
+    data['breast_marker_expansion']['previous_campaign']=previous_campaign_summary(data,policy)
+    from breast_marker_finals import final_campaign_summary
+    data['breast_marker_expansion']=final_campaign_summary(data['breast_marker_expansion'],runs,qualified_ids)
     data['breast_marker_expansion']['sources']=bindings
     data['gpu_activity']=merge_gpu_activity(data['gpu_activity'],snapshot,runs)
     capacity=read(capacity_path);data['gpu_activity']['partition']=partition_capacity(capacity,data['gpu_activity']['partition'])
+    data['gpu_activity'],pending_reasons=merge_pending_reasons(data['gpu_activity'],capacity)
+    for row in data['breast_marker_expansion']['rows']:
+        if row.get('job')in pending_reasons:row['scheduler_pending_reason']=pending_reasons[row['job']]
     data['gpu_activity']['partition_snapshot']=capacity['captured_utc'];data['snapshot']=max(data['snapshot'],capacity['captured_utc'])
     capacity_binding=dict(file=str(Path(capacity_path).resolve().relative_to(workspace.resolve())),sha256=sha(capacity_path),label='Actual shared H200 partition and node capacity; unavailable nodes excluded from free GPUs')
     if capacity_binding not in data['gpu_activity'].setdefault('sources',[]):data['gpu_activity']['sources'].append(capacity_binding)
     verify_gpu_snapshot(data['gpu_activity'])
     policy=admit_policy(policy,tasks)
+    if final_module is not None:policy=final_module.admit_policy(policy,final_review,workspace)
     if policy['excluded_runs']!=old_policy['excluded_runs']:raise ValueError('Unrelated publication exclusions changed')
     for old in before['runs']:
         if old['id']in by_id:continue
@@ -102,15 +170,21 @@ def refresh(site,workspace,snapshot_path,capacity_path):
     (site/'tools/published-models.json').write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
     write(dist/'data/index.json',data)
     write(dist/'data/breast-marker-expansion.json',data['breast_marker_expansion']);write(dist/'data/gpu-activity.json',data['gpu_activity'])
+    if final_module is not None:
+        from refresh_live_results import write_csv
+        keys=sorted(data['metrics'])
+        write_csv(dist/'downloads/results.csv',['run_id','model','dataset','marker','split','protocol','tiles','rankable','training_hours']+keys,
+            ([r['id'],r['name'],e['dataset'],e['marker'],e['split'],e['protocol'],e['n'],e['rankable'],r.get('training_hours')]+[e['metrics'].get(k)for k in keys]for r in data['runs']for e in r['evaluations']))
     apply_policy(dist,policy)
-    published=read(dist/'data/index.json');old_evaluations={(r['id'],e['id']):e for r in before['runs']for e in r['evaluations']};after_evaluations={(r['id'],e['id']):e for r in published['runs']for e in r['evaluations']}
-    if old_evaluations!=after_evaluations:raise ValueError('Execution-only export changed scientific evaluations')
-    return dict(passed=True,snapshot=snapshot['captured_utc'],new_status_run_ids=sorted(by_id),new_scientific_evaluations=0,all_prior_evaluations_preserved=len(old_evaluations),
+    published=read(dist/'data/index.json');old_evaluations={(r['id'],e['id']):e for r in before['runs']for e in r['evaluations']}
+    from breast_marker_finals import verify_scientific_preservation
+    new_scores=verify_scientific_preservation(before['runs'],published['runs'],[r for r in runs if r['id']in qualified_ids])
+    return dict(passed=True,snapshot=snapshot['captured_utc'],new_status_run_ids=sorted(by_id),new_scientific_evaluations=new_scores,all_prior_evaluations_preserved=len(old_evaluations),
         queued=sum(r['scheduler_status']=='PENDING'for r in runs),running=sum(r['scheduler_status']=='RUNNING'for r in runs),requested_new_training_gpus=56,
         allocated_new_training_gpus=data['breast_marker_expansion']['allocated_new_training_gpus'],all_training_gpus=data['gpu_activity']['own_training_gpus'],
         selected_targets=120,prepared_targets=98,quality_held_targets=8,user_excluded_targets=16,previous_campaign_unchanged=True)
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--workspace',type=Path,required=True);parser.add_argument('--snapshot',type=Path,required=True);parser.add_argument('--capacity-snapshot',type=Path,required=True);args=parser.parse_args()
-    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.capacity_snapshot),indent=2))
+    parser=argparse.ArgumentParser();parser.add_argument('--workspace',type=Path,required=True);parser.add_argument('--snapshot',type=Path,required=True);parser.add_argument('--capacity-snapshot',type=Path,required=True);parser.add_argument('--qualified-finals-review',type=Path);args=parser.parse_args()
+    print(json.dumps(refresh(Path(__file__).resolve().parents[1],args.workspace,args.snapshot,args.capacity_snapshot,args.qualified_finals_review),indent=2))
