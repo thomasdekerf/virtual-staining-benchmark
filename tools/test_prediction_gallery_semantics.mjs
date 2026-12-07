@@ -2,7 +2,8 @@
 // chemical reference identities together, including when an image is missing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchedPredictions, chooseGalleryField} from '../dist/prediction-gallery.js';
+import {matchedPredictions, chooseGalleryField, recoveredLegacyPredictionMatches} from '../dist/prediction-gallery.js';
+import {readFileSync} from 'node:fs';
 
 const digest = letter => letter.repeat(64);
 const model = (id='first') => ({id, name:id, run_id:'run-'+id,
@@ -15,6 +16,56 @@ const field = (predictions=[prediction()], overrides={}) => ({id:'test-0',index:
   input:{url:'assets/gallery/input.png',sha256:digest('e'),available:true},
   target:{url:'assets/gallery/target.png',sha256:digest('c')},predictions,...overrides});
 const dataset = (models=[model(),model('second')], fields=[]) => ({id:'BCI',models,fields});
+
+function nativeORION(){
+  const gallery=JSON.parse(readFileSync(new URL('../dist/data/prediction-gallery.json',import.meta.url)));
+  const proof=JSON.parse(readFileSync(new URL('./immutable_publication_inputs/orion_gallery_inputs.json',import.meta.url)));
+  const scope=gallery.datasets.find(d=>d.id==='orion'),current=scope.fields[0],verified=proof.fields[current.id];
+  current.input=verified.input;current.source_id=verified.source_id;
+  const prediction=current.predictions.find(p=>p.available),model=scope.models.find(m=>m.id===prediction.model);
+  return {scope,current,prediction,model};
+}
+
+test('recovered native ORION input retains exact cached predictions by original field, without a conditioned-tensor hash claim',()=>{
+  const {scope,current,prediction,model}=nativeORION();
+  assert.equal(prediction.input_sha256,null);
+  assert.equal(recoveredLegacyPredictionMatches(scope,current,model,prediction),true);
+  assert.equal(matchedPredictions(scope,current).find(r=>r.model.id===model.id).available,true);
+});
+
+test('all76 original cached ORION predictions remain visible after native inputs are recovered',()=>{
+  const gallery=JSON.parse(readFileSync(new URL('../dist/data/prediction-gallery.json',import.meta.url)));
+  const proof=JSON.parse(readFileSync(new URL('./immutable_publication_inputs/orion_gallery_inputs.json',import.meta.url)));
+  const scope=gallery.datasets.find(d=>d.id==='orion');let count=0;
+  for(const field of scope.fields){field.input=proof.fields[field.id].input;field.source_id=proof.fields[field.id].source_id;const expected=field.predictions.filter(p=>p.available!==false&&p.url).length;const actual=matchedPredictions(scope,field).filter(p=>p.available).length;assert.equal(actual,expected);count+=actual;}
+  assert.equal(count,76);
+});
+
+test('a native preview array must match every approved original field index',()=>{
+  const {scope,current}=nativeORION(),prediction=current.predictions.find(p=>p.available&&Array.isArray(p.cache_identity_proof?.preview_indices)),model=scope.models.find(m=>m.id===prediction.model);
+  assert.equal(recoveredLegacyPredictionMatches(scope,current,model,prediction),true);
+  prediction.cache_identity_proof.preview_indices[0]=999;
+  assert.equal(recoveredLegacyPredictionMatches(scope,current,model,prediction),false);
+  assert.equal(matchedPredictions(scope,current).find(r=>r.model.id===model.id).available,false);
+});
+
+test('recovered ORION proof cannot admit another field, run, checkpoint, reference, image or cache identity',()=>{
+  const changes=[
+    ({prediction})=>prediction.field_id='foreign',({prediction})=>prediction.run_id='foreign',
+    ({prediction})=>prediction.checkpoint_sha256=digest('f'),({prediction})=>prediction.target_sha256=digest('f'),
+    ({prediction})=>prediction.sha256=digest('f'),({prediction})=>prediction.pixels_sha256=digest('f'),
+    ({prediction})=>prediction.cache_identity_proof.test_index=9,
+    ({prediction})=>prediction.cache_identity_proof.manifest_sha256=digest('f'),
+    ({prediction})=>prediction.cache_identity_proof.ordered_identity_rows_sha256=digest('f'),
+    ({prediction})=>prediction.cache_identity_proof.selected_evaluation_sha256=digest('f'),
+    ({prediction})=>prediction.cache_identity_proof.source_panel_sha256=digest('f'),
+    ({prediction})=>prediction.cache_identity_proof.target_path='foreign',
+    ({prediction})=>delete prediction.input_sha256,({prediction})=>prediction.input_sha256=digest('f'),
+    ({scope})=>scope.id='BCI',({current})=>current.index=1,
+    ({current})=>current.input.recovery_profile='foreign',({current})=>current.input.sha256=digest('f'),
+    ({current})=>current.input.recovered_legacy_prediction_bindings=[]];
+  for(const change of changes){const value=nativeORION();change(value);assert.equal(recoveredLegacyPredictionMatches(value.scope,value.current,value.model,value.prediction),false);assert.equal(matchedPredictions(value.scope,value.current).find(r=>r.model.id===value.model.id).available,false);}
+});
 
 test('gallery only offers an exactly bound selected-checkpoint prediction', () => {
   const [first,second]=matchedPredictions(dataset(),field());

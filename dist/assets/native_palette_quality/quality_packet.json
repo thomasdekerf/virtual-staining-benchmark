@@ -1,0 +1,232 @@
+{
+  "captured_utc": "2026-12-07T21:30:40.663629+00:00",
+  "device": "NVIDIA RTX4080SUPER (Ubuntu)",
+  "dataset": "ORION",
+  "kind": "Native validation quality diagnostics, not full benchmark scores",
+  "runs": [
+    {
+      "run_id": "palette_all17_job1375955",
+      "method": "Palette",
+      "dataset": "ORION",
+      "scope": "Legacy ORION recipe/checkpoint only",
+      "status": "quality_failed",
+      "quality_warning": "Legacy ORION checkpoint failed native visual quality review: predictions contain gray noise without usable tissue or nuclear correspondence.",
+      "implementation_executed": true,
+      "show_run_gallery": true,
+      "gallery_kind": "native_validation_pilot",
+      "split": "val",
+      "pilot_only": true,
+      "pilot_n": 8,
+      "pilot_metrics": {
+        "psnr": 9.992240905761719,
+        "ssim": 0.2050868272781372,
+        "mae": 0.2915717363357544,
+        "delta_e76": 31.752437591552734,
+        "lpips": 0.6213104128837585
+      },
+      "native_crop": 256,
+      "native_sampling": {
+        "sampler": "ddim",
+        "sampling_steps": 50,
+        "sampling_seed": 1042,
+        "timesteps": 2000
+      },
+      "actual_NFE_per_batch": 50,
+      "selected_branch": "ema",
+      "selected_step": 40000,
+      "forward_precision": "BF16 native legacy validation",
+      "checkpoint_sha256": "a77204126c354cc89105a519c3b3a49e0df9aa797bd9bb71eba7018d0e4879dc",
+      "model_source_sha256": "d7f53a6eedaf1ec71e78167d6c85243a3737c40c61b39a6fda7cd051e336a89b",
+      "inference_runner_sha256": "0bcc0cc042be6a7a9cbaedeee0c9f3ea6b17485e0015e6b4a1501deabfbb3b4c",
+      "measured_forward_seconds": 6.8390818170737475,
+      "approx_full_TEST_hours": 2.600750835437211,
+      "approx_full_VAL_plus_TEST_hours": 5.5458304429145935,
+      "full_pass_status": "held_after_quality_failure",
+      "benchmark_score_import": false,
+      "existing_learning_curves_and_scores_changed": false,
+      "input_range_checked": "uint8 /255, within0..1",
+      "target_used_as_condition": false,
+      "contact_sheet": "palette_all17/contact-sheet.png",
+      "examples": [
+        {
+          "id": "ORION-VAL-pilot-index-0000-256px",
+          "label": "Validation pilot field 1",
+          "split": "val",
+          "dataset_index": 0,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-01-input-marker0.png",
+          "target": "palette_all17/val-pilot-01-target.png",
+          "prediction": "palette_all17/val-pilot-01-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0004-256px",
+          "label": "Validation pilot field 2",
+          "split": "val",
+          "dataset_index": 4,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-02-input-marker0.png",
+          "target": "palette_all17/val-pilot-02-target.png",
+          "prediction": "palette_all17/val-pilot-02-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0008-256px",
+          "label": "Validation pilot field 3",
+          "split": "val",
+          "dataset_index": 8,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-03-input-marker0.png",
+          "target": "palette_all17/val-pilot-03-target.png",
+          "prediction": "palette_all17/val-pilot-03-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0012-256px",
+          "label": "Validation pilot field 4",
+          "split": "val",
+          "dataset_index": 12,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-04-input-marker0.png",
+          "target": "palette_all17/val-pilot-04-target.png",
+          "prediction": "palette_all17/val-pilot-04-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0016-256px",
+          "label": "Validation pilot field 5",
+          "split": "val",
+          "dataset_index": 16,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-05-input-marker0.png",
+          "target": "palette_all17/val-pilot-05-target.png",
+          "prediction": "palette_all17/val-pilot-05-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0020-256px",
+          "label": "Validation pilot field 6",
+          "split": "val",
+          "dataset_index": 20,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-06-input-marker0.png",
+          "target": "palette_all17/val-pilot-06-target.png",
+          "prediction": "palette_all17/val-pilot-06-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0024-256px",
+          "label": "Validation pilot field 7",
+          "split": "val",
+          "dataset_index": 24,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-07-input-marker0.png",
+          "target": "palette_all17/val-pilot-07-target.png",
+          "prediction": "palette_all17/val-pilot-07-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0028-256px",
+          "label": "Validation pilot field 8",
+          "split": "val",
+          "dataset_index": 28,
+          "native_crop": 256,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_all17/val-pilot-08-input-marker0.png",
+          "target": "palette_all17/val-pilot-08-target.png",
+          "prediction": "palette_all17/val-pilot-08-prediction.png"
+        }
+      ]
+    },
+    {
+      "run_id": "palette_reference_job1376952",
+      "method": "Palette",
+      "dataset": "ORION",
+      "scope": "Legacy ORION recipe/checkpoint only",
+      "status": "quality_failed",
+      "quality_warning": "Legacy ORION reference checkpoint failed native visual quality review:2000-step predictions contain colored noise without usable tissue or nuclear correspondence.",
+      "implementation_executed": true,
+      "show_run_gallery": true,
+      "gallery_kind": "native_validation_pilot",
+      "split": "val",
+      "pilot_only": true,
+      "pilot_n": 4,
+      "pilot_metrics": {
+        "psnr": 8.988300323486328,
+        "ssim": 0.19510209560394287,
+        "mae": 0.3099591135978699,
+        "delta_e76": 48.583953857421875,
+        "lpips": 0.64667809009552
+      },
+      "native_crop": 224,
+      "native_sampling": {
+        "sampler": "ddpm",
+        "sampling_steps": 2000,
+        "sampling_seed": 1042,
+        "timesteps": 2000
+      },
+      "actual_NFE_per_batch": 2000,
+      "selected_branch": "online",
+      "selected_step": 30000,
+      "forward_precision": "FP32 native reference validation",
+      "checkpoint_sha256": "276b5912f396aafbbd0112e13de6feae9589f66976fe06d43adc4b148668c53b",
+      "model_source_sha256": "c418d20ac10a642671d5e42f17a7a0d20364a5cb98878d2e26d0ec0d7b533dcb",
+      "inference_runner_sha256": "0bcc0cc042be6a7a9cbaedeee0c9f3ea6b17485e0015e6b4a1501deabfbb3b4c",
+      "measured_forward_seconds": 119.84152174205519,
+      "approx_full_TEST_hours": 91.14613514715198,
+      "approx_full_VAL_plus_TEST_hours": 194.359645747497,
+      "full_pass_status": "held_after_quality_failure",
+      "benchmark_score_import": false,
+      "existing_learning_curves_and_scores_changed": false,
+      "input_range_checked": "uint8 /255, within0..1",
+      "target_used_as_condition": false,
+      "contact_sheet": "palette_reference/contact-sheet.png",
+      "examples": [
+        {
+          "id": "ORION-VAL-pilot-index-0000-224px",
+          "label": "Validation pilot field 1",
+          "split": "val",
+          "dataset_index": 0,
+          "native_crop": 224,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_reference/val-pilot-01-input-marker0.png",
+          "target": "palette_reference/val-pilot-01-target.png",
+          "prediction": "palette_reference/val-pilot-01-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0004-224px",
+          "label": "Validation pilot field 2",
+          "split": "val",
+          "dataset_index": 4,
+          "native_crop": 224,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_reference/val-pilot-02-input-marker0.png",
+          "target": "palette_reference/val-pilot-02-target.png",
+          "prediction": "palette_reference/val-pilot-02-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0008-224px",
+          "label": "Validation pilot field 3",
+          "split": "val",
+          "dataset_index": 8,
+          "native_crop": 224,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_reference/val-pilot-03-input-marker0.png",
+          "target": "palette_reference/val-pilot-03-target.png",
+          "prediction": "palette_reference/val-pilot-03-prediction.png"
+        },
+        {
+          "id": "ORION-VAL-pilot-index-0012-224px",
+          "label": "Validation pilot field 4",
+          "split": "val",
+          "dataset_index": 12,
+          "native_crop": 224,
+          "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+          "input": "palette_reference/val-pilot-04-input-marker0.png",
+          "target": "palette_reference/val-pilot-04-target.png",
+          "prediction": "palette_reference/val-pilot-04-prediction.png"
+        }
+      ]
+    }
+  ]
+}

@@ -171,7 +171,7 @@ def activity(workspace, names):
     return dict(observed_utc=activity_stamp, her2match=rows, recoveries=recoveries, evaluators=evaluators), source_list
 
 
-def build(dist, workspace):
+def build(dist, workspace, *, activity_override=None):
     from publication_policy import filter_activity
     from execution_state import active_run, pending_scores, latest_observation
     index_path = dist / 'data/index.json'
@@ -196,12 +196,19 @@ def build(dist, workspace):
         compute_runs=len(recorded_compute), datasets_published=len(data['datasets']),
         datasets_registered=len(data['datasets']) if any(d['id']=='her2match' for d in data['datasets']) else len(data['datasets'])+1, her2match_tasks=len(HER2_MODELS),
         original_breast_runs=data['audit']['breast_runs'], workbook_verified_cells=data['audit']['verified_cells'])
-    recent, receipt_sources = activity(workspace, names)
+    # Incremental publication reuses the already published, separately dated
+    # activity evidence. It does not need to reconstruct unrelated old runs.
+    if activity_override is None:
+        recent, receipt_sources = activity(workspace, names)
+    else:
+        import copy
+        recent, receipt_sources = copy.deepcopy(activity_override)
     if data.get('publication_scope'):
         recent = filter_activity(recent, data)
         receipt_sources = [s for s in receipt_sources if not any(word in s['label'].lower() for word in ['itarflow','eqm','lrdm','nvg'])]
         scale['her2match_tasks'] = len(recent['her2match'])
-    recent['observed_utc']=max(recent['observed_utc'],data['snapshot'])
+    if activity_override is None:
+        recent['observed_utc']=max(recent['observed_utc'],data['snapshot'])
     sources = [source_record(index_path, 'Current reconciled benchmark inventory', data['snapshot'], 'data/index.json')]
     sources += receipt_sources
     def trained(run):
@@ -311,7 +318,7 @@ def build(dist, workspace):
         series=trajectory_series, note='Actual recorded values; no smoothing or extrapolation. Same BCI validation cohort. Training recipes differ; equal updates do not imply equal training compute. Validation trajectories do not use test scores.')
     return dict(schema='virtual-staining-visual-summary-v1', snapshot=dict(benchmark=data['snapshot'], activity=recent['observed_utc']),
         scale=scale, datasets=datasets, coverage=coverage, cohort=cohort, trajectories=trajectories,publication_scope=data.get('publication_scope'),
-        activity=recent, provenance=sources,coverage_balance=balance,training_audit=data.get('training_audit'),followup_campaigns=data.get('followup_campaigns',[]),gpu_activity=data.get('gpu_activity'),her2match_campaign=data.get('her2match_campaign'),hemit_campaign=data.get('hemit_campaign'),breast_marker_expansion=data.get('breast_marker_expansion'),deferred_datasets=data.get('deferred_datasets',[]),
+        activity=recent, provenance=sources,coverage_balance=balance,training_audit=data.get('training_audit'),followup_campaigns=data.get('followup_campaigns',[]),gpu_activity=data.get('gpu_activity'),local_evaluation_activity=data.get('local_evaluation_activity'),her2match_campaign=data.get('her2match_campaign'),hemit_campaign=data.get('hemit_campaign'),breast_marker_expansion=data.get('breast_marker_expansion'),deferred_datasets=data.get('deferred_datasets',[]),
         notes=['Current result inventory and activity retain explicit source and capture timestamps.',
             f'{len(entries)} run records include evaluated, deferred, continuation and unscored entries; they are not independently completed training experiments.',
             'Recorded GPU-hours sum available per-run evidence only. Missing allocations and parent compute are not estimated; a continuation is not total training compute.',

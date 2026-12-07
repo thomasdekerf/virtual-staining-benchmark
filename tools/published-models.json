@@ -1430,15 +1430,12 @@
     "breast_marker_native__dclgan_IHC4BC_HER2_20261203",
     "breast_marker_native__dclgan_IHC4BC_Ki67_20261203",
     "breast_marker_native__dclgan_IHC4BC_PR_20261203",
-    "breast_marker_native__dclgan_MIST_ER_20261203",
     "breast_marker_native__dclgan_MIST_HER2_20261203",
     "breast_marker_native__dclgan_MIST_Ki67_20261203",
     "breast_marker_native__dclgan_MIST_PR_20261203",
     "breast_native_continuation__hat_BCI_HER2_20261130",
     "breast_native_continuation__i2sb_HER2Match_HER2_20261130",
     "breast_native_continuation__palette_HER2Match_HER2_20261130",
-    "hemit_added49_native__m2plgan_seed42",
-    "hemit_added49_native__pixrestore_seed42",
     "hemit_dataset__u_gat_it_fp64_recovery_seed42",
     "hemit_dataset__u_gat_it_inference_recovery_seed42",
     "pixrestore_router_recovery__pixrestore_BCI_HER2_20261130",
@@ -1752,11 +1749,17 @@
   ],
   "breast_marker_expansion_status_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
   "breast_marker_qualified_run_ids": [
+    "breast_marker_native__dclgan_MIST_ER_20261203",
     "breast_marker_native__implicitstainer_IHC4BC_ER_20261203",
     "breast_marker_native__implicitstainer_IHC4BC_Ki67_20261203",
     "breast_marker_native__implicitstainer_IHC4BC_PR_20261203",
     "breast_marker_native__implicitstainer_MIST_ER_20261203",
     "breast_marker_native__implicitstainer_MIST_Ki67_20261203",
     "breast_marker_native__implicitstainer_MIST_PR_20261203"
+  ],
+  "completed_nontraining_qualified_run_ids": [
+    "continuation__bbdm_finland_HE_20261125",
+    "hemit_added49_native__m2plgan_seed42",
+    "hemit_added49_native__pixrestore_seed42"
   ]
 }

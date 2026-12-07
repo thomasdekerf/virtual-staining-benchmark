@@ -1,0 +1,60 @@
+{
+  "schema": "reviewed_orion_mamba_test_publication_v1",
+  "run_id": "i2imamba_direct_job1364937",
+  "checkpoint_sha256": "a0678d7eaba54fed67eacddce276283041f1a5423cd0535742b7de6f12fdf3d4",
+  "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+  "evaluation": {
+    "id": "98087e3e656b",
+    "dataset": "orion",
+    "marker": "H&E",
+    "split": "test",
+    "n": 10952,
+    "protocol": "Box SSIM · 256px · n=10,952",
+    "metrics": {
+      "psnr": 23.413919457211993,
+      "ssim": 0.6015074343860716,
+      "mae": 0.05130375394153928,
+      "delta_e76": 6.481972622449073,
+      "lpips": 0.20780340571655811
+    },
+    "rankable": true,
+    "partial": false,
+    "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+    "checkpoint_sha256": "a0678d7eaba54fed67eacddce276283041f1a5423cd0535742b7de6f12fdf3d4",
+    "crop_size": 256,
+    "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+    "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+    "comparison_protocol_review_sha256": "728b130504c13e90872b2750e1780a4c6041d348bd14a3a14cdb98e9a23b25dc",
+    "coverage": {
+      "psnr": 10952,
+      "ssim": 10952,
+      "mae": 10952,
+      "delta_e76": 10952,
+      "lpips": 10952
+    },
+    "evidence": {
+      "file": "artifacts/evaluation_only_audit_20261207/orion_mamba/test_last80k_core_v1/summary.json",
+      "sha256": "d4551b4829d840d32cd4d576c45180ae610c40b5cdf2e3a92d009ec5c408ee34"
+    },
+    "selection": "Original primary last.pt at 80,000 configured updates; no validation or test reselection",
+    "position": {
+      "global_step": 80000
+    },
+    "as_of": "2026-12-07T20:32:16.167286+00:00",
+    "metric_scope": "Core image and AlexNet LPIPS metrics; optional pathology scores are not claimed."
+  },
+  "source_review_sha256": "728b130504c13e90872b2750e1780a4c6041d348bd14a3a14cdb98e9a23b25dc",
+  "completion_audit_sha256": "c1d16c15123dd90c497c5ececc720af55fc274edb5b55061bbb22d8623a9159a",
+  "clean_exit_audit_sha256": "f00d1ede4176044a71e88c5bb67e23dfae8852a23b040eac1f0aebaed76fde5d",
+  "evaluation_seconds": 164.7535326781217,
+  "completed_utc": "2026-12-07T20:32:16.167286+00:00",
+  "inference_device": "Ubuntu NVIDIA RTX 4080 SUPER",
+  "native_source_files": {
+    "mamba_staining.py": "1b3916ea07f89eee9594d27d14f9690adb45f027dc18cf395703ff535b083e30",
+    "data.py": "0c5b3a63222a0a5a80a4d56117521112f4694ffa79b01ab50b2ec0f5a933c3c5",
+    "metrics.py": "f74def1f5a2c43311fcd170af1f3014ce26b66658e6c4f856c28d9fac5746974",
+    "losses.py": "55e73c5234f34a077083dc7c7e0f3aba7da596da6985786ed7be1389dc1ed98f"
+  },
+  "training_completion_basis": "Original configured 80,000-update schedule reached; no new plateau or exact paper-reproduction claim.",
+  "source_disclosure": "ExactoriginalMamba1b3916/data0c5b3a/metricsf74def recovered. Currentfrozenlosses55e73 supplies the standarddocumented11x11boxSSIMhelper; no claim to old8fwholelossmodule or old21dd evaluator bytes. Newversionedrunner preserves original17channel/model/crop andfixedlast80k selection."
+}

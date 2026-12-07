@@ -144,6 +144,9 @@ def validate_gallery(data, root, index):
             if field.get('manifest_sha256'):
                 require(field['manifest_sha256'] == manifest, label + ': field manifest differs')
             input_available = asset(field.get('input'), root, label + '/input')
+            if field.get('input',{}).get('recovery_profile'):
+                from orion_gallery_inputs import validate_recovered_input
+                validate_recovered_input(dataset,field)
             counts['input_images'] += int(input_available)
             target_available = asset(field.get('target'), root, label + '/target')
             for record, kind, available in [(field.get('input'), 'input', input_available),
@@ -177,7 +180,11 @@ def validate_gallery(data, root, index):
                 if prediction.get('source_panel_sha256'):
                     digest(prediction['source_panel_sha256'], name + '/source-panel')
                 if input_available:
-                    require(prediction.get('input_sha256') == field['input']['sha256'],
+                    linked=prediction.get('input_sha256') == field['input']['sha256']
+                    if not linked and field['input'].get('recovery_profile'):
+                        from orion_gallery_inputs import recovered_legacy_prediction
+                        linked=recovered_legacy_prediction(dataset,field,model,prediction)
+                    require(linked,
                             name + ': prediction input differs from this field')
                 require(prediction.get('target_sha256') == field['target']['sha256'],
                         name + ': prediction reference differs from this field')

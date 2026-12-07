@@ -1,9 +1,27 @@
+import {ORION_NATIVE_INPUT_RECOVERY} from './orion-gallery-recovery-profile.js';
+
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const count=value=>Number(value||0).toLocaleString('en-GB');
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 let snapshotPromise,generation=0,cleanup;
 const state={dataset:null,field:null,query:'',missing:true,sticky:true,size:250,channel:null};
+
+export function recoveredLegacyPredictionMatches(dataset,field,model,prediction){
+  const profile=ORION_NATIVE_INPUT_RECOVERY,input=field?.input,record=profile.fields[String(field?.id)];
+  const same=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const keys=Object.keys(a).sort();return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&same(a[key],b[key]));};
+  if(dataset?.id!=='orion'||dataset.manifest_sha256!==profile.manifest_sha256||!record||field.index!==record.index)return false;
+  if(input?.recovery_profile!==profile.profile||input.sha256!==record.input_sha256||input.source_manifest_sha256!==profile.manifest_sha256||input.native_input_loader_sha256!==profile.loader_sha256||input.source_file_sha256!==record.source_file_sha256||input.native_tensor_sha256!==record.native_tensor_sha256||field.source_id!==record.source_id)return false;
+  if(!same(input.native_tensor_shape,[17,256,256])||!same(input.recovered_legacy_prediction_bindings,record.legacy_prediction_bindings))return false;
+  if(!Object.entries(record.expected_target).every(([key,value])=>field.target?.[key]===value))return false;
+  if(!Object.hasOwn(prediction||{},'input_sha256')||prediction.input_sha256!==null)return false;
+  const bindings=record.legacy_prediction_bindings.filter(b=>b.model===model.id&&b.run_id===model.run_id&&b.checkpoint_sha256===model.checkpoint_sha256);
+  if(bindings.length!==1)return false;
+  const binding=bindings[0],proof=prediction.cache_identity_proof;
+  if(prediction.model!==binding.model||prediction.run_id!==binding.run_id||prediction.checkpoint_sha256!==binding.checkpoint_sha256||prediction.field_id!==binding.field_id||prediction.target_sha256!==binding.target_sha256||prediction.sha256!==binding.image_sha256||prediction.pixels_sha256!==binding.pixels_sha256)return false;
+  if(!proof||proof.target_path!==field.target_id||JSON.stringify(Object.keys(proof).sort())!==JSON.stringify(binding.cache_identity_keys))return false;
+  return Object.entries(binding.cache_identity_proof).every(([key,value])=>same(proof[key],value));
+}
 
 export function matchedPredictions(dataset,field){
   const records=new Map();
@@ -20,7 +38,7 @@ export function matchedPredictions(dataset,field){
     if(prediction?.checkpoint_sha256&&model.checkpoint_sha256&&prediction.checkpoint_sha256!==model.checkpoint_sha256){available=false;reason='The selected checkpoint identity does not match this image.';}
     if(prediction?.field_id&&prediction.field_id!==field.id){available=false;reason='This image belongs to a different tissue field.';}
     if(prediction?.target_sha256&&field.target?.sha256&&prediction.target_sha256!==field.target.sha256){available=false;reason='The matched chemical reference identity differs.';}
-    if(available&&field.input?.url&&prediction.input_sha256!==field.input.sha256){available=false;reason='The original input identity has not been verified against this field.';}
+    if(available&&field.input?.url&&prediction.input_sha256!==field.input.sha256&&!recoveredLegacyPredictionMatches(dataset,field,model,prediction)){available=false;reason='The original input identity has not been verified against this field.';}
     return {model,prediction,available,reason};
   });
 }
@@ -53,7 +71,7 @@ export async function renderPredictionGallery(main,index,query=new URLSearchPara
   const sequence=++generation;
   if(!snapshotPromise)snapshotPromise=fetch('data/prediction-gallery.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('The matched tissue gallery could not load.');return r.json();}).catch(error=>{snapshotPromise=null;throw error;});
   const data=await snapshotPromise;
-  const currentArchiveNote=value=>data.archive_availability?.archive_server_reachable===true&&data.archive_availability?.archive_volume_mounted===false?String(value).replace('original target-file archive is offline','original target-file archive volume is unmounted; server reachable'):value;
+  const currentArchiveNote=value=>data.archive_availability?.archive_server_reachable===true?String(value).replace('original target-file archive is offline',data.archive_availability?.archive_volume_mounted===true?'original archive is now mounted; this reference retains its cached display conversion':'original target-file archive volume is unmounted; server reachable'):value;
   if(sequence!==generation||!location.hash.startsWith('#/gallery'))return;
   if(!Array.isArray(data.datasets)||!data.datasets.length)throw Error('No gallery dataset evidence is available.');
   const requested=query.get('dataset')||state.dataset;

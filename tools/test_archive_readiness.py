@@ -25,5 +25,25 @@ class ArchiveReadinessTests(unittest.TestCase):
     def test_unverified_observation_cannot_relabel_archive_state(self):
         with self.assertRaises(ValueError):apply_archive_observation({},dict(archive_server_reachable=True))
 
+    def test_mounted_archive_does_not_invent_asset_availability(self):
+        observation=dict(schema='archive-readiness-observation-v2',snapshot='2026-12-07T21:00:00Z',
+            read_only=True,archive_server_reachable=True,archive_volume_detected=True,
+            archive_volume_mounted=True,archive_volume_readable=True,
+            original_assets_verified=False,source=dict(sha256='d'*64))
+        gallery=dict(datasets=[dict(fields=[dict(input=dict(available=False,
+            reason='Original 17-channel ORION input bundle remains archived. The archive volume is unmounted.'),
+            predictions=[dict(available=False,reason='Archived selected checkpoint unavailable: archive server offline'),
+                         dict(available=True,url='images/exact.webp',sha256='a'*64)])])])
+        updated=apply_archive_observation(gallery,observation)
+        field=updated['datasets'][0]['fields'][0]
+        self.assertFalse(field['input']['available'])
+        self.assertIn('mounted and readable',field['input']['reason'])
+        self.assertNotIn('unmounted',field['input']['reason'])
+        self.assertFalse(field['predictions'][0]['available'])
+        self.assertEqual(field['predictions'][1],gallery['datasets'][0]['fields'][0]['predictions'][1])
+        self.assertEqual(apply_archive_observation(updated,observation),updated)
+        observation['archive_volume_readable']=False
+        with self.assertRaises(ValueError):apply_archive_observation(gallery,observation)
+
 
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,326 @@
+{
+  "schema": "reviewed_live_resource_observation_v1",
+  "read_only": true,
+  "no_scientific_score_authority": true,
+  "snapshot": "2026-12-07T21:11:31.980637+00:00",
+  "scheduler_snapshot": "2026-12-07T21:11:31.897407+00:00",
+  "source": {
+    "file": "artifacts/evaluation_only_audit_20261207/live_resources/raw_20261207T211131Z.private.json",
+    "sha256": "9755c0cfd5a215397e8cd1b9d84c3c92802fefd50226dc26b132878561b886b4"
+  },
+  "project_account": "zen4-h200-2026_059-1",
+  "partition": {
+    "name": "zen4_h200",
+    "physical_gpus": 176,
+    "schedulable_gpus": 168,
+    "allocated_gpus": 166,
+    "free_schedulable_gpus": 2,
+    "largest_free_gpus_per_node": 1,
+    "allocated_on_draining_nodes": 0,
+    "nodes": [
+      {
+        "name": "acc001",
+        "state": "MIXED",
+        "configured_gpus": 8,
+        "allocated_gpus": 7,
+        "free_schedulable_gpus": 1
+      },
+      {
+        "name": "acc002",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc003",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc004",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc005",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc006",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc007",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc008",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc009",
+        "state": "MIXED",
+        "configured_gpus": 8,
+        "allocated_gpus": 7,
+        "free_schedulable_gpus": 1
+      },
+      {
+        "name": "acc010",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc011",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc012",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc013",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc014",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc015",
+        "state": "DOWN+DRAIN+INVALID_REG+RESERVED",
+        "configured_gpus": 8,
+        "allocated_gpus": 0,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc016",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc017",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc018",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc019",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc020",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc021",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      },
+      {
+        "name": "acc022",
+        "state": "ALLOCATED",
+        "configured_gpus": 8,
+        "allocated_gpus": 8,
+        "free_schedulable_gpus": 0
+      }
+    ],
+    "snapshot": "2026-12-07T21:11:31.897407+00:00",
+    "capacity_observed_utc": "2026-12-07T21:11:31.897407+00:00"
+  },
+  "queue": [
+    {
+      "job": "1683934_2",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1689665_0",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1689666_1",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1689667_2",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1690546_9",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1690546_13",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1701458_72",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1701458_74",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1701458_79",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1701458_78",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1701458_77",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1701458_76",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1701458_75",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1690546_12",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1690546_11",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1690546_10",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "AssocGrpGRESMinutes"
+    },
+    {
+      "job": "1652524_4",
+      "status": "PENDING",
+      "gpus": 4,
+      "nodes": "",
+      "scheduler_pending_reason": "JobHeldUser"
+    }
+  ],
+  "archive_observation": {
+    "schema": "archive-readiness-observation-v2",
+    "read_only": true,
+    "archive_server_reachable": true,
+    "archive_volume_detected": true,
+    "archive_volume_mounted": true,
+    "archive_volume_readable": true,
+    "original_assets_verified": false,
+    "snapshot": "2026-12-07T21:11:31.980637+00:00",
+    "source": {
+      "file": "artifacts/evaluation_only_audit_20261207/live_resources/raw_20261207T211131Z.private.json",
+      "sha256": "9755c0cfd5a215397e8cd1b9d84c3c92802fefd50226dc26b132878561b886b4"
+    }
+  },
+  "external_evaluations": [
+    {
+      "model": "hat",
+      "dataset": "orion",
+      "kind": "held-out evaluation",
+      "device": "NVIDIA RTX 4080 SUPER",
+      "device_scope": "Ubuntu workstation; excluded from Sofia H200 allocations",
+      "status": "RUNNING",
+      "gpus": 1
+    }
+  ],
+  "archive_readiness_note": "Mount availability alone does not verify each archived checkpoint, source, field or input bundle."
+}

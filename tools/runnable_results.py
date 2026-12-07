@@ -93,6 +93,20 @@ def integrate(site,workspace,data,runs,register,fresh_run,status,history,ingest,
             jobs.append(dict(job=q['job'],run_id=rid,model=task['model'],dataset='BCI',status=q['state'],gpus=4,step=run['last_step'],reason=q['reason'],kind='training'))
     record=by_id['bbdm_finland_HE'];task=record['task'];rid=task['public_run_id']
     require(rid in policy['eligible_run_ids'],'Finland extension lacks an explicit reviewed public ID')
+    if rid in runs and runs[rid].get('evaluations'):
+        # A stale execution snapshot cannot erase the independently qualified
+        # newer checkpoint. No generic completion flag authorizes this bypass.
+        from completed_nontraining_finals import validate_public_final
+        validate_public_final(runs[rid])
+        run=runs[rid]
+        jobs[:]=[job for job in jobs if job.get('run_id')!=rid and job.get('job')!=run.get('training_job')]
+        public.append(dict(run_id=rid,model=names['bbdm'],dataset='Finland',job=run.get('training_job'),
+            state=run['state'],kind='Completed native plateau continuation; separately qualified newer selected checkpoint'))
+        ids={row['run_id'] for row in public}
+        data['followup_campaigns']=[row for row in data.get('followup_campaigns',[]) if row['run_id'] not in ids]+public
+        data['runnable_campaign']=dict(snapshot=observed['captured_utc'],runs=public,download='data/runnable-campaign.json')
+        write(site/'dist/data/runnable-campaign.json',data['runnable_campaign'])
+        return data['runnable_campaign']
     directory=site/'.source-cache/runnable_20261125/bbdm_finland_plateau_20261125_v1/runs/bbdm_finland_HE'
     gate=read(directory/'continuation_gate.json');provenance=read(directory/'continuation_provenance.json')
     verify_bbdm_extension(gate,provenance,task,runs['balance__bbdm_finland_HE'])

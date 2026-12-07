@@ -96,8 +96,12 @@ if campaign.get('rows'):
     assert campaign['catalog_families']==49 and campaign['model_families']==36
     assert all(r['reason'] for r in campaign['rows'])
 from hemit_added49_execution import RUN_IDS as NATIVE_TWO_IDS, SOURCE as NATIVE_TWO_SOURCE
+from completed_nontraining_finals import validate_public_final as validate_completed_nontraining
 for model,rid in NATIVE_TWO_IDS.items():
     row=run_details[rid]
+    if row.get('evaluation_complete'):
+        validate_completed_nontraining(row,index.get('completed_nontraining_finals'))
+        continue
     assert row['model']==model and row['source_sha256']==NATIVE_TWO_SOURCE
     assert row['actual_parent_inspection_passed'] and row['actual_parent_inspection_sha256']=='031beec15cba1b1385d485e174c1e4ba17fe659e24aefcbd104f18cf47ff19f0'
     assert row['native_minimum']['horizon']=={'m2plgan':46500,'pixrestore':250000}[model]
@@ -113,7 +117,11 @@ for entry in hemit:
     assert r['normalization']['canonical_reindex']==[2,1,0]
     assert not r['gallery'] and not r['distributions']
     if r['model'] in MODELS:assert r['curves']
-    if r['curves']:assert r['curve_protocol']['inherited_parent_deduplicated']
+    if r['curves']:
+        if r['id'] in set(index.get('completed_nontraining_finals',{}).get('qualified_run_ids',[])):
+            validate_completed_nontraining(r,index['completed_nontraining_finals'])
+        else:
+            assert r['curve_protocol']['inherited_parent_deduplicated']
     assert r['clinical_score_evaluation'] is False
     if not r['evaluation_complete']:
         assert not r['evaluations'] and not r['training_complete']
@@ -137,9 +145,13 @@ for entry in hemit:
 assert all(not row['active_objective'] and row['state']=='user_deferred' for row in index['deferred_datasets'])
 extension=run_details['continuation__bbdm_finland_HE_20261125']
 assert extension['parent_run']=='balance__bbdm_finland_HE' and extension['gate_passed']
-assert not extension['evaluations'] and not extension['training_complete']
+if extension.get('evaluation_complete'):
+    validate_completed_nontraining(extension,index.get('completed_nontraining_finals'))
+else:
+    assert not extension['evaluations'] and not extension['training_complete']
 assert extension['new_optimizer_updates']==extension['last_step']-100000>0
-assert all(x>100000 for points in extension['curves'].values() for x,y in points)
+if not extension.get('evaluation_complete'):
+    assert all(x>100000 for points in extension['curves'].values() for x,y in points)
 bci_new=[r for r in index['runs'] if r['id'].startswith('bci_published__')]
 assert len(bci_new)==6 and sum(bool(r['evaluation_complete']) for r in bci_new)==5
 for r in bci_new:
@@ -182,7 +194,8 @@ summary_path=root/'data/visual-summary.json'
 summary=json.loads(summary_path.read_text())
 assert summary['schema']=='virtual-staining-visual-summary-v1'
 assert summary['snapshot']['benchmark']==index['snapshot'], 'Overview uses a different historical snapshot'
-assert datetime.fromisoformat(summary['snapshot']['activity'])>=datetime.fromisoformat(index['snapshot'])
+assert summary['snapshot']['activity']==summary['activity']['observed_utc'], 'Historical activity retains its own capture time'
+assert datetime.fromisoformat(summary['snapshot']['activity']), 'Historical activity capture time is invalid'
 assert not re.search(r'/(?:Users|sofia|user|home|mnt)/',summary_path.read_text()), 'Private filesystem path in public chart data'
 entries=index['runs']
 if index.get('gpu_activity'):
@@ -307,9 +320,12 @@ if index.get('her2match_campaign'):
     for run in entries:
         if run['id'].startswith(('her2match_complete__','continuation__','architecture__')) and any(e.get('rankable') for e in run['evaluations']):
             assert run['gate_passed'] and run['training_complete'], 'New campaign result bypassed native gate'
-            assert run['native_gate_evidence']['world_size']==4
-            assert run['native_gate_evidence']['actual_tensor_update'] and run['native_gate_evidence']['positive_learning_rate']
-            assert re.fullmatch('[0-9a-f]{64}',run['native_gate_evidence']['sha256'])
+            if run['id'] in set(index.get('completed_nontraining_finals',{}).get('qualified_run_ids',[])):
+                validate_completed_nontraining(run,index['completed_nontraining_finals'])
+            else:
+                assert run['native_gate_evidence']['world_size']==4
+                assert run['native_gate_evidence']['actual_tensor_update'] and run['native_gate_evidence']['positive_learning_rate']
+                assert re.fullmatch('[0-9a-f]{64}',run['native_gate_evidence']['sha256'])
         if run.get('evaluation_reuses_parent'):
             assert not any(e.get('rankable') for e in run['evaluations']), 'Unchanged selected parent was ranked twice'
             parent=run_details[run['evaluation_reference_run']]

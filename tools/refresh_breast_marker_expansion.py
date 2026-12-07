@@ -119,12 +119,23 @@ def refresh(site,workspace,snapshot_path,capacity_path,qualified_finals_review=N
     site=Path(site);workspace=Path(workspace);snapshot_path=Path(snapshot_path);dist=site/'dist';contract=load_contract(workspace);tasks=verify_contract(contract);snapshot=read(snapshot_path)
     before=read(dist/'data/index.json');data=copy.deepcopy(before);policy=read(site/'tools/published-models.json');old_policy=copy.deepcopy(policy)
     known={r['id']:read(dist/'data/runs'/f'{r["id"]}.json')for r in before['runs']if r['id']in tasks}
+    import breast_completed_curves as completed_curves
+    completed_curves_enabled=completed_curves.INPUT.exists()
+    if completed_curves_enabled:known=completed_curves.status_view(known,workspace)
     final_module=final_review=None;qualified_ids=set()
     if qualified_finals_review is not None:
         from breast_marker_finals import load_reviewed
         final_module,final_review,qualified=load_reviewed(workspace,qualified_finals_review)
         qualified_ids=set(qualified)
         known=final_module.status_view(known,final_review,workspace)
+    # This reviewed public input ships with the collector. No additional CLI
+    # switch or private checkpoint/source cache is needed on later refreshes.
+    import breast_marker_dcl_final as dcl_final
+    dcl_enabled=dcl_final.INPUT.exists()
+    if dcl_enabled:
+        if qualified_ids&dcl_final.RUN_IDS:raise ValueError('Independent final scopes must be disjoint')
+        known=dcl_final.status_view(known,workspace)
+        qualified_ids|=dcl_final.RUN_IDS
     configs={}
     for rid,task in tasks.items():
         path=workspace/(PREFIX+'preparation/prepared/configs/'+Path(task['config']).name)
@@ -134,16 +145,22 @@ def refresh(site,workspace,snapshot_path,capacity_path,qualified_finals_review=N
     bindings += [dict(file=PREFIX+path,sha256=digest,label='Source-bound '+key+' for actual native production')for key,(path,digest)in PINS.items()]
     runs=import_runs(snapshot,contract,known,configs,bindings)
     if final_module is not None:
-        runs=[final_module.import_run(run,final_review,workspace)if run['id']in qualified_ids else run for run in runs]
+        runs=[final_module.import_run(run,final_review,workspace)if run['id']in qualified else run for run in runs]
         binding=dict(file=str(Path(qualified_finals_review).resolve().relative_to(workspace.resolve())),sha256=sha(qualified_finals_review),label='Independent exact six-marker native adequacy and full selected validation/test qualification')
         bindings.append(binding)
         for run in runs:
-            if run['id']in qualified_ids:run['full_report_observed_but_not_qualified']=False
-            if run['id']in qualified_ids and binding not in run['sources']:run['sources'].append(binding)
+            if run['id']in qualified:run['full_report_observed_but_not_qualified']=False
+            if run['id']in qualified and binding not in run['sources']:run['sources'].append(binding)
+    if dcl_enabled:
+        runs=[dcl_final.integrate_run(run,workspace)for run in runs]
+        bindings.append(dict(file='tools/immutable_publication_inputs/dcl_mist_er_final.json',sha256=dcl_final.INPUT_SHA,label='Independent exact DCL MIST/ER native adequacy, actual PC checkpoint inspection and full selected validation/test qualification'))
+    if completed_curves_enabled:
+        runs=[completed_curves.integrate_run(run,workspace)for run in runs]
+        completed_curves.write_downloads(site)
     by_id={r['id']:r for r in runs}
     summaries=[r for r in data['runs']if r['id']not in by_id]
     for run in runs:
-        summaries.append({k:v for k,v in run.items()if k not in {'curves','gallery','distributions','configuration'}}|dict(has_curves=False,image_count=0,distribution_splits=[]))
+        summaries.append({k:v for k,v in run.items()if k not in {'curves','gallery','distributions','configuration'}}|dict(has_curves=bool(run.get('curves')),image_count=len(run.get('gallery',[])),distribution_splits=sorted(run.get('distributions',{}))))
     data['runs']=summaries;data['snapshot']=max(data['snapshot'],snapshot['captured_utc'])
     data['breast_marker_expansion']=campaign_summary(snapshot,contract,runs)
     data['breast_marker_expansion']['previous_campaign']=previous_campaign_summary(data,policy)
@@ -161,6 +178,7 @@ def refresh(site,workspace,snapshot_path,capacity_path,qualified_finals_review=N
     verify_gpu_snapshot(data['gpu_activity'])
     policy=admit_policy(policy,tasks)
     if final_module is not None:policy=final_module.admit_policy(policy,final_review,workspace)
+    if dcl_enabled:policy=dcl_final.admit_policy(policy,workspace)
     if policy['excluded_runs']!=old_policy['excluded_runs']:raise ValueError('Unrelated publication exclusions changed')
     for old in before['runs']:
         if old['id']in by_id:continue
@@ -170,7 +188,7 @@ def refresh(site,workspace,snapshot_path,capacity_path,qualified_finals_review=N
     (site/'tools/published-models.json').write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
     write(dist/'data/index.json',data)
     write(dist/'data/breast-marker-expansion.json',data['breast_marker_expansion']);write(dist/'data/gpu-activity.json',data['gpu_activity'])
-    if final_module is not None:
+    if final_module is not None or dcl_enabled:
         from refresh_live_results import write_csv
         keys=sorted(data['metrics'])
         write_csv(dist/'downloads/results.csv',['run_id','model','dataset','marker','split','protocol','tiles','rankable','training_hours']+keys,
@@ -180,7 +198,7 @@ def refresh(site,workspace,snapshot_path,capacity_path,qualified_finals_review=N
     from breast_marker_finals import verify_scientific_preservation
     new_scores=verify_scientific_preservation(before['runs'],published['runs'],[r for r in runs if r['id']in qualified_ids])
     return dict(passed=True,snapshot=snapshot['captured_utc'],new_status_run_ids=sorted(by_id),new_scientific_evaluations=new_scores,all_prior_evaluations_preserved=len(old_evaluations),
-        queued=sum(r['scheduler_status']=='PENDING'for r in runs),running=sum(r['scheduler_status']=='RUNNING'for r in runs),requested_new_training_gpus=56,
+        queued=sum(r['scheduler_status']=='PENDING'for r in runs),running=sum(r['scheduler_status']=='RUNNING'for r in runs),requested_new_training_gpus=data['breast_marker_expansion']['unfinished_requested_training_gpus'],
         allocated_new_training_gpus=data['breast_marker_expansion']['allocated_new_training_gpus'],all_training_gpus=data['gpu_activity']['own_training_gpus'],
         selected_targets=120,prepared_targets=98,quality_held_targets=8,user_excluded_targets=16,previous_campaign_unchanged=True)
 

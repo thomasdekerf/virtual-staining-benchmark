@@ -283,9 +283,22 @@ def integrate(workspace, data, runs, register, fresh_run, source, *, policy, sna
     gpu_jobs = [job for job in gpu.get('jobs', []) if job.get('run_id') not in RUN_IDS.values()]
     for model in MODELS:
         task, cfg, rid = binding['tasks'][model], binding['configs'][model], RUN_IDS[model]
+        current = runs.get(rid)
+        if current and current.get('evaluations'):
+            # This producer has no score authority. Preserve only the exact
+            # separately qualified whole result; arbitrary final flags fail.
+            from completed_nontraining_finals import validate_public_final
+            validate_public_final(current)
+            register(copy.deepcopy(current))
+            audit = next(row for row in binding['catalog']['decisions'] if row['model'] == model)
+            new_rows.append(dict(model=model, name=current['name'], run_id=rid, status='evaluated',
+                reason=audit['reason'] + ' Independently qualified full native training and original full630/945 final report.',
+                classification='runnable', initial_audit_classification='integration_pending', runnable_HEMIT=True,
+                job=current.get('training_job'), step=current['last_step'], training_complete=True, evaluated=True,
+                native_parent_inspection_passed=True, actual_gpu_gate_passed=True, source_sha256=SOURCE))
+            continue
         observed = observed_job(snapshot, jobs[model])
         execution = production_observation(snapshot, model, task, cfg, binding['verify_gate'])
-        current = runs.get(rid)
         require(current is None or current.get('source_sha256') == SOURCE
                 and not any(current.get(key) for key in ('evaluations', 'curves', 'gallery', 'distributions', 'training_complete', 'evaluation_complete', 'native_adequacy_verified')),
                 'Execution-only importer cannot overwrite scientific results')
@@ -355,5 +368,8 @@ def integrate(workspace, data, runs, register, fresh_run, source, *, policy, sna
     require(all(runs[rid] == old for rid, old in before.items()), 'Native2 overlay changed an existing scientific run')
     data['hemit_campaign'] = campaign
     data['gpu_activity'] = gpu
-    return dict(campaign=campaign, policy=admitted_policy(policy, binding), new_run_ids=list(RUN_IDS.values()),
+    final_policy = admitted_policy(policy, binding)
+    completed = {row['run_id'] for row in new_rows if row.get('evaluated') is True}
+    final_policy['status_only_run_ids'] = [rid for rid in final_policy['status_only_run_ids'] if rid not in completed]
+    return dict(campaign=campaign, policy=final_policy, new_run_ids=list(RUN_IDS.values()),
                 snapshot=captured, scientific_result_authorization=False, source_sha256=SOURCE)

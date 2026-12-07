@@ -50,7 +50,7 @@ def verify_public_inventory(dist, index, details):
 
     with (dist / 'downloads/results.csv').open(newline='') as stream:
         reader = csv.DictReader(stream)
-        metric_keys = set(reader.fieldnames) - set(csv_keys)
+        metric_keys = set(reader.fieldnames) - set(csv_keys) - {'run_training_hours'}
         for row in reader:
             key = tuple(row[field] for field in csv_keys)
             candidates = expected[key]

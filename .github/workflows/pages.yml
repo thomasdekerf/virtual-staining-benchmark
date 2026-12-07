@@ -58,6 +58,14 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_breast_marker_status.py'
           python3 -m unittest discover -s tools -p 'test_breast_marker_finals.py'
           python3 -m unittest discover -s tools -p 'test_reference_breast_status.py'
+          python3 -m unittest discover -s tools -p 'test_orion_completed_core.py'
+          python3 -m unittest discover -s tools -p 'test_breast_marker_dcl_final.py'
+          python3 -m unittest discover -s tools -p 'test_completed_nontraining_finals.py'
+          python3 -m unittest discover -s tools -p 'test_breast_completed_curves.py'
+          python3 -m unittest discover -s tools -p 'test_live_resource_observation.py'
+          python3 -m unittest discover -s tools -p 'test_orion_gallery_inputs.py'
+          python3 -m unittest discover -s tools -p 'test_native_palette_quality.py'
+          python3 -m unittest discover -s tools -p 'test_refresh_completed_results.py'
       - name: Check exploratory chart semantics
         run: node --test tools/test_*semantics.mjs
       - uses: actions/configure-pages@v5

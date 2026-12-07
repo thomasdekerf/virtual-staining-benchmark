@@ -93,7 +93,8 @@ class VisualSummaryTests(unittest.TestCase):
         if self.workspace_receipts_available:
             self.assertEqual(self.data, summary.build(HERE.parent / 'dist', HERE.parents[1]))
         self.assertTrue(all(len(p['sha256']) == 64 for p in self.data['provenance']))
-        self.assertGreaterEqual(self.data['snapshot']['activity'],self.data['snapshot']['benchmark'])
+        self.assertEqual(self.data['snapshot']['activity'],self.data['activity']['observed_utc'])
+        self.assertTrue(self.data['snapshot']['activity'])  # Separate dated receipts may precede the benchmark snapshot.
         for private in ['/Users/', '/sofia/', '/user/', 'vsc20775', 'case_id', 'patient_id']:
             self.assertNotIn(private, text)
 

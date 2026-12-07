@@ -1,0 +1,151 @@
+{
+  "schema": "reviewed_DCL_MIST_ER_publication_input_v1",
+  "public_scores_authorized": true,
+  "run_id": "breast_marker_native__dclgan_MIST_ER_20261203",
+  "source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+  "scientific_config_sha256": "e1cdd1b9a176aa7c1215d5d78036671d6d6c6c3ae6615d062fcc6db713dfc887",
+  "checkpoint_sha256": "984131999e3ecdf91e5bcdfbe1f304dee870a9ebb9caf22888550e6bb0ddab84",
+  "qualifier_sha256": "162903eb8607677c09775c9949b954e59a002d97fea54606f68410c369b5af38",
+  "independent_review_sha256": "51ad6e19e337970aea5d6d40bd54456b665273965b5dd764f4da1a49d9785f7c",
+  "qualified_fields": {
+    "evaluation_complete": true,
+    "training_complete": true,
+    "gate_passed": true,
+    "native_gate_verification_pending": false,
+    "result_verification_pending": false,
+    "native_adequacy_verified": true,
+    "native_adequacy": {
+      "adequate": true,
+      "minimum": {
+        "kind": "updates",
+        "horizon": 326800,
+        "patience": 8,
+        "guard_field": "warmup_checks"
+      },
+      "last_full_validation_position": 334000,
+      "full_validation_checks": 335,
+      "fresh_bad_checks_after_horizon": 8,
+      "original_patience": 8,
+      "original_min_delta": 0.0001,
+      "selection_metric": "lpips",
+      "validation_field_count": 785,
+      "history_scope": "Native epoch/HistDiST/priority rows contain samples; other pinned uncapped unpadded loaders traverse the full frozen manifest",
+      "test_used_for_selection": false
+    },
+    "checkpoint_sha256": "984131999e3ecdf91e5bcdfbe1f304dee870a9ebb9caf22888550e6bb0ddab84",
+    "selection": "minimum full-validation LPIPS; test never selects weights",
+    "position": {
+      "global_step": 161000
+    },
+    "independent_final_qualification_pending": false,
+    "full_evaluation_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+    "training_hours": 11.630045412182808,
+    "gpu_hours": 46.52018164873123,
+    "evaluation_seconds": 33.723033062997274,
+    "execution_active": false,
+    "execution_failed": false,
+    "scheduler_status": "COMPLETED",
+    "execution_phase": "complete",
+    "last_step": 334000,
+    "max_steps": 326800,
+    "status_as_of": "2026-12-07T20:11:12.293541+00:00",
+    "state": "Evaluated",
+    "registered_only": false,
+    "status_evidence_projection_only": false,
+    "full_report_observed_but_not_qualified": false,
+    "new_scores_withheld_reason": null,
+    "time_definition": "Actual native training wall time across every healthy allocation, including recurring validation; technical gates and final evaluation excluded. GPU hours = training wall hours × 4."
+  },
+  "evaluations": [
+    {
+      "id": "57b786d802be",
+      "dataset": "MIST",
+      "marker": "ER",
+      "split": "val",
+      "n": 785,
+      "protocol": "Box SSIM · 256px · n=785",
+      "metrics": {
+        "psnr": 11.90562531598814,
+        "ssim": 0.12011721809958197,
+        "mae": 0.20789673914005802,
+        "delta_e76": 31.785304642938502,
+        "lpips": 0.45908691404731405
+      },
+      "rankable": true,
+      "partial": false,
+      "coverage": {
+        "psnr": 785,
+        "ssim": 785,
+        "mae": 785,
+        "delta_e76": 785,
+        "lpips": 785
+      },
+      "manifest_sha256": "195bacb783197b2f028ff880a031f399234982b267e9356d7b9003ffcf75ab92",
+      "checkpoint_sha256": "984131999e3ecdf91e5bcdfbe1f304dee870a9ebb9caf22888550e6bb0ddab84",
+      "metric_protocol": "FP32 native256 RGB center crops; full unpadded VAL/TEST; original PSNR,11x11 boxSSIM,AlexNetLPIPS,MAE,DeltaE76,DAB summaries; no clinical grade claims",
+      "comparison_protocol": "FP32 native256 · box11 SSIM · AlexNet LPIPS · per-dataset tile mean",
+      "comparison_protocol_review_sha256": "69cad2a56d8e9dfdff98ec721c35b1ad0dcb37e6a9ff9058455f1e602dfe46a2",
+      "crop_size": 256,
+      "training_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+      "evaluation_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+      "evidence": {
+        "file": "artifacts/breast_eval_ready_20261207/actual_dcl_er_raw_20261207T201112Z.json",
+        "sha256": "e63a2384a37edb3d292c6ba1ecc9d9255fae62acae3c9ba1fc7f068fc7a64f8a",
+        "record": "breast_marker_native__dclgan_MIST_ER_20261203.files.final_evaluation.json",
+        "raw_report_sha256": "2f53c286873bfde4024c955166b40b3d45c1f7ae92906d48fba79dc878334c14"
+      },
+      "as_of": "2026-12-07T20:11:12.293541+00:00"
+    },
+    {
+      "id": "042cb9f3e4ba",
+      "dataset": "MIST",
+      "marker": "ER",
+      "split": "test",
+      "n": 1100,
+      "protocol": "Box SSIM · 256px · n=1,100",
+      "metrics": {
+        "psnr": 12.433414974212646,
+        "ssim": 0.1350264368273995,
+        "mae": 0.19414623029530048,
+        "delta_e76": 30.491944997093896,
+        "lpips": 0.4887443887374618
+      },
+      "rankable": true,
+      "partial": false,
+      "coverage": {
+        "psnr": 1100,
+        "ssim": 1100,
+        "mae": 1100,
+        "delta_e76": 1100,
+        "lpips": 1100
+      },
+      "manifest_sha256": "65e412bfc1f5fd841964ef44d09074ab373f66ac22647d7604f360f1479a6b07",
+      "checkpoint_sha256": "984131999e3ecdf91e5bcdfbe1f304dee870a9ebb9caf22888550e6bb0ddab84",
+      "metric_protocol": "FP32 native256 RGB center crops; full unpadded VAL/TEST; original PSNR,11x11 boxSSIM,AlexNetLPIPS,MAE,DeltaE76,DAB summaries; no clinical grade claims",
+      "comparison_protocol": "FP32 native256 · box11 SSIM · AlexNet LPIPS · per-dataset tile mean",
+      "comparison_protocol_review_sha256": "69cad2a56d8e9dfdff98ec721c35b1ad0dcb37e6a9ff9058455f1e602dfe46a2",
+      "crop_size": 256,
+      "training_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+      "evaluation_source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+      "evidence": {
+        "file": "artifacts/breast_eval_ready_20261207/actual_dcl_er_raw_20261207T201112Z.json",
+        "sha256": "e63a2384a37edb3d292c6ba1ecc9d9255fae62acae3c9ba1fc7f068fc7a64f8a",
+        "record": "breast_marker_native__dclgan_MIST_ER_20261203.files.final_evaluation.json",
+        "raw_report_sha256": "2f53c286873bfde4024c955166b40b3d45c1f7ae92906d48fba79dc878334c14"
+      },
+      "as_of": "2026-12-07T20:11:12.293541+00:00"
+    }
+  ],
+  "sources": [
+    {
+      "file": "artifacts/breast_eval_ready_20261207/actual_dcl_er_raw_20261207T201112Z.json",
+      "sha256": "e63a2384a37edb3d292c6ba1ecc9d9255fae62acae3c9ba1fc7f068fc7a64f8a",
+      "label": "Independently qualified original full native DCL training, actual Ubuntu checkpoint inspection and selected full validation/test reports"
+    },
+    {
+      "file": "artifacts/breast_eval_ready_20261207/DCL_independent_final_review.json",
+      "sha256": "51ad6e19e337970aea5d6d40bd54456b665273965b5dd764f4da1a49d9785f7c",
+      "label": "Independent exact DCL MIST/ER native adequacy and full selected report authorization"
+    }
+  ]
+}

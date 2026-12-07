@@ -1,0 +1,481 @@
+{
+  "schema": "reviewed_native_ORION_Palette_quality_publication_v1",
+  "quality_packet_sha256": "8229d4b76acd1668f8188aca829d606b0b357127e6d357ae7e60005a85184bfa",
+  "independent_review_sha256": "1eafa81cb058c982fd55e28e2199706d9cc39fc983a67ecc54bc1fe13ed61abb",
+  "actual_pair_verification_sha256": "fe52512aa708d9489f98058481a306ba8736126a8498b774febe625139e17f5c",
+  "pixel_export_receipt_sha256": "aee26ef0f01a622217def1d35ce4f8c2ff9060920dd2437480edca4490c8aedc",
+  "quality_packet": {
+    "captured_utc": "2026-12-07T21:30:40.663629+00:00",
+    "device": "NVIDIA RTX4080SUPER (Ubuntu)",
+    "dataset": "ORION",
+    "kind": "Native validation quality diagnostics, not full benchmark scores",
+    "runs": [
+      {
+        "run_id": "palette_all17_job1375955",
+        "method": "Palette",
+        "dataset": "ORION",
+        "scope": "Legacy ORION recipe/checkpoint only",
+        "status": "quality_failed",
+        "quality_warning": "Legacy ORION checkpoint failed native visual quality review: predictions contain gray noise without usable tissue or nuclear correspondence.",
+        "implementation_executed": true,
+        "show_run_gallery": true,
+        "gallery_kind": "native_validation_pilot",
+        "split": "val",
+        "pilot_only": true,
+        "pilot_n": 8,
+        "pilot_metrics": {
+          "psnr": 9.992240905761719,
+          "ssim": 0.2050868272781372,
+          "mae": 0.2915717363357544,
+          "delta_e76": 31.752437591552734,
+          "lpips": 0.6213104128837585
+        },
+        "native_crop": 256,
+        "native_sampling": {
+          "sampler": "ddim",
+          "sampling_steps": 50,
+          "sampling_seed": 1042,
+          "timesteps": 2000
+        },
+        "actual_NFE_per_batch": 50,
+        "selected_branch": "ema",
+        "selected_step": 40000,
+        "forward_precision": "BF16 native legacy validation",
+        "checkpoint_sha256": "a77204126c354cc89105a519c3b3a49e0df9aa797bd9bb71eba7018d0e4879dc",
+        "model_source_sha256": "d7f53a6eedaf1ec71e78167d6c85243a3737c40c61b39a6fda7cd051e336a89b",
+        "inference_runner_sha256": "0bcc0cc042be6a7a9cbaedeee0c9f3ea6b17485e0015e6b4a1501deabfbb3b4c",
+        "measured_forward_seconds": 6.8390818170737475,
+        "approx_full_TEST_hours": 2.600750835437211,
+        "approx_full_VAL_plus_TEST_hours": 5.5458304429145935,
+        "full_pass_status": "held_after_quality_failure",
+        "benchmark_score_import": false,
+        "existing_learning_curves_and_scores_changed": false,
+        "input_range_checked": "uint8 /255, within0..1",
+        "target_used_as_condition": false,
+        "contact_sheet": "palette_all17/contact-sheet.png",
+        "examples": [
+          {
+            "id": "ORION-VAL-pilot-index-0000-256px",
+            "label": "Validation pilot field 1",
+            "split": "val",
+            "dataset_index": 0,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-01-input-marker0.png",
+            "target": "palette_all17/val-pilot-01-target.png",
+            "prediction": "palette_all17/val-pilot-01-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0004-256px",
+            "label": "Validation pilot field 2",
+            "split": "val",
+            "dataset_index": 4,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-02-input-marker0.png",
+            "target": "palette_all17/val-pilot-02-target.png",
+            "prediction": "palette_all17/val-pilot-02-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0008-256px",
+            "label": "Validation pilot field 3",
+            "split": "val",
+            "dataset_index": 8,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-03-input-marker0.png",
+            "target": "palette_all17/val-pilot-03-target.png",
+            "prediction": "palette_all17/val-pilot-03-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0012-256px",
+            "label": "Validation pilot field 4",
+            "split": "val",
+            "dataset_index": 12,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-04-input-marker0.png",
+            "target": "palette_all17/val-pilot-04-target.png",
+            "prediction": "palette_all17/val-pilot-04-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0016-256px",
+            "label": "Validation pilot field 5",
+            "split": "val",
+            "dataset_index": 16,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-05-input-marker0.png",
+            "target": "palette_all17/val-pilot-05-target.png",
+            "prediction": "palette_all17/val-pilot-05-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0020-256px",
+            "label": "Validation pilot field 6",
+            "split": "val",
+            "dataset_index": 20,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-06-input-marker0.png",
+            "target": "palette_all17/val-pilot-06-target.png",
+            "prediction": "palette_all17/val-pilot-06-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0024-256px",
+            "label": "Validation pilot field 7",
+            "split": "val",
+            "dataset_index": 24,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-07-input-marker0.png",
+            "target": "palette_all17/val-pilot-07-target.png",
+            "prediction": "palette_all17/val-pilot-07-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0028-256px",
+            "label": "Validation pilot field 8",
+            "split": "val",
+            "dataset_index": 28,
+            "native_crop": 256,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_all17/val-pilot-08-input-marker0.png",
+            "target": "palette_all17/val-pilot-08-target.png",
+            "prediction": "palette_all17/val-pilot-08-prediction.png"
+          }
+        ]
+      },
+      {
+        "run_id": "palette_reference_job1376952",
+        "method": "Palette",
+        "dataset": "ORION",
+        "scope": "Legacy ORION recipe/checkpoint only",
+        "status": "quality_failed",
+        "quality_warning": "Legacy ORION reference checkpoint failed native visual quality review:2000-step predictions contain colored noise without usable tissue or nuclear correspondence.",
+        "implementation_executed": true,
+        "show_run_gallery": true,
+        "gallery_kind": "native_validation_pilot",
+        "split": "val",
+        "pilot_only": true,
+        "pilot_n": 4,
+        "pilot_metrics": {
+          "psnr": 8.988300323486328,
+          "ssim": 0.19510209560394287,
+          "mae": 0.3099591135978699,
+          "delta_e76": 48.583953857421875,
+          "lpips": 0.64667809009552
+        },
+        "native_crop": 224,
+        "native_sampling": {
+          "sampler": "ddpm",
+          "sampling_steps": 2000,
+          "sampling_seed": 1042,
+          "timesteps": 2000
+        },
+        "actual_NFE_per_batch": 2000,
+        "selected_branch": "online",
+        "selected_step": 30000,
+        "forward_precision": "FP32 native reference validation",
+        "checkpoint_sha256": "276b5912f396aafbbd0112e13de6feae9589f66976fe06d43adc4b148668c53b",
+        "model_source_sha256": "c418d20ac10a642671d5e42f17a7a0d20364a5cb98878d2e26d0ec0d7b533dcb",
+        "inference_runner_sha256": "0bcc0cc042be6a7a9cbaedeee0c9f3ea6b17485e0015e6b4a1501deabfbb3b4c",
+        "measured_forward_seconds": 119.84152174205519,
+        "approx_full_TEST_hours": 91.14613514715198,
+        "approx_full_VAL_plus_TEST_hours": 194.359645747497,
+        "full_pass_status": "held_after_quality_failure",
+        "benchmark_score_import": false,
+        "existing_learning_curves_and_scores_changed": false,
+        "input_range_checked": "uint8 /255, within0..1",
+        "target_used_as_condition": false,
+        "contact_sheet": "palette_reference/contact-sheet.png",
+        "examples": [
+          {
+            "id": "ORION-VAL-pilot-index-0000-224px",
+            "label": "Validation pilot field 1",
+            "split": "val",
+            "dataset_index": 0,
+            "native_crop": 224,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_reference/val-pilot-01-input-marker0.png",
+            "target": "palette_reference/val-pilot-01-target.png",
+            "prediction": "palette_reference/val-pilot-01-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0004-224px",
+            "label": "Validation pilot field 2",
+            "split": "val",
+            "dataset_index": 4,
+            "native_crop": 224,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_reference/val-pilot-02-input-marker0.png",
+            "target": "palette_reference/val-pilot-02-target.png",
+            "prediction": "palette_reference/val-pilot-02-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0008-224px",
+            "label": "Validation pilot field 3",
+            "split": "val",
+            "dataset_index": 8,
+            "native_crop": 224,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_reference/val-pilot-03-input-marker0.png",
+            "target": "palette_reference/val-pilot-03-target.png",
+            "prediction": "palette_reference/val-pilot-03-prediction.png"
+          },
+          {
+            "id": "ORION-VAL-pilot-index-0012-224px",
+            "label": "Validation pilot field 4",
+            "split": "val",
+            "dataset_index": 12,
+            "native_crop": 224,
+            "input_display": "Marker0 grayscale; the network receives all17 ordered mIF channels",
+            "input": "palette_reference/val-pilot-04-input-marker0.png",
+            "target": "palette_reference/val-pilot-04-target.png",
+            "prediction": "palette_reference/val-pilot-04-prediction.png"
+          }
+        ]
+      }
+    ]
+  },
+  "assets": {
+    "quality_packet.json": {
+      "sha256": "8229d4b76acd1668f8188aca829d606b0b357127e6d357ae7e60005a85184bfa",
+      "bytes": 10094
+    },
+    "palette_reference/val-pilot-02-input-marker0.png": {
+      "sha256": "6ff05e3a4c0acdbcc6197b8da779447c22efbca7d089b85e852e9f9c172f2987",
+      "bytes": 20569
+    },
+    "palette_reference/val-pilot-02-target.png": {
+      "sha256": "b2ace49638f58d72c66b528fc451db2fa264267c9c460d563c1f30517d0502eb",
+      "bytes": 77904
+    },
+    "palette_reference/val-pilot-01-input-marker0.png": {
+      "sha256": "7bd3a6f37976bbe8dc79a813968bace542096abd2cf78d20b0ed6f9d31d103db",
+      "bytes": 18600
+    },
+    "palette_reference/val-pilot-02-prediction.png": {
+      "sha256": "33f4deaf0ef2e1c7cc9b6bfee362e4e7115cfcf207bd44ad6f37fd8fa3a5205c",
+      "bytes": 94840
+    },
+    "palette_reference/val-pilot-04-prediction.png": {
+      "sha256": "d68cb5335720a1d6d8d9debb1b0a710c5eced3ba0ad04ded29387dd189f23f60",
+      "bytes": 97709
+    },
+    "palette_reference/val-pilot-01-prediction.png": {
+      "sha256": "0d587faef820441c277b0d939152448563f768590fe1da193dd65acb02c57512",
+      "bytes": 80038
+    },
+    "palette_reference/contact-sheet.png": {
+      "sha256": "4d0979d02534748ecc919a25380b7f03e9bbe652ad300e021aa56a2852117f26",
+      "bytes": 851187
+    },
+    "palette_reference/val-pilot-04-target.png": {
+      "sha256": "54c77c2afdb66c8caefa948a56def36fd4ca5e71b18041a6797d0b7dca34a405",
+      "bytes": 91043
+    },
+    "palette_reference/val-pilot-03-input-marker0.png": {
+      "sha256": "69f62ffd6bcaae54017a3a0c3afa8760e5d0b17f7f5094d9efae08677cef2824",
+      "bytes": 17259
+    },
+    "palette_reference/val-pilot-03-target.png": {
+      "sha256": "6de6778a379eefb246cdd0d0405ea05dc06376751c4a0e321887f4699780e9a5",
+      "bytes": 84018
+    },
+    "palette_reference/val-pilot-03-prediction.png": {
+      "sha256": "5b33b512b2e04b5006db98249a3a774eaa455fe740d19234d69d35a9e18ffbd0",
+      "bytes": 105283
+    },
+    "palette_reference/val-pilot-01-target.png": {
+      "sha256": "479ebbeaed247012e1f77182642cc7a9ebd527efecf3ead692b02794d3522884",
+      "bytes": 81201
+    },
+    "palette_reference/val-pilot-04-input-marker0.png": {
+      "sha256": "2b8bb5d7162f7a7ed1382861d2f5d4b6ef3d98d98021675fc294f0cd6d8cbd3e",
+      "bytes": 44596
+    },
+    "palette_all17/val-pilot-02-input-marker0.png": {
+      "sha256": "ffe37d42ca286ee7c044893b11840a0d1caa77cad0dcb984359a355f2211ea35",
+      "bytes": 25399
+    },
+    "palette_all17/val-pilot-02-target.png": {
+      "sha256": "5974f0f12c75dedb28fd983942126ec4d88e40c7a6c74e173f57199e6178777a",
+      "bytes": 95053
+    },
+    "palette_all17/val-pilot-01-input-marker0.png": {
+      "sha256": "0ad304a6be518bb4b68f03959d8497fa084b7568e35f4e13cb84d21dc161eb9e",
+      "bytes": 24045
+    },
+    "palette_all17/val-pilot-02-prediction.png": {
+      "sha256": "6e25d46e62680e4fe462b9349fd75962808a8f2c6e86efab0455d494f4e27db4",
+      "bytes": 126648
+    },
+    "palette_all17/val-pilot-07-prediction.png": {
+      "sha256": "d14efe176f90a9ae52a244b7dbd2543c1c83f019515d79ea31fa760a3677d1ca",
+      "bytes": 125743
+    },
+    "palette_all17/val-pilot-04-prediction.png": {
+      "sha256": "df1244c151f101b19072ab959278c4d9c9961aa847d25677a1ccbad3fe5f14a6",
+      "bytes": 123183
+    },
+    "palette_all17/val-pilot-01-prediction.png": {
+      "sha256": "df7da67500bd3c9125c03deb4bfda100b17b0d612d83efcc53fe8957ec80e93e",
+      "bytes": 125444
+    },
+    "palette_all17/val-pilot-05-input-marker0.png": {
+      "sha256": "f7e0d56d732428cc0fd9ec3ed73fb31ae32ce1e5e471d02caedfd06f6654a042",
+      "bytes": 58813
+    },
+    "palette_all17/val-pilot-06-prediction.png": {
+      "sha256": "2fe66fd8afa644443157b4cee4ee5244387ed40fe8e7c2a85bb32649a38c9ba0",
+      "bytes": 126389
+    },
+    "palette_all17/val-pilot-08-target.png": {
+      "sha256": "5a9a3b209cb0f7042672e5edaed233fadc1c6858b6835efcb5d4a63c78d8362e",
+      "bytes": 63759
+    },
+    "palette_all17/contact-sheet.png": {
+      "sha256": "dfc8e5b8d932756e49f6ba37e49e97460bbc692eb412fe1948aaf8c28e4bbd05",
+      "bytes": 2167905
+    },
+    "palette_all17/val-pilot-04-target.png": {
+      "sha256": "21fabef8fe3e4e1ccd121c3e8fa39ce22742a729c4f4e6d01e316714f7f4b6a0",
+      "bytes": 118367
+    },
+    "palette_all17/val-pilot-03-input-marker0.png": {
+      "sha256": "f2bd84db8f3bad44385be04ce69b4f3240171fe6431c7482e83b5fe6f6835a98",
+      "bytes": 21585
+    },
+    "palette_all17/val-pilot-07-input-marker0.png": {
+      "sha256": "700d29199aa22995e6f023881b4925e9ba2a0586a1f9a50695af33f4f7124e58",
+      "bytes": 45849
+    },
+    "palette_all17/val-pilot-06-input-marker0.png": {
+      "sha256": "1fb38c65ceeca8d615e81b3ce0df06fee66f26ff3efbb79f53ae57d5e84004ff",
+      "bytes": 15283
+    },
+    "palette_all17/val-pilot-07-target.png": {
+      "sha256": "9301201907d4a8b9bf5fd620281038c50eedb1f30b3dd41d030f45e4be385243",
+      "bytes": 113940
+    },
+    "palette_all17/val-pilot-08-prediction.png": {
+      "sha256": "0da9833b810076012b9b79b353628d09c8a8bc7f9822d92e8d0ed11cc02bc8c1",
+      "bytes": 125949
+    },
+    "palette_all17/val-pilot-05-target.png": {
+      "sha256": "baf1428ec21187b5c58d75129aad9d12c5f383a9d05b3bd9d36e85775f3a428f",
+      "bytes": 115891
+    },
+    "palette_all17/val-pilot-03-target.png": {
+      "sha256": "a0f8d4d3086d4a5e0c6b04dbacbcca9fc166c5cb40999c97480ab0204b4c8ecc",
+      "bytes": 110037
+    },
+    "palette_all17/val-pilot-03-prediction.png": {
+      "sha256": "d6dabe3cee9e1552cb390028bf22c12d6bdd36c86b93b58b8730bbd7a54962bb",
+      "bytes": 125923
+    },
+    "palette_all17/val-pilot-08-input-marker0.png": {
+      "sha256": "409fbf20c0e6beb2c126ba7632897bf6ec9370233cb84397ec5137839553a706",
+      "bytes": 19438
+    },
+    "palette_all17/val-pilot-06-target.png": {
+      "sha256": "56cba85325bf84a42a901fbd88e0e9bffffd2c99f790a02deff08d4d371ec4b5",
+      "bytes": 89789
+    },
+    "palette_all17/val-pilot-01-target.png": {
+      "sha256": "0a831a9cc20015b077151375e45fb2931dc927451d18e5f01b6f857f745c9632",
+      "bytes": 104576
+    },
+    "palette_all17/val-pilot-04-input-marker0.png": {
+      "sha256": "8e4e53e9b1b0b9c5f118cc219056f43cca0063ca6f831e6481e2df32650e38a6",
+      "bytes": 58145
+    },
+    "palette_all17/val-pilot-05-prediction.png": {
+      "sha256": "1750b005a1f1534ec16b7fd1432eb718fd40afe3935ff26b6e2817c424f5d071",
+      "bytes": 126847
+    }
+  },
+  "original_galleries": {
+    "palette_all17_job1375955": [
+      {
+        "gt": "assets/palette_all17_job1375955_40000_0_gt.webp",
+        "pred": "assets/palette_all17_job1375955_40000_0_pred.webp",
+        "label": "Saved training preview · field 1",
+        "step": 40000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      },
+      {
+        "gt": "assets/palette_all17_job1375955_40000_1_gt.webp",
+        "pred": "assets/palette_all17_job1375955_40000_1_pred.webp",
+        "label": "Saved training preview · field 2",
+        "step": 40000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      },
+      {
+        "gt": "assets/palette_all17_job1375955_40000_2_gt.webp",
+        "pred": "assets/palette_all17_job1375955_40000_2_pred.webp",
+        "label": "Saved training preview · field 3",
+        "step": 40000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      },
+      {
+        "gt": "assets/palette_all17_job1375955_40000_3_gt.webp",
+        "pred": "assets/palette_all17_job1375955_40000_3_pred.webp",
+        "label": "Saved training preview · field 4",
+        "step": 40000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      }
+    ],
+    "palette_reference_job1376952": [
+      {
+        "gt": "assets/palette_reference_job1376952_80000_0_gt.webp",
+        "pred": "assets/palette_reference_job1376952_80000_0_pred.webp",
+        "label": "Saved training preview · field 1",
+        "step": 80000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      },
+      {
+        "gt": "assets/palette_reference_job1376952_80000_1_gt.webp",
+        "pred": "assets/palette_reference_job1376952_80000_1_pred.webp",
+        "label": "Saved training preview · field 2",
+        "step": 80000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      },
+      {
+        "gt": "assets/palette_reference_job1376952_80000_2_gt.webp",
+        "pred": "assets/palette_reference_job1376952_80000_2_pred.webp",
+        "label": "Saved training preview · field 3",
+        "step": 80000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      },
+      {
+        "gt": "assets/palette_reference_job1376952_80000_3_gt.webp",
+        "pred": "assets/palette_reference_job1376952_80000_3_pred.webp",
+        "label": "Saved training preview · field 4",
+        "step": 80000,
+        "split": "val",
+        "checkpoint": "preview checkpoint; may differ from the selected final model"
+      }
+    ]
+  },
+  "protected_fields_sha256": {
+    "palette_all17_job1375955": {
+      "evaluations": "3e9b270c0c0877323a67d9a4f5d557ff106746e227d61a8a91f2910184a9b6ed",
+      "curves": "0c58842cd84f4703d6e4aa574fdc3f0bf61650eb74b046465fa63ddd94cf8d70",
+      "curve_counts": "96f7b24642d17b0d6286f7f8f0a604abd70c62682787b256b18713c398d02693",
+      "distributions": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "palette_reference_job1376952": {
+      "evaluations": "b2b5805f4d5fc6d18af2c73393c75f9d2617fa560e1003af18923aec1a05de72",
+      "curves": "50766b2357572ef54489d0a529e01255ca1ab3f7cf5b738de16623449ec5aad5",
+      "curve_counts": "c549919c3c5abafaa7fa3c4dde34db26da1298ff1b4c6a7ea77f8cebb47d7cc3",
+      "distributions": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  }
+}

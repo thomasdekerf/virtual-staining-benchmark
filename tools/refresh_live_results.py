@@ -52,6 +52,8 @@ def refresh(site,workspace):
     publication_policy = load_policy()
     out=site/'dist';cache=site/'.source-cache';baseline_path=cache/'published_baseline_20261119.json'
     current=read(out/'data/index.json');assert current
+    from refresh_completed_results import objects, preserve_whole_evaluations
+    previous_whole_evaluations=copy.deepcopy(objects(current['runs']))
     if not baseline_path.exists():write(baseline_path,current)
     baseline=read(baseline_path)
     baseline_pairs={(r['id'],e['id']) for r in baseline['runs'] if is_published_run(r,publication_policy) for e in r['evaluations'] if e.get('rankable')}
@@ -466,13 +468,16 @@ def refresh(site,workspace):
         write(gallery_path,apply_archive_observation(read(gallery_path),observation))
         write(out/'data/archive-readiness.json',observation)
         data['gpu_activity']['archive_availability']=copy.deepcopy(observation)
-        data['gpu_activity']['blocked']['reason']='Archive server reachable; its 26 TB archive volume is unmounted. Original data or archived parent state is still required for these published-method runs'
+        data['gpu_activity']['blocked']['reason']=(
+            'The 26 TB archive is mounted and readable. Deferred recipes still require item-specific data, checkpoint and original-source verification'
+            if observation.get('archive_volume_mounted') is True else
+            'Archive server reachable; its 26 TB archive volume is unmounted. Original data or archived parent state is still required for these published-method runs')
         write(out/'data/gpu-activity.json',data['gpu_activity'])
         deferred=read(out/'data/deferred-training.json',{})
         if deferred:
             deferred['archive_availability']=copy.deepcopy(observation)
             write(out/'data/deferred-training.json',deferred)
-        source(path,'Read-only archive reachability and unmounted-volume observation; no recovered assets claimed')
+        source(path,'Read-only archive reachability and volume availability; individual assets remain unverified')
     from runnable_results import integrate as integrate_runnable
     runnable=integrate_runnable(site,workspace,data,runs,register,fresh_run,status,history,ingest,source,write,previous_evals)
     if runnable:captured=max(captured,runnable['snapshot'])
@@ -482,7 +487,16 @@ def refresh(site,workspace):
     from hemit_expansion_results import integrate as integrate_hemit_expansion
     expansion=integrate_hemit_expansion(site,workspace,data,runs,register,fresh_run,source,write)
     if expansion:captured=max(captured,expansion['snapshot'])
+    from refresh_completed_results import apply_default_reviewed_collectors
+    data,publication_policy,reviewed_changes=apply_default_reviewed_collectors(site,workspace,data,runs,publication_policy,source)
+    for item in reviewed_changes:
+        rid=item['run_id'];e=item['evaluation'];key=(rid,e['id'])
+        changes.append(dict(run=rid,evaluation=e['id'],dataset=e['dataset'],split=e['split'],
+            new_evaluation=key not in baseline_pairs,new_since_previous_snapshot=key not in previous_evals,
+            source_sha256=e.get('evidence',{}).get('sha256')))
+    captured=max(captured,data['gpu_activity']['snapshot'],*(e.get('as_of',captured)for run in runs.values()for e in run['evaluations']))
     attach_reviewed_protocols(runs,out/'data/protocol-compatibility.json',out/'data/swinir-protocol-review.json')
+    preserve_whole_evaluations(runs,previous_whole_evaluations)
     # Preserve the original reconciled workbook rows as anchors; newly scored
     # rows are reconciled to the fresh canonical files instead of rewriting Excel.
     baseline_evals={(r['id'],e['id']):e for r in baseline['runs'] if is_published_run(r,publication_policy) for e in r['evaluations'] if e.get('rankable')}
@@ -516,8 +530,9 @@ def refresh(site,workspace):
     write(out/'data/index.json',data)
     write(out/'data/refresh-provenance.json',dict(schema='benchmark-live-refresh-v1',observed_utc=captured,exported_utc=now,original_snapshot=baseline['snapshot'],original_index_sha256=sha(baseline_path),original_ranked_rows_preserved=len(baseline_evals),original_score_fingerprints=[dict(run=rid,evaluation=eid,metric_keys=sorted(old['metrics']),metrics_sha256=hashlib.sha256(json.dumps(old['metrics'],sort_keys=True,separators=(',',':')).encode()).hexdigest()) for (rid,eid),old in baseline_evals.items()],new_result_rows=[c for c in changes if c['new_evaluation']],sources=sources))
     reconciliation=read(out/'data/reconciliation.json');reconciliation['audit']=audit;reconciliation['new_result_rows']=[c for c in changes if c['new_evaluation']];write(out/'data/reconciliation.json',reconciliation)
-    metric_keys=sorted(keys)
-    write_csv(out/'downloads/results.csv',['run_id','model','dataset','marker','split','protocol','tiles','rankable','training_hours']+metric_keys,([r['id'],r['name'],e['dataset'],e['marker'],e['split'],e['protocol'],e['n'],e['rankable'],r.get('training_hours')]+[e['metrics'].get(k) for k in metric_keys] for r in index_runs for e in r['evaluations']))
+    from refresh_completed_results import export_results
+    export_results(out,data)
+    (site/'tools/published-models.json').write_text(json.dumps(publication_policy,indent=2,ensure_ascii=False)+'\n')
     scope=apply_policy(out,publication_policy)
     return dict(runs=scope['run_records'],datasets=len(data['datasets']),fresh_result_rows=audit['fresh_result_rows_verified'],preserved_ranked_rows=len(baseline_evals),snapshot=now,publication_scope=scope)
 
