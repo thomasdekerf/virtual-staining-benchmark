@@ -103,11 +103,21 @@ def validate_gallery(data, root, index):
     registered = {r['id']: r for r in index['runs']}
     require(data.get('schema') == 'matched-prediction-gallery-v1', 'Unknown gallery schema')
     datasets = data.get('datasets')
-    require(isinstance(datasets, list) and {d.get('id') for d in datasets} == DATASETS
-            and len(datasets) == len(DATASETS), 'Gallery must register all seven datasets exactly once')
+    from breast_gallery_recovery import PROFILE as BREAST_PROFILE, EXTRA_IDS, validate_recovered_dataset
+    breast_recovery_present=isinstance(datasets,list)and any(isinstance(d,dict)and(d.get('recovery_profile')==BREAST_PROFILE or any(m.get('recovery_profile')==BREAST_PROFILE for m in d.get('models',[])))for d in datasets)
+    expected_datasets=DATASETS|EXTRA_IDS if breast_recovery_present else DATASETS
+    require(isinstance(datasets, list) and {d.get('id') for d in datasets} == expected_datasets
+            and len(datasets) == len(expected_datasets), 'Gallery must register its seven original datasets and only the exact reviewed marker panels')
     counts = dict(datasets=len(datasets), fields=0, predictions=0, unavailable=0, input_images=0)
+    diagnostic_predictions=0
     for dataset in datasets:
         context = 'gallery/' + dataset['id']
+        source_dataset_id=dataset['id']
+        if dataset['id']in EXTRA_IDS:
+            require(dataset.get('recovery_profile')==BREAST_PROFILE,context+': exact reviewed marker profile required')
+            source_dataset_id=validate_recovered_dataset(dataset)
+        elif dataset.get('recovery_profile')==BREAST_PROFILE or any(m.get('recovery_profile')==BREAST_PROFILE for m in dataset.get('models',[])):
+            source_dataset_id=validate_recovered_dataset(dataset)
         require(dataset.get('split') == 'test', context + ': gallery fields must be TEST')
         require(dataset.get('crop_size') == 256, context + ': gallery must use native256 crops')
         require(dataset.get('selection', {}).get('indices') == list(range(10))
@@ -128,16 +138,22 @@ def validate_gallery(data, root, index):
         else:
             require(bool(dataset.get('manifest_unavailable_reason')),
                     context + ': manifest fingerprint or explicit unavailable reason required')
+        native_tests={}
         for model in models:
             name = context + '/model/' + model['id']
             run_id = model.get('run_id')
             if run_id:
                 require(run_id in registered, name + ': run is absent from the benchmark snapshot')
                 run = registered[run_id]
-                require(dataset['id'] in run.get('datasets', []), name + ': run belongs to another dataset')
+                require(source_dataset_id in run.get('datasets', []), name + ': run belongs to another dataset')
+                if dataset['id'] in EXTRA_IDS:
+                    require(run.get('marker')==dataset['marker'], name + ': run belongs to another marker')
                 require(model['id'] == run.get('model'), name + ': run belongs to another model family')
             if model.get('checkpoint_sha256'):
                 digest(model['checkpoint_sha256'], name + '/checkpoint')
+            if model.get('recovery_profile')==BREAST_PROFILE:
+                from breast_gallery_recovery import native_test_evidence
+                native_tests[model['id']]=native_test_evidence(dataset,model,registered[run_id])
         for field in fields:
             label = context + '/field/' + str(field['id'])
             counts['fields'] += 1
@@ -190,17 +206,23 @@ def validate_gallery(data, root, index):
                         name + ': prediction reference differs from this field')
                 run = registered[model['run_id']]
                 candidates = [e for e in run.get('evaluations', [])
-                              if e.get('dataset') == dataset['id'] and e.get('split') == 'test'
+                              if e.get('dataset') == source_dataset_id and e.get('split') == 'test'
                               and e.get('marker') == dataset.get('marker')
                               and e.get('checkpoint_sha256') == model['checkpoint_sha256']]
+                if not candidates and model['id']in native_tests:
+                    candidates=native_tests[model['id']]
                 require(candidates, name + ': selected checkpoint lacks matching TEST evaluation evidence')
                 if manifest:
                     require(any(e.get('manifest_sha256') == manifest for e in candidates),
                             name + ': TEST manifest differs from scored checkpoint')
                 counts['predictions'] += 1
+                if dataset['id']=='MIST_ER'and dataset.get('diagnostic_only')is True:
+                    diagnostic_predictions+=1
             # A missing model is an explicit unavailable card, never an image from
             # another tissue field. The UI fills missing rows from the inventory.
             counts['unavailable'] += len(models) - len(predictions)
+    if diagnostic_predictions:
+        counts.update(diagnostic_predictions=diagnostic_predictions,comparison_predictions=counts['predictions']-diagnostic_predictions)
     return counts
 
 

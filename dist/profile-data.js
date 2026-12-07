@@ -1,3 +1,4 @@
+import {effectiveRankable} from './scientific-validity.js';
 // Pure cohort/normalization helpers shared by the interactive profile explorer.
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const preferredMetrics = ['mif_psnr','mif_ssim','mif_lpips','mif_mae','psnr','ssim','lpips','dists','conch_cosine','mae','delta_e76'];
@@ -5,7 +6,7 @@ const preferredMetrics = ['mif_psnr','mif_ssim','mif_lpips','mif_mae','psnr','ss
 export function buildProfileCohorts(index) {
   const groups = new Map();
   for (const run of index.runs) for (const evaluation of run.evaluations) {
-    if (!evaluation.rankable || evaluation.partial || ['pilot','monitor'].includes(evaluation.split)) continue;
+    if (!effectiveRankable(run,evaluation) || evaluation.partial || ['pilot','monitor'].includes(evaluation.split)) continue;
     const identity = [evaluation.dataset,evaluation.marker || run.marker,evaluation.split,
       evaluation.protocol,evaluation.n,evaluation.comparison_protocol || evaluation.metric_protocol || '',evaluation.crop_size || run.crop_size || '',
       evaluation.manifest_sha256 || ''];

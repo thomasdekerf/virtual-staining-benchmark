@@ -1,6 +1,7 @@
 """Validate scientific snapshot consistency and static references before deployment."""
 import hashlib, json, math, re
 from build_coverage_audit import verify_public_inventory
+from mist_er_scientific_hold import effective_rankable, evaluation_held, validate_public_hold
 from build_experiment_results import FEED, validate_feed
 from followup_results import verify_gpu_snapshot
 from publication_validation import validate_publication_scope
@@ -198,17 +199,19 @@ assert summary['snapshot']['activity']==summary['activity']['observed_utc'], 'Hi
 assert datetime.fromisoformat(summary['snapshot']['activity']), 'Historical activity capture time is invalid'
 assert not re.search(r'/(?:Users|sofia|user|home|mnt)/',summary_path.read_text()), 'Private filesystem path in public chart data'
 entries=index['runs']
+validate_public_hold(index,{r['id']:r for r in entries})
+assert summary.get('mist_er_scientific_hold')==index['mist_er_scientific_hold'], 'Overview scientific hold is stale'
 if index.get('gpu_activity'):
     verify_gpu_snapshot(index['gpu_activity'])
     assert summary.get('gpu_activity')==index['gpu_activity'], 'GPU overview uses stale execution data'
     assert json.loads((root/'data/gpu-activity.json').read_text())==index['gpu_activity'], 'GPU download differs from the shown snapshot'
-ranked=lambda r: any(e.get('rankable') for e in r['evaluations'])
-tested=lambda r: any(e.get('rankable') and e['split']=='test' for e in r['evaluations'])
+ranked=lambda r: any(effective_rankable(r, e) for e in r['evaluations'])
+tested=lambda r: any(effective_rankable(r, e) and e['split']=='test' for e in r['evaluations'])
 scale=summary['scale']
 expected={'run_records':len(entries),'catalog_models':len(index['models']),
     'model_families_with_runs':len({r['model'] for r in entries}),
     'evaluation_records':sum(len(r['evaluations']) for r in entries),
-    'rankable_evaluations':sum(bool(e.get('rankable')) for r in entries for e in r['evaluations']),
+    'rankable_evaluations':sum(effective_rankable(r, e) for r in entries for e in r['evaluations']),
     'evaluated_runs':sum(ranked(r) for r in entries),'tested_runs':sum(tested(r) for r in entries),
     'scalar_series':sum(len(r.get('curve_counts',{})) for r in entries),
     'scalar_points':sum(sum(r.get('curve_counts',{}).values()) for r in entries),
@@ -237,7 +240,7 @@ for row in summary['coverage']['rows']:
         assert 0<=cell['tested_runs']<=cell['evaluated_runs']<=cell['runs']
         if True:
             records=[r for r in entries if r['model']==row['id'] and cell['dataset'] in r['datasets']]
-            scored=[r for r in records if any(e.get('rankable') and e['dataset']==cell['dataset'] for e in r['evaluations'])]
+            scored=[r for r in records if any(effective_rankable(r, e) and e['dataset']==cell['dataset'] for e in r['evaluations'])]
             assert cell['runs']==len(records) and cell['evaluated_runs']==len(scored), 'Coverage cell mixes scopes'
 
 cohort=summary['cohort']
@@ -275,7 +278,7 @@ for row in summary['activity']['her2match']:
     assert 'metrics' not in row, 'Provisional HER2Match values entered scored chart data'
 for dataset in summary['datasets']:
     mine=[r for r in entries if dataset['id'] in r['datasets']]
-    tested={r['model'] for r in mine if any(e.get('rankable') and e['dataset']==dataset['id'] and e['split']=='test' for e in r['evaluations'])}
+    tested={r['model'] for r in mine if any(effective_rankable(r, e) and e['dataset']==dataset['id'] and e['split']=='test' for e in r['evaluations'])}
     trained={r['model'] for r in mine if any(e.get('rankable') for e in r['evaluations']) or sum(r.get('curve_counts',{}).values()) or (r.get('last_step') or 0)>0}
     assert dataset['tested_model_families']==len(tested) and dataset['trained_model_families']==len(trained), 'Model-family counts were inflated by variants'
 proof=json.loads((root/'data/refresh-provenance.json').read_text())

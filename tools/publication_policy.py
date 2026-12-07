@@ -15,6 +15,7 @@ import re
 import shutil
 from collections import Counter
 from pathlib import Path
+from mist_er_scientific_hold import apply as apply_scientific_hold, effective_rankable, evaluation_held
 
 POLICY_PATH = Path(__file__).with_name('published-models.json')
 
@@ -88,6 +89,9 @@ def apply_policy(dist, policy=None, archive=None):
     if any(row['id'] in status_only and any(e.get('rankable') for e in row.get('evaluations', [])) for row in all_runs):
         raise ValueError('Status-only paper eligibility is not scientific result qualification')
     runs = [r for r in all_runs if is_published_run(r, policy)]
+    run_map = {r['id']: r for r in runs}
+    apply_scientific_hold(index, run_map)
+    runs = list(run_map.values())
     ids = {r['id'] for r in runs}
     excluded = {r['id'] for r in all_runs} - ids
     models = []
@@ -103,13 +107,14 @@ def apply_policy(dist, policy=None, archive=None):
         if not model.get('url') and model['paper'].get('code_url'):
             model['url'] = model['paper']['code_url']
         mine = [r for r in runs if r['model'] == model['id']]
-        model.update(runs=len(mine), evaluated_runs=sum(any(e.get('rankable') and e['split'] == 'test' for e in r['evaluations']) for r in mine),
-                     datasets=sorted({e['dataset'] for r in mine for e in r['evaluations'] if e.get('rankable')}))
+        model.update(runs=len(mine), evaluated_runs=sum(any(effective_rankable(r, e) and e['split'] == 'test' for e in r['evaluations']) for r in mine),
+                     datasets=sorted({e['dataset'] for r in mine for e in r['evaluations'] if effective_rankable(r, e)}))
         models.append(model)
     canonical = json.dumps(policy, sort_keys=True, separators=(',', ':')).encode()
     scope = dict(type='published-models', policy_sha256=hashlib.sha256(canonical).hexdigest(),
                  reviewed_date=policy['reviewed_date'], model_count=len(models), run_records=len(runs),
-                 rankable_evaluations=sum(bool(e.get('rankable')) for r in runs for e in r['evaluations']),
+                 rankable_evaluations=sum(effective_rankable(r, e) for r in runs for e in r['evaluations']),
+                 historical_rankable_evaluations=sum(bool(e.get('rankable')) for r in runs for e in r['evaluations']),
                  **scope_record_counts(ids,excluded,policy.get('excluded_runs',{})),
                  note='Only reviewed methods with a paper reference and conventional dataset adaptations are shown. Unpublished local research recipes and ablations are omitted. These are local benchmark results, not scores reported by the papers.')
     index.update(runs=runs, models=models, publication_scope=scope)
@@ -131,7 +136,12 @@ def apply_policy(dist, policy=None, archive=None):
         if path.stem not in ids:
             remove(path)
         else:
-            details.append(read(path))
+            detail = read(path)
+            if run_map[path.stem].get('scientific_hold'):
+                detail['scientific_hold'] = copy.deepcopy(run_map[path.stem]['scientific_hold'])
+                detail['training_data_warning'] = run_map[path.stem]['training_data_warning']
+                write(path, detail)
+            details.append(detail)
     for path in (dist / 'downloads').iterdir():
         if not path.is_file() or path.name == 'results.csv':
             continue
@@ -143,6 +153,22 @@ def apply_policy(dist, policy=None, archive=None):
             reader = csv.DictReader(handle)
             header = reader.fieldnames
             csv_rows = [r for r in reader if r['run_id'] in ids]
+        for key in ('comparison_rankable', 'scientific_hold_reason'):
+            if key not in header:
+                header.append(key)
+        for record in csv_rows:
+            run = run_map[record['run_id']]
+            matches = [e for e in run['evaluations'] if all(('' if e.get(key) is None else str(e[key])) == record[column]
+                       for key, column in (('dataset', 'dataset'), ('marker', 'marker'), ('split', 'split'),
+                                           ('protocol', 'protocol'), ('n', 'tiles')))]
+            if not matches:
+                raise ValueError('CSV scientific endpoint is absent from the source snapshot')
+            flags = {(effective_rankable(run, e), evaluation_held(run, e)) for e in matches}
+            if len(flags) != 1:
+                raise ValueError('Ambiguous scientific validity for a CSV endpoint')
+            eligible, held = flags.pop()
+            record['comparison_rankable'] = str(eligible)
+            record['scientific_hold_reason'] = run['scientific_hold']['reason'] if held else ''
         with csv_path.open('w', newline='') as handle:
             writer = csv.DictWriter(handle, header)
             writer.writeheader()

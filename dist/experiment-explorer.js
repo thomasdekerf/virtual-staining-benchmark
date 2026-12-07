@@ -1,3 +1,4 @@
+import {experimentView} from './experiment-validity.js';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
 const count = value => value.toLocaleString('en-GB');
@@ -181,6 +182,12 @@ function filterControls(group, state) {
   }).join('');
 }
 
+function renderDiagnosticArchive(group){
+  const archive=group.diagnosticArchive;
+  if(!archive?.rows.length)return '';
+  return `<details class="experiment-sources" data-experiment-diagnostics><summary>${count(archive.rows.length)} blocked MIST/ER records · historical diagnostics only</summary><p>These records do not enter active comparison plots, scales or reproduction outcomes. Numeric values are retained from the original source; archived gaps and pooling differences are invalid scientific comparisons.</p><p><strong>Original source description (includes blocked comparisons):</strong> ${escapeHtml(archive.originalDescription)}</p>${renderTable(archive.columns,archive.rows.map(row=>({row})),group)}<button type="button" class="experiment-download" data-diagnostic-download>Download blocked diagnostic records (CSV)</button><p>The complete original feed remains available through the JSON download above.</p></details>`;
+}
+
 function bindGroup(container, experiment, group) {
   const context = group.columns.filter(column => !isMetric(column));
   const metrics = group.columns.filter(isMetric);
@@ -240,7 +247,7 @@ function bindGroup(container, experiment, group) {
     <div data-results></div>
     <div class="experiment-pagination" hidden>
       <button type="button" data-page="-1">Previous</button><span data-page-count></span><button type="button" data-page="1">Next</button>
-    </div>`;
+    </div>${renderDiagnosticArchive(group)}`;
   const find = selector => container.querySelector(selector);
   const results = find('[data-results]');
   const choices = find('[data-choices]');
@@ -363,6 +370,9 @@ function bindGroup(container, experiment, group) {
       }
       const csvColumns = group.columns.filter(column => keys.has(column.key));
       saveCsv(csvColumns, displayed, 'experiment-' + experiment.id + '-' + group.id + '.csv');
+    } else if (button.hasAttribute('data-diagnostic-download')) {
+      const archive=group.diagnosticArchive;
+      saveCsv(archive.columns,archive.rows.map(row=>({row})), 'experiment-'+experiment.id+'-'+group.id+'-blocked-diagnostics.csv');
     } else if (button.hasAttribute('data-reset')) {
       groupStates.delete(experiment.id + '/' + group.id);
       const replacement = container.cloneNode(false);
@@ -387,7 +397,7 @@ function renderSources(experiment) {
   </details>`;
 }
 
-export async function renderExperimentExplorer(main, requestedExperiment, query, isCurrent) {
+export async function renderExperimentExplorer(main, requestedExperiment, query, isCurrent, scientificHold=null) {
   main.innerHTML = '<div class="loading">Loading experiment results…</div>';
   if (!feedPromise) {
     feedPromise = fetch(feedPath, {cache: 'no-store'}).then(response => {
@@ -400,10 +410,12 @@ export async function renderExperimentExplorer(main, requestedExperiment, query,
   }
   const {experiments} = await feedPromise;
   if (!isCurrent()) return;
-  const experiment = experiments.find(entry => String(entry.id) === requestedExperiment) ?? experiments[0];
+  const originalExperiment = experiments.find(entry => String(entry.id) === requestedExperiment) ?? experiments[0];
+  const experiment = experimentView(originalExperiment,scientificHold);
   const initialGroup = experiment.groups.find(group => group.id === query.get('group')) ?? experiment.groups[0];
   document.title = 'Experiment ' + experiment.id + ' | Virtual Staining Benchmark';
   main.innerHTML = `<section class="experiment-explorer" aria-labelledby="experiment-page-title">
+    ${scientificHold?.active?`<div class="callout" role="alert"><strong>Historical MIST/ER values are diagnostic only.</strong> ${escapeHtml(scientificHold.reason)} These evidence tables retain original reported values for audit. MIST/ER endpoints are excluded from benchmark comparisons.</div>`:''}
     <header class="experiment-hero"><div><p>Virtual Staining Benchmark</p><h1 id="experiment-page-title">Experiment results</h1></div>
       <p>Explore the aggregate results, protocol details, and follow-up analyses for the five studies.</p></header>
     <nav class="experiment-nav" aria-label="Choose an experiment">
@@ -412,7 +424,8 @@ export async function renderExperimentExplorer(main, requestedExperiment, query,
     </nav>
     <section class="experiment-panel" aria-labelledby="experiment-study-title">
       <div class="experiment-study"><div><h2 id="experiment-study-title">${escapeHtml(experiment.title)}</h2><p>${escapeHtml(experiment.summary)}</p></div>
-        <a href="${feedPath}" download>Download all experiment data (JSON)</a></div>
+        <a href="${feedPath}" download>Download all original experiment data (JSON)</a></div>
+      ${experiment.originalSummary?`<details class="experiment-sources"><summary>Original study summary · historical diagnostic context</summary><p>This original summary includes blocked comparisons and is retained for audit, rather than as a current scientific conclusion.</p><p>${escapeHtml(experiment.originalSummary)}</p></details>`:''}
       ${renderSources(experiment)}
       <label class="experiment-group-selector"><span>Evidence set</span><select name="group" aria-label="Evidence set">${experiment.groups.map(group => `<option value="${escapeHtml(group.id)}"${group === initialGroup ? ' selected' : ''}>${escapeHtml(group.title)}</option>`).join('')}</select></label>
       <div data-experiment-group></div>

@@ -66,6 +66,9 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_orion_gallery_inputs.py'
           python3 -m unittest discover -s tools -p 'test_native_palette_quality.py'
           python3 -m unittest discover -s tools -p 'test_refresh_completed_results.py'
+          python3 -m unittest discover -s tools -p 'test_breast_gallery_recovery.py'
+          python3 -m unittest discover -s tools -p 'test_mist_er_scientific_hold.py'
+          python3 -m unittest discover -s tools -p 'test_native_bbdm_ihc_gallery.py'
       - name: Check exploratory chart semantics
         run: node --test tools/test_*semantics.mjs
       - uses: actions/configure-pages@v5

@@ -1,3 +1,4 @@
+import {effectiveRankable} from './scientific-validity.js';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
@@ -12,7 +13,7 @@ function inventoryByDataset(data) {
   return data.datasets.map(dataset => {
     const runs = data.runs.filter(run => run.datasets.includes(dataset.id));
     const tested = runs.filter(run => run.evaluations.some(result =>
-      result.dataset === dataset.id && result.split === 'test' && result.rankable));
+      result.dataset === dataset.id && result.split === 'test' && effectiveRankable(run,result)));
     return {
       dataset, runs: runs.length, tested: tested.length, families: new Set(tested.map(run => run.model)).size,
       curves: runs.filter(run => run.has_curves).length,
@@ -75,7 +76,7 @@ function renderHemit(data, audit) {
 export async function renderCoverageAudit(main, data) {
   const records = data.runs.length;
   const evaluations = data.runs.flatMap(run => run.evaluations);
-  const ranked = evaluations.filter(result => result.rankable).length;
+  const ranked = data.runs.reduce((sum,run)=>sum+run.evaluations.filter(result=>effectiveRankable(run,result)).length,0);
   const rows = inventoryByDataset(data).map(row =>
     `<tr><th scope="row"><a href="#/benchmark?dataset=${encodeURIComponent(row.dataset.id)}">${escape(row.dataset.name)}</a></th>
       ${['runs', 'tested', 'families', 'curves', 'previews', 'distributions'].map(key =>

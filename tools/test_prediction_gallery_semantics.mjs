@@ -2,7 +2,7 @@
 // chemical reference identities together, including when an image is missing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchedPredictions, chooseGalleryField, recoveredLegacyPredictionMatches} from '../dist/prediction-gallery.js';
+import {matchedPredictions, chooseGalleryField, recoveredLegacyPredictionMatches,gallerySelectedPosition} from '../dist/prediction-gallery.js';
 import {readFileSync} from 'node:fs';
 
 const digest = letter => letter.repeat(64);
@@ -124,4 +124,11 @@ test('field selection uses an exact identity and supports an empty cohort', () =
   assert.equal(chooseGalleryField(scope,'test-0'),first);
   assert.equal(chooseGalleryField(scope,null),first);
   assert.equal(chooseGalleryField(dataset(),null),null);
+});
+
+test('selected epochs and actual updates retain their original units',()=>{
+ assert.equal(gallerySelectedPosition({selected_step:161000,selected_epoch_display:12}),'Selected update 161,000');
+ assert.equal(gallerySelectedPosition({selected_step:null,selected_epoch_display:18}),'Selected epoch 18');
+ assert.equal(gallerySelectedPosition({selected_step:0}),'Selected update 0');
+ assert.equal(gallerySelectedPosition({}),'');
 });

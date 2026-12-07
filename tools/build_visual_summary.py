@@ -14,6 +14,7 @@ import math
 from pathlib import Path
 import re
 from snapshot_evidence import current_cluster_snapshot,current_campaign_snapshot
+from mist_er_scientific_hold import effective_rankable, evaluation_held
 
 
 DEFAULT_RUNS = ['finland__unet_seed42', 'finland__nafnet_seed42', 'finland__restormer_seed42']
@@ -179,14 +180,16 @@ def build(dist, workspace, *, activity_override=None):
     entries = data['runs']
     names = {row['id']: row['name'] for row in data['models']}
     all_evaluations = [evaluation for run in entries for evaluation in run['evaluations']]
-    evaluated = [run for run in entries if any(e.get('rankable') for e in run['evaluations'])]
-    tested = [run for run in entries if any(e.get('rankable') and e['split'] == 'test' for e in run['evaluations'])]
+    evaluated = [run for run in entries if any(effective_rankable(run, e) for e in run['evaluations'])]
+    tested = [run for run in entries if any(effective_rankable(run, e) and e['split'] == 'test' for e in run['evaluations'])]
     recorded_compute = [run for run in entries if finite(run.get('gpu_hours'))]
     scalar_series = sum(len(run.get('curve_counts', {})) for run in entries)
     scalar_points = sum(sum(run.get('curve_counts', {}).values()) for run in entries)
     scale = dict(run_records=len(entries), model_families_with_runs=len({r['model'] for r in entries}),
         catalog_models=len(data['models']), evaluation_records=len(all_evaluations),
-        rankable_evaluations=sum(bool(e.get('rankable')) for e in all_evaluations),
+        rankable_evaluations=sum(effective_rankable(r, e) for r in entries for e in r['evaluations']),
+        historical_rankable_evaluations=sum(bool(e.get('rankable')) for e in all_evaluations),
+        held_evaluation_records=sum(evaluation_held(r, e) for r in entries for e in r['evaluations']),
         evaluated_runs=len(evaluated), tested_runs=len(tested),
         evaluated_model_families=len({r['model'] for r in evaluated}),
         tested_model_families=len({r['model'] for r in tested}),
@@ -216,14 +219,14 @@ def build(dist, workspace, *, activity_override=None):
     datasets=[]
     for dataset in data['datasets']:
         mine=[r for r in entries if dataset['id'] in r['datasets']]
-        scored=[r for r in mine if any(e.get('rankable') and e['dataset']==dataset['id'] for e in r['evaluations'])]
-        tested=[r for r in mine if any(e.get('rankable') and e['dataset']==dataset['id'] and e['split']=='test' for e in r['evaluations'])]
+        scored=[r for r in mine if any(effective_rankable(r, e) and e['dataset']==dataset['id'] for e in r['evaluations'])]
+        tested=[r for r in mine if any(effective_rankable(r, e) and e['dataset']==dataset['id'] and e['split']=='test' for e in r['evaluations'])]
         datasets.append(dict(id=dataset['id'],name=dataset['name'],runs=len(mine),evaluated_runs=len(scored),
             tested_model_families=len({r['model'] for r in tested}),trained_model_families=len({r['model'] for r in mine if trained(r)}),
             benchmark_trained_model_families=len({r['model'] for r in mine if trained(r) and '__research_' not in r['id']}),
             registered_model_families=len({r['model'] for r in mine}),
             activity_snapshot=latest_observation(mine),
-            rankable_evaluations=sum(bool(e.get('rankable')) and e['dataset']==dataset['id'] for r in mine for e in r['evaluations']),
+            rankable_evaluations=sum(effective_rankable(r, e) and e['dataset']==dataset['id'] for r in mine for e in r['evaluations']),
             **({k:dataset[k] for k in ['counts','cases'] if k in dataset})))
     if not any(d['id']=='her2match' for d in datasets):
         datasets.append(dict(id='her2match',name='HER2Match',runs=11,evaluated_runs=0,rankable_evaluations=0,tested_model_families=0,trained_model_families=0,registered_model_families=11,pairs=21172,counts=dict(train=11610,val=3582,test=5980)))
@@ -235,22 +238,26 @@ def build(dist, workspace, *, activity_override=None):
         row=dict(id=model,name=names.get(model,'BBDM' if model=='bbdm' else model),cells=[])
         for dataset in datasets:
             mine=[r for r in entries if r['model']==model and dataset['id'] in r['datasets']]
-            scored=[r for r in mine if any(e.get('rankable') and e['dataset']==dataset['id'] for e in r['evaluations'])]
-            tests=[r for r in mine if any(e.get('rankable') and e['dataset']==dataset['id'] and e['split']=='test' for e in r['evaluations'])]
+            scored=[r for r in mine if any(effective_rankable(r, e) and e['dataset']==dataset['id'] for e in r['evaluations'])]
+            tests=[r for r in mine if any(effective_rankable(r, e) and e['dataset']==dataset['id'] and e['split']=='test' for e in r['evaluations'])]
+            held_rows=[(r,e) for r in mine for e in r['evaluations'] if e['dataset']==dataset['id'] and evaluation_held(r,e)]
+            held_reason=next((r['scientific_hold']['reason'] for r,_ in held_rows),None)
             state='evaluated' if scored else 'trained / unscored' if any(trained(r) for r in mine) else 'registered' if mine else 'none'
             pending=[r for r in mine if active_run(r)]
             awaiting_scores=[r for r in mine if pending_scores(r,dataset['id'])]
             if pending and not scored:state=pending[0]['state']
             elif awaiting_scores and not scored:state=awaiting_scores[0].get('state',state)
             if not scored and any(r.get('scientific_blocker')for r in mine):state='blocked'
+            if held_rows and not scored:state='blocked'
             decision=hemit_decisions.get(model) if dataset['id']=='hemit_dataset' else None
             if decision and not scored:state=decision['status']
             if dataset['id']=='her2match' and not scored and model in HER2_MODELS:
                 state=next(r for r in recent['her2match'] if r['id']==model)['state']
             row['cells'].append(dict(dataset=dataset['id'],runs=len(mine),evaluated_runs=len(scored),tested_runs=len(tests),active_runs=len(pending),
                 pending_score_runs=len(awaiting_scores),status_as_of=latest_observation(mine),
-                score_rows=sum(bool(e.get('rankable')) and e['dataset']==dataset['id'] for r in mine for e in r['evaluations']),status=state,
-                reason=decision.get('reason') if decision else next((r.get('scientific_blocker')or r.get('new_scores_withheld_reason')for r in mine if r.get('scientific_blocker')or r.get('new_scores_withheld_reason')),None),
+                score_rows=sum(effective_rankable(r, e) and e['dataset']==dataset['id'] for r in mine for e in r['evaluations']),status=state,
+                held_evaluation_records=len(held_rows),scientific_hold_reason=held_reason,
+                reason=held_reason or (decision.get('reason') if decision else next((r.get('scientific_blocker')or r.get('new_scores_withheld_reason')for r in mine if r.get('scientific_blocker')or r.get('new_scores_withheld_reason')),None)),
                 quality_warning=next((r['quality_warning'] for r in mine if r.get('quality_failure')),None)))
         cells.append(row)
     coverage=dict(datasets=[dict(id=d['id'],name=d['name'],activity_snapshot=d.get('activity_snapshot')) for d in datasets],rows=cells,
@@ -263,7 +270,7 @@ def build(dist, workspace, *, activity_override=None):
         for task in plan['tasks']:
             scope=['her2match' if d=='HER2Match' else d for d in task.get('datasets',[task['dataset']])]
             actual=next((r for r in entries if r['id']=='balance__'+task['id']),{})
-            evaluated=any(e.get('rankable') and e['split']=='test' for e in actual.get('evaluations',[]))
+            evaluated=any(effective_rankable(actual, e) and e['split']=='test' for e in actual.get('evaluations',[]))
             public_tasks.append(dict(id=task['id'],model=task['model'],name=names.get(task['model'],task['model']),datasets=scope,marker=task['marker'],state=actual.get('state',task.get('state','prepared')),job_id=actual.get('training_job',task.get('job_id')),last_step=actual.get('last_step',0),max_steps=actual.get('max_steps'),gate_passed=bool(actual.get('gate_passed')),training_complete=bool(actual.get('training_complete')),evaluated=evaluated,observed_utc=actual.get('status_as_of')))
         table=[]
         for d in datasets:
@@ -275,7 +282,7 @@ def build(dist, workspace, *, activity_override=None):
         _,campaign_live=current_campaign_snapshot(workspace);migration=campaign_live.get('operational_migration',{})
         balance=dict(task_count=len(public_tasks),job_id=migration.get('replacement_array',submission.get('array_job_id',submission.get('job_id'))),original_job_id=submission.get('array_job_id'),snapshot=data['snapshot'],evaluated_count=sum(t['evaluated'] for t in public_tasks),training_complete_count=sum(t['training_complete'] for t in public_tasks),gate_passed_count=sum(t['gate_passed'] for t in public_tasks),models=[dict(id=m,name=names.get(m,m)) for m in sorted({t['model'] for t in public_tasks})],tasks=public_tasks,datasets=table,target_note='Targets count task-specific benchmark families after the new runs finish. Research validation-only families are not counted as completed benchmark targets.')
     cohort_entries = [(run, evaluation) for run in entries for evaluation in run['evaluations']
-                      if evaluation.get('rankable') and evaluation['dataset'] == 'finland'
+                      if effective_rankable(run, evaluation) and evaluation['dataset'] == 'finland'
                       and evaluation['split'] == 'test' and evaluation['protocol'] == 'Full production evaluation']
     assert len({e['manifest_sha256'] for _, e in cohort_entries}) == 1, 'Cohort manifest mismatch'
     metrics = []
@@ -318,7 +325,7 @@ def build(dist, workspace, *, activity_override=None):
         series=trajectory_series, note='Actual recorded values; no smoothing or extrapolation. Same BCI validation cohort. Training recipes differ; equal updates do not imply equal training compute. Validation trajectories do not use test scores.')
     return dict(schema='virtual-staining-visual-summary-v1', snapshot=dict(benchmark=data['snapshot'], activity=recent['observed_utc']),
         scale=scale, datasets=datasets, coverage=coverage, cohort=cohort, trajectories=trajectories,publication_scope=data.get('publication_scope'),
-        activity=recent, provenance=sources,coverage_balance=balance,training_audit=data.get('training_audit'),followup_campaigns=data.get('followup_campaigns',[]),gpu_activity=data.get('gpu_activity'),local_evaluation_activity=data.get('local_evaluation_activity'),her2match_campaign=data.get('her2match_campaign'),hemit_campaign=data.get('hemit_campaign'),breast_marker_expansion=data.get('breast_marker_expansion'),deferred_datasets=data.get('deferred_datasets',[]),
+        activity=recent, provenance=sources,scientific_holds=data.get('scientific_holds',{}),mist_er_scientific_hold=data.get('mist_er_scientific_hold'),coverage_balance=balance,training_audit=data.get('training_audit'),followup_campaigns=data.get('followup_campaigns',[]),gpu_activity=data.get('gpu_activity'),local_evaluation_activity=data.get('local_evaluation_activity'),breast_gallery_recovery=data.get('breast_gallery_recovery'),native_bbdm_ihc_gallery=data.get('native_bbdm_ihc_gallery'),her2match_campaign=data.get('her2match_campaign'),hemit_campaign=data.get('hemit_campaign'),breast_marker_expansion=data.get('breast_marker_expansion'),deferred_datasets=data.get('deferred_datasets',[]),
         notes=['Current result inventory and activity retain explicit source and capture timestamps.',
             f'{len(entries)} run records include evaluated, deferred, continuation and unscored entries; they are not independently completed training experiments.',
             'Recorded GPU-hours sum available per-run evidence only. Missing allocations and parent compute are not estimated; a continuation is not total training compute.',

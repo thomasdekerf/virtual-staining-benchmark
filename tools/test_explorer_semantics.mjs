@@ -206,6 +206,12 @@ test('completed SwinIR joins the source-reviewed native comparison cohorts', asy
   const index=JSON.parse(await readFile(new URL('../dist/data/index.json',import.meta.url),'utf8'));
   const groups=buildProfileCohorts(index);
   for(const run of index.runs.filter(r=>r.model==='swinir'))for(const e of run.evaluations.filter(e=>e.rankable&&e.split==='test')){
+    if(run.scientific_hold?.evaluation_ids.includes(e.id)){
+      assert.equal(e.dataset,'MIST');assert.equal(e.marker,'ER');
+      assert.ok(!groups.some(g=>g.entries.some(entry=>entry.run.id===run.id&&entry.evaluation.id===e.id)),
+        'The mixed-direction MIST ER endpoint entered a comparison');
+      continue;
+    }
     if(e.dataset==='hemit_dataset'){
       // HEMIT has its own exact numerical fluorescence protocol. Its importer
       // binds source equality directly, rather than the breast wording alias.

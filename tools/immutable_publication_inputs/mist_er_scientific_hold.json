@@ -1,0 +1,521 @@
+{
+  "schema": "reviewed_mist_er_scientific_hold_v1",
+  "code": "mist_er_mixed_direction_v1",
+  "proof_sha256": "dc38d286aa23649176415347a17cb2226f26a4b1b1ee58fcd6c1848a715f5c52",
+  "archive_manifest_sha256": "af39f2b0938643559aac50e088ceb9658209ddf8930c55ce9e6cc61b273a5518",
+  "manifest_sha256": {
+    "train": "3d3941bf30eb2f07dc26cc76e12dc74beb9a13a740d49e43c7fc2534ad330021",
+    "val": "195bacb783197b2f028ff880a031f399234982b267e9356d7b9003ffcf75ab92",
+    "test": "65e412bfc1f5fd841964ef44d09074ab373f66ac22647d7604f360f1479a6b07"
+  },
+  "scopes": [
+    {
+      "dataset": "MIST",
+      "marker": "ER"
+    }
+  ],
+  "reason": "The MIST ER manifest mixes translation directions. The locally renamed conditioning/image branch supplies IHC input with H&E target; the original valA/valB branch supplies H&E input with ER target. Original measurements are retained as diagnostics and excluded from H&E-to-ER comparisons. Clean endpoints of pooled runs remain available, with this training-data warning. Corrected manifests require separate reviewed training; no retraining has started.",
+  "branch_counts": {
+    "train": {
+      "reversed": 2634,
+      "original_A_to_B": 634,
+      "total": 3268
+    },
+    "val": {
+      "reversed": 633,
+      "original_A_to_B": 152,
+      "total": 785
+    },
+    "test": {
+      "reversed": 886,
+      "original_A_to_B": 214,
+      "total": 1100
+    }
+  },
+  "cross_marker_identity_counts": {
+    "archived_MIST_raw_files_examined": 42590,
+    "ER_rows_examined": 5153,
+    "reversed_branch_target_identical_to_other_marker_A_HE": 2235,
+    "reversed_branch_input_identical_to_other_marker_A_HE": 0,
+    "original_branch_input_identical_to_other_marker_A_HE": 506,
+    "original_branch_target_identical_to_other_marker_A_HE": 0
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/lifangda01/AdaptiveSupervisedPatchNCE",
+      "supports": "Dataset purpose is H&E-to-IHC virtual staining."
+    },
+    {
+      "url": "https://github.com/lifangda01/AdaptiveSupervisedPatchNCE/blob/master/experiments/mist_launcher.py",
+      "supports": "Original author direction is AtoB."
+    },
+    {
+      "url": "https://github.com/lifangda01/AdaptiveSupervisedPatchNCE/blob/master/data/aligned_dataset.py",
+      "supports": "Author paired loader maps phaseA to phaseB with synchronized transforms."
+    },
+    {
+      "url": "https://arxiv.org/abs/2303.06193",
+      "supports": "Serial-section pairs can have residual tissue and registration inconsistencies; that is separate from the proven direction mapping defect."
+    }
+  ],
+  "historical_evaluation_objects_modified": false,
+  "runs": {
+    "unet_MIST_ER": {
+      "id": "unet_MIST_ER",
+      "model": "unet",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "1dd6f1855f361da5ec3eff42f8630758115b0320e6ea2ab416fb326710374d0c",
+      "evaluation_ids": [
+        "3065fd9c4bc8",
+        "3c5f4b9b29d6"
+      ]
+    },
+    "unet_MIST_IHC4BC_ER": {
+      "id": "unet_MIST_IHC4BC_ER",
+      "model": "unet",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "103d791a4056445ac60eae20878d9c95b5e2503b0876922ede2e6c052965be09",
+      "evaluation_ids": [
+        "f8f5561c8f09",
+        "78d22f2dc62d"
+      ]
+    },
+    "pix2pix_MIST_ER": {
+      "id": "pix2pix_MIST_ER",
+      "model": "pix2pix",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "a99de5c10fb0136963e633042bd4d13d842c64abdb2da9963d5acb80c86303f9",
+      "evaluation_ids": [
+        "08d898ba7d2c",
+        "a7a88e57be5e"
+      ]
+    },
+    "pix2pix_MIST_IHC4BC_ER": {
+      "id": "pix2pix_MIST_IHC4BC_ER",
+      "model": "pix2pix",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "1d21253535389a8ddff6568cdad569740524363f831896d8cb3f57a27bbd771c",
+      "evaluation_ids": [
+        "eb66270afc02",
+        "6c35729da55c"
+      ]
+    },
+    "pyramid_MIST_ER": {
+      "id": "pyramid_MIST_ER",
+      "model": "pyramid",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "40bad69a0278d2182752880063f47692d3c11abca07fc08fe2a17cf4562ca794",
+      "evaluation_ids": [
+        "2b8fb887e367",
+        "095acb4751db"
+      ]
+    },
+    "pyramid_MIST_IHC4BC_ER": {
+      "id": "pyramid_MIST_IHC4BC_ER",
+      "model": "pyramid",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "07126ec78b4c3ee929867a198f257fd875e6ba373e45792d77c0d947b05dd0bb",
+      "evaluation_ids": [
+        "7cec1e5dbc20",
+        "6bb6e5960842"
+      ]
+    },
+    "asp_MIST_ER": {
+      "id": "asp_MIST_ER",
+      "model": "asp",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "de6a124160c04f3655a77fb80036d0d76485dc6b81ae899d0f044e39a6880a2c",
+      "evaluation_ids": [
+        "1cf96bfc1bb3",
+        "1215245b9d5a"
+      ]
+    },
+    "asp_MIST_IHC4BC_ER": {
+      "id": "asp_MIST_IHC4BC_ER",
+      "model": "asp",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "506edd953a084ade885d201c6aa6d9bb943308b27ddace59536f5625e80cc4cf",
+      "evaluation_ids": [
+        "a1dba281af58",
+        "51455c8b4ec7"
+      ]
+    },
+    "pspstain_MIST_ER": {
+      "id": "pspstain_MIST_ER",
+      "model": "pspstain",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "94f3279b48a8205e0435893b84b253126a0bfa6cf6752b5cadb7a5ddad748468",
+      "evaluation_ids": [
+        "a027b32431a5",
+        "9e0f4501facc"
+      ]
+    },
+    "pspstain_MIST_IHC4BC_ER": {
+      "id": "pspstain_MIST_IHC4BC_ER",
+      "model": "pspstain",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "170da890106a46594a1bf7efe600c1be99dd1a06ad074188d280c26c65398ff4",
+      "evaluation_ids": [
+        "32b6c04ac0e7",
+        "ace925bbe110"
+      ]
+    },
+    "cut_MIST_ER": {
+      "id": "cut_MIST_ER",
+      "model": "cut",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "2b5411ad533a5c604eabea52e0392547fbe211a9617b2748accaf76452bc1c1b",
+      "evaluation_ids": [
+        "4237c966fa40",
+        "8bf366316a97"
+      ]
+    },
+    "cut_MIST_IHC4BC_ER": {
+      "id": "cut_MIST_IHC4BC_ER",
+      "model": "cut",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "5042ab342f603349a94c2760b7d457c7fb787ea656fda15dbb30e07b844fd479",
+      "evaluation_ids": [
+        "1e9167da859e",
+        "b16b6e5c093f"
+      ]
+    },
+    "cyclegan_MIST_ER": {
+      "id": "cyclegan_MIST_ER",
+      "model": "cyclegan",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "6bc708596a38a49f9f7db0fac2cb45349f824c283950e18f50ea8631844ba171",
+      "evaluation_ids": [
+        "74aabfc129de",
+        "3f42e9a7ec1c"
+      ]
+    },
+    "cyclegan_MIST_IHC4BC_ER": {
+      "id": "cyclegan_MIST_IHC4BC_ER",
+      "model": "cyclegan",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "d69beeafc08dd29f185b271879e7d66f3108c444c8fb7919b87e7c17a5743303",
+      "evaluation_ids": [
+        "5f2eaae9611b",
+        "2beef59ae2f6"
+      ]
+    },
+    "nafnet_MIST_ER": {
+      "id": "nafnet_MIST_ER",
+      "model": "nafnet",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "22432be534bc085ea35227c25c3ae5b03ce2b47dc62caa4cabb81c539f40d5de",
+      "evaluation_ids": [
+        "ddc8f763f08a",
+        "0831cc961d03"
+      ]
+    },
+    "nafnet_MIST_IHC4BC_ER": {
+      "id": "nafnet_MIST_IHC4BC_ER",
+      "model": "nafnet",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "c73a8ed4f006ffe1511b60b17ea2400a4d78348cb6c3f7c96a7a7e134239f8ee",
+      "evaluation_ids": [
+        "055485ed4c28",
+        "f5816fc88a83"
+      ]
+    },
+    "restormer_MIST_ER": {
+      "id": "restormer_MIST_ER",
+      "model": "restormer",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "f61ff7ff9dae71225e5e1cba7b97fbd52d9152e869f66cb8c07a687b36aed59c",
+      "evaluation_ids": [
+        "85b55f45925e",
+        "a6ffe4f344b9"
+      ]
+    },
+    "restormer_MIST_IHC4BC_ER": {
+      "id": "restormer_MIST_IHC4BC_ER",
+      "model": "restormer",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "1f2612cde9a5ac8e9be4e8f4ae18fb57b1a08baca2e4c459109ea3bd37be2290",
+      "evaluation_ids": [
+        "fb1f613a28d9",
+        "565eefe3e565"
+      ]
+    },
+    "cssp2p_MIST_ER": {
+      "id": "cssp2p_MIST_ER",
+      "model": "cssp2p",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "b2a9c2c618cb39862dba8f7d4e52d07478ac62850734a74463a4fee2c61fd81c",
+      "evaluation_ids": [
+        "41fea2b56b0c",
+        "d9780564ab3d"
+      ]
+    },
+    "cssp2p_MIST_IHC4BC_ER": {
+      "id": "cssp2p_MIST_IHC4BC_ER",
+      "model": "cssp2p",
+      "datasets": [
+        "MIST",
+        "IHC4BC"
+      ],
+      "marker": "ER",
+      "source_sha256": "95597aa06b149e699aab842b7ab70213c586e3bbdfa3b8b5b0fb69e010c70f8e",
+      "original_evaluations_sha256": "c0c1650b691f9c54df641c05eef7137de499c1ad9118a65ffb8813820ce11d4d",
+      "evaluation_ids": [
+        "5e717d415741",
+        "0cb114e06b31"
+      ]
+    },
+    "architecture__m2plgan_MIST_ER_20261129": {
+      "id": "architecture__m2plgan_MIST_ER_20261129",
+      "model": "m2plgan",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "16670497c605f09627369e45b50188ecd04951f9cb5f3fc2fa67ce611056c56d",
+      "original_evaluations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "evaluation_ids": []
+    },
+    "architecture__pixrestore_MIST_ER_20261129": {
+      "id": "architecture__pixrestore_MIST_ER_20261129",
+      "model": "pixrestore",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "16670497c605f09627369e45b50188ecd04951f9cb5f3fc2fa67ce611056c56d",
+      "original_evaluations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "evaluation_ids": []
+    },
+    "architecture__sheafstain_MIST_ER_20261129": {
+      "id": "architecture__sheafstain_MIST_ER_20261129",
+      "model": "sheafstain",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "16670497c605f09627369e45b50188ecd04951f9cb5f3fc2fa67ce611056c56d",
+      "original_evaluations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "evaluation_ids": []
+    },
+    "breast_native__uformer_MIST_ER_20261130": {
+      "id": "breast_native__uformer_MIST_ER_20261130",
+      "model": "uformer",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "c4d87f20a9813208a618c9220d8db13fab5b63f1ca14f16cf84a17b9071f2a0e",
+      "original_evaluations_sha256": "0562ac3d010268eeb3c25eab1e8dd6ee0d4da07581fe0546deac78ed9ebcf2ef",
+      "evaluation_ids": [
+        "079ca80dee59",
+        "d94aa3acf828"
+      ]
+    },
+    "breast_native__swinir_MIST_ER_20261130": {
+      "id": "breast_native__swinir_MIST_ER_20261130",
+      "model": "swinir",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "c4d87f20a9813208a618c9220d8db13fab5b63f1ca14f16cf84a17b9071f2a0e",
+      "original_evaluations_sha256": "a3f86dc58a221b10f38e1c3ab4a7160ccacb2f0a7fad0131748fecbfb9a448aa",
+      "evaluation_ids": [
+        "12eb9b0b2ca2",
+        "f721c1b8cea3"
+      ]
+    },
+    "breast_native__i2imamba_MIST_ER_20261130": {
+      "id": "breast_native__i2imamba_MIST_ER_20261130",
+      "model": "i2imamba",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "c4d87f20a9813208a618c9220d8db13fab5b63f1ca14f16cf84a17b9071f2a0e",
+      "original_evaluations_sha256": "fe59b1d659f98e4dfaa9883df22cfc4b3f88278ef56769469a61fb20e8f98caf",
+      "evaluation_ids": [
+        "1f0d9cbedda9",
+        "e65672738aaf"
+      ]
+    },
+    "recent_native_continuation__m2plgan_MIST_ER_20261130": {
+      "id": "recent_native_continuation__m2plgan_MIST_ER_20261130",
+      "model": "m2plgan",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "dbd3dc9c4bd8683860c6781d998ad6a6e7b471aa9a9fcbf351653c26f45e910d",
+      "original_evaluations_sha256": "72f64dc505b88fe6c42fc14359e429d20824c8632a7953603965821a6223432b",
+      "evaluation_ids": [
+        "c329d84e4d08",
+        "37030af35605"
+      ]
+    },
+    "recent_native_continuation__pixrestore_MIST_ER_20261130": {
+      "id": "recent_native_continuation__pixrestore_MIST_ER_20261130",
+      "model": "pixrestore",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "dbd3dc9c4bd8683860c6781d998ad6a6e7b471aa9a9fcbf351653c26f45e910d",
+      "original_evaluations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "evaluation_ids": []
+    },
+    "recent_native_continuation__sheafstain_MIST_ER_20261130": {
+      "id": "recent_native_continuation__sheafstain_MIST_ER_20261130",
+      "model": "sheafstain",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "6043d7022ea6193f1364c6ed77c72aec2df3b34db8d9c4f4ea6fda8c67212795",
+      "original_evaluations_sha256": "8f1f1b6e0192546be73c26f5ab85ff1b12f3da0d44d5a41fb47d6b64db7df638",
+      "evaluation_ids": [
+        "a1dc7d998f94",
+        "480a5c15204c"
+      ]
+    },
+    "pixrestore_router_recovery__pixrestore_MIST_ER_20261130": {
+      "id": "pixrestore_router_recovery__pixrestore_MIST_ER_20261130",
+      "model": "pixrestore",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "f518e57bf33b2bec7da444684be298d9a1d23047829900d43d80e91407f121f5",
+      "original_evaluations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "evaluation_ids": []
+    },
+    "pixrestore_selected_position_recovery__pixrestore_MIST_ER_20261201": {
+      "id": "pixrestore_selected_position_recovery__pixrestore_MIST_ER_20261201",
+      "model": "pixrestore",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "adb85b8d38332bdfb0a415a94a2c266bfbbd24cfc998b9aa4a5916a289aac669",
+      "original_evaluations_sha256": "2413765349e2ecc6a217ceeff429cf8ce2e77dcdb29785531b59ae0e76e3d32d",
+      "evaluation_ids": [
+        "0ae0c1b3a244",
+        "be4946e0e3e1"
+      ]
+    },
+    "breast_marker_native__dclgan_MIST_ER_20261203": {
+      "id": "breast_marker_native__dclgan_MIST_ER_20261203",
+      "model": "dclgan",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+      "original_evaluations_sha256": "94b08be6233c09476648c5f5532316fe7e822550cc34930215b182e2f314ee1d",
+      "evaluation_ids": [
+        "57b786d802be",
+        "042cb9f3e4ba"
+      ]
+    },
+    "breast_marker_native__implicitstainer_MIST_ER_20261203": {
+      "id": "breast_marker_native__implicitstainer_MIST_ER_20261203",
+      "model": "implicitstainer",
+      "datasets": [
+        "MIST"
+      ],
+      "marker": "ER",
+      "source_sha256": "7787aa239153d5234363f0af1537ea6bfb8646222f799e57b2ed34025526cb58",
+      "original_evaluations_sha256": "b37b382532b78881e599d0f6982ab86ba49854191ae6b8f5848ac20e2d493efa",
+      "evaluation_ids": [
+        "a0db70f00231",
+        "dfa46c4862be"
+      ]
+    }
+  }
+}

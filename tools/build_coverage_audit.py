@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from publication_validation import require
+from mist_er_scientific_hold import effective_rankable, evaluation_held
 
 
 SITE = Path(__file__).resolve().parents[1]
@@ -50,13 +51,20 @@ def verify_public_inventory(dist, index, details):
 
     with (dist / 'downloads/results.csv').open(newline='') as stream:
         reader = csv.DictReader(stream)
-        metric_keys = set(reader.fieldnames) - set(csv_keys) - {'run_training_hours'}
+        metric_keys = set(reader.fieldnames) - set(csv_keys) - {'run_training_hours', 'comparison_rankable', 'scientific_hold_reason'}
         for row in reader:
             key = tuple(row[field] for field in csv_keys)
             candidates = expected[key]
             values = {metric: float(row[metric]) for metric in metric_keys if row[metric]}
             require(values in candidates, 'Unexpected or changed evaluation in results.csv: ' + str(key))
             candidates.remove(values)
+            if 'comparison_rankable' in row:
+                run = next(r for r in index['runs'] if r['id'] == row['run_id'])
+                matches = [e for e in run['evaluations'] if e['dataset'] == row['dataset'] and e['marker'] == row['marker']
+                           and e['split'] == row['split'] and e['protocol'] == row['protocol'] and ('' if e['n'] is None else str(e['n'])) == row['tiles']]
+                require(matches and all(row['comparison_rankable'] == str(effective_rankable(run, e))
+                        and row['scientific_hold_reason'] == (run['scientific_hold']['reason'] if evaluation_held(run, e) else '')
+                        for e in matches), 'CSV scientific eligibility differs from reviewed validity metadata')
     require(not any(expected.values()), 'Evaluation rows are missing from results.csv')
 
 

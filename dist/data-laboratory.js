@@ -1,3 +1,4 @@
+import {effectiveRankable} from './scientific-validity.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const format=value=>finite(value)?Math.abs(value)>=1000?value.toLocaleString('en-GB',{maximumFractionDigits:1}):value.toFixed(Math.abs(value)>=10?2:4):'—';
@@ -11,7 +12,7 @@ const states=new WeakMap();
 export function cohortKey(e,run=null){return JSON.stringify([e.dataset||'',e.marker||'',e.split||'',e.protocol,e.n,e.comparison_protocol||e.metric_protocol||'',e.manifest_sha256||'',e.crop_size??run?.crop_size??'']);}
 
 export function cohortRows(index,filters={}){
-  const candidates=index.runs.flatMap(run=>(run.evaluations||[]).filter(e=>e.rankable&&!e.partial&&
+  const candidates=index.runs.flatMap(run=>(run.evaluations||[]).filter(e=>effectiveRankable(run,e)&&!e.partial&&
     (!filters.dataset||e.dataset===filters.dataset)&&(!filters.marker||(e.marker||run.marker)===filters.marker)&&
     (!filters.split||e.split===filters.split)&&(!filters.protocol||e.protocol===filters.protocol))
     .map(e=>({run,evaluation:e})));
@@ -63,7 +64,7 @@ const modes={scatter:['The trade-off explorer','Plot any two measured dimensions
 function availableGroups(index,state){
   const groups=new Map();
   for(const run of index.runs)for(const e of run.evaluations||[]){
-    if(!e.rankable||e.partial||e.dataset!==state.dataset||(e.marker||run.marker)!==state.marker||e.split!==state.split)continue;
+    if(!effectiveRankable(run,e)||e.partial||e.dataset!==state.dataset||(e.marker||run.marker)!==state.marker||e.split!==state.split)continue;
     const key=cohortKey(e,run);if(!groups.has(key))groups.set(key,{key,e,crop:e.crop_size??run.crop_size,n:0});groups.get(key).n++;
   }
   return [...groups.values()].sort((a,b)=>(a.e.protocol==='Full production evaluation'?-1:0)-(b.e.protocol==='Full production evaluation'?-1:0)||b.n-a.n||a.key.localeCompare(b.key));
@@ -72,11 +73,11 @@ function availableGroups(index,state){
 const suggestedMetrics=keys=>['mif_psnr','mif_ssim','mif_lpips','mif_mae','mif_DAPI_ssim','psnr','ssim','lpips','dists','conch_cosine'].filter(k=>keys.includes(k)).slice(0,5);
 
 function prepare(index,state){
-  const datasets=index.datasets.filter(d=>index.runs.some(r=>r.evaluations.some(e=>e.rankable&&e.dataset===d.id)));
+  const datasets=index.datasets.filter(d=>index.runs.some(r=>r.evaluations.some(e=>effectiveRankable(r,e)&&e.dataset===d.id)));
   if(!datasets.some(d=>d.id===state.dataset))state.dataset=datasets[0]?.id;
-  const markers=[...new Set(index.runs.flatMap(r=>r.evaluations.filter(e=>e.rankable&&e.dataset===state.dataset).map(e=>e.marker||r.marker)))].sort();
+  const markers=[...new Set(index.runs.flatMap(r=>r.evaluations.filter(e=>effectiveRankable(r,e)&&e.dataset===state.dataset).map(e=>e.marker||r.marker)))].sort();
   if(!markers.includes(state.marker))state.marker=markers[0];
-  const splits=['test','val'].filter(s=>index.runs.some(r=>r.evaluations.some(e=>e.rankable&&e.dataset===state.dataset&&(e.marker||r.marker)===state.marker&&e.split===s)));
+  const splits=['test','val'].filter(s=>index.runs.some(r=>r.evaluations.some(e=>effectiveRankable(r,e)&&e.dataset===state.dataset&&(e.marker||r.marker)===state.marker&&e.split===s)));
   if(!splits.includes(state.split))state.split=splits[0];
   const groups=availableGroups(index,state);
   if(!groups.some(g=>g.key===state.cohort_key))state.cohort_key=groups[0]?.key;

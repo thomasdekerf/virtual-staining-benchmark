@@ -592,9 +592,6 @@ write_json(OUT/'data/index.json',{'snapshot':snapshot,'workbook_date':workbook_d
 write_json(OUT/'data/reconciliation.json',{'audit':audit,'dataset_rows':reconciliation,'unstained_rows':unstained_reconciliation,'orion_rows':[{'sheet':'ORION runs','row':row,'run':rid} for row,rid in orion_sheet]})
 from publication_policy import apply_policy
 apply_policy(OUT)
-with (OUT/'downloads/results.csv').open('w',newline='') as fp:
-    writer=csv.writer(fp);metric_keys=sorted(all_metric_keys)
-    writer.writerow(['run_id','model','dataset','marker','split','protocol','tiles','rankable','training_hours']+metric_keys)
-    for r in index_runs:
-        for e in r['evaluations']:writer.writerow([r['id'],r['name'],e['dataset'],e['marker'],e['split'],e['protocol'],e['n'],e['rankable'],r.get('training_hours')]+[e['metrics'].get(k) for k in metric_keys])
+from refresh_completed_results import export_results
+export_results(OUT,json.loads((OUT/'data/index.json').read_text()))
 print(json.dumps({'runs':len(runs),'model_families':len(models),'datasets':len(datasets),'evaluations':sum(len(r['evaluations']) for r in runs.values()),'runs_with_curves':sum(bool(r['curves']) for r in runs.values()),'runs_with_images':sum(bool(r['gallery']) for r in runs.values()),'runs_with_distributions':sum(bool(r['distributions']) for r in runs.values()),'audit':audit},indent=2),flush=True)

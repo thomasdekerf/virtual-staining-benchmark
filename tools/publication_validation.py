@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from mist_er_scientific_hold import effective_rankable, load_input as hold_input, validate_public_hold
 
 
 def require(condition, message):
@@ -38,6 +39,8 @@ def validate_publication_scope(dist, index, policy=None):
 
     entries = index['runs']
     ids = {row['id'] for row in entries}
+    if ids & set(hold_input()['runs']):
+        validate_public_hold(index, {row['id']: row for row in entries})
     models = {model['id']: model for model in index['models']}
     require(len(ids) == len(entries), 'Duplicate published run identity')
     require(len(models) == len(index['models']), 'Duplicate published model identity')
@@ -57,7 +60,7 @@ def validate_publication_scope(dist, index, policy=None):
                 'Status-only publication review cannot authorize scores: ' + row['id'])
     require(scope.get('model_count') == len(models) and scope.get('run_records') == len(entries),
             'Published-model counts differ from visible inventory')
-    require(scope.get('rankable_evaluations') == sum(bool(e.get('rankable'))
+    require(scope.get('rankable_evaluations') == sum(effective_rankable(row, e)
             for row in entries for e in row.get('evaluations', [])), 'Published score count differs')
     public_policy = read_json(dist / 'data/publication-policy.json', {})
     require(public_policy.get('scope') == scope, 'Public publication-policy scope differs from the index')

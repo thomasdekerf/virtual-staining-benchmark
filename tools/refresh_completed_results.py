@@ -18,6 +18,7 @@ import re
 
 from refresh_live_results import clean, write, write_csv
 from publication_policy import apply_policy
+from mist_er_scientific_hold import effective_rankable, evaluation_held
 
 
 EXCLUDED_DETAIL_KEYS = {'curves', 'gallery', 'distributions', 'configuration', 'live_status', 'research_validation_report'}
@@ -94,6 +95,33 @@ def apply_metadata_gallery_additions(site, workspace, runs):
         module.install_assets(site / 'dist')
         path = site / 'dist/data/prediction-gallery.json'
         write(path, module.integrate(read(path)))
+    breast_fixture = site / 'tools/immutable_publication_inputs/breast_gallery_recovery.json'
+    if breast_fixture.exists():
+        import breast_gallery_recovery as module
+        value = module.load_input()
+        counts = module.install_assets(site / 'dist')
+        path = site / 'dist/data/prediction-gallery.json'
+        write(path, module.integrate(read(path)))
+        public['breast_gallery_recovery'] = dict(
+            schema='reviewed_breast_gallery_recovery_public_audit_v1',
+            native_render_completed_utc=value['native_render_completed_utc'],
+            recovery_profile=module.PROFILE, input_sha256=module.INPUT_SHA,
+            manifest_sha256=module.MANIFEST, archive_manifest_sha256=module.ARCHIVE,
+            selected_checkpoints=sum(len(group['models']) for group in value['groups'].values()),
+            comparison_group_count=sum(group['comparison_eligible'] for group in value['groups'].values()),
+            new_marker_panels=sum(not group['existing_dataset'] for group in value['groups'].values()),
+            fixed_fields_per_panel=10, **counts,
+            panels=[dict(id=group['dataset_id'], source_dataset_id=group['source_dataset_id'], marker=group['marker'], comparison_eligible=group['comparison_eligible'])
+                    for _, group in sorted(value['groups'].items())])
+        write(site / 'dist/data/breast-gallery-recovery.json', public['breast_gallery_recovery'])
+    bbdm_fixture = site / 'tools/immutable_publication_inputs/native_bbdm_ihc_gallery_20261207.json'
+    if bbdm_fixture.exists():
+        import native_bbdm_ihc_gallery as module
+        counts = module.install_assets(site / 'dist')
+        path = site / 'dist/data/prediction-gallery.json'
+        write(path, module.integrate(read(path)))
+        public['native_bbdm_ihc_gallery'] = counts
+        write(site / 'dist/data/bbdm-ihc-gallery-recovery.json', counts)
     quality_fixture = site / 'tools/immutable_publication_inputs/native_palette_quality_20261207.json'
     if quality_fixture.exists():
         import native_palette_quality as module
@@ -163,10 +191,10 @@ def export_results(dist, index):
     keys = sorted({key for run in index['runs'] for e in run['evaluations'] for key in e['metrics']})
     # Historical metrics include a training_hours key. A distinct run-level
     # column prevents the duplicate CSV header from hiding either value.
-    header = ['run_id', 'model', 'dataset', 'marker', 'split', 'protocol', 'tiles', 'rankable', 'run_training_hours'] + keys
+    header = ['run_id', 'model', 'dataset', 'marker', 'split', 'protocol', 'tiles', 'rankable', 'comparison_rankable', 'scientific_hold_reason', 'run_training_hours'] + keys
     require(len(header) == len(set(header)), 'Duplicate result CSV column')
     write_csv(dist / 'downloads/results.csv', header,
-        ([run['id'], run['name'], e['dataset'], e['marker'], e['split'], e['protocol'], e['n'], e['rankable'], run.get('training_hours')]
+        ([run['id'], run['name'], e['dataset'], e['marker'], e['split'], e['protocol'], e['n'], e['rankable'], effective_rankable(run, e), run['scientific_hold']['reason'] if evaluation_held(run, e) else '', run.get('training_hours')]
          + [e['metrics'].get(key) for key in keys] for run in index['runs'] for e in run['evaluations']))
 
 
@@ -361,6 +389,10 @@ def refresh(site, workspace, collectors=('orion', 'dcl', 'nonbreast'), *, local_
     stamp = max([before['snapshot']] + [e.get('as_of', before['snapshot']) for row in runs.values() for e in row['evaluations']]
                 + ([read(local_activity)['captured_utc']] if local_activity else [])
                 + ([index['live_resource_observation']['snapshot']] if index.get('live_resource_observation') else []))
+    if index.get('breast_gallery_recovery'):
+        stamp = max(stamp, index['breast_gallery_recovery']['native_render_completed_utc'])
+    if index.get('native_bbdm_ihc_gallery'):
+        stamp = max(stamp, index['native_bbdm_ihc_gallery']['native_render_completed_utc'])
     index['snapshot'] = stamp
     index['runs'] = []
     for rid, run in runs.items():
