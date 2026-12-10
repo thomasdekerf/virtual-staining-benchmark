@@ -1,6 +1,6 @@
 {
   "schema": "cross_host_training_restarts_v1",
-  "observed_utc": "2026-12-10T10:17:35.077510+00:00",
+  "observed_utc": "2026-12-10T14:04:47.966340+00:00",
   "account": "ap_invilab",
   "unfinished_objectives": 16,
   "prepared_expansion_recipes": 85,
@@ -11,16 +11,61 @@
       "model_name": "DCLGAN",
       "dataset": "MIST",
       "marker": "Ki67",
-      "status": "RUNNING",
-      "status_label": "Running",
-      "destination": "Ubuntu workstation",
-      "physical_gpus": 1,
+      "status": "PENDING",
+      "status_label": "Queued: PR completion",
+      "destination": "UA Tier-2 / ap_invilab",
+      "physical_gpus": 2,
       "world_size": 4,
-      "verified_step": 349000,
-      "note": "Running on Ubuntu at about 2.71 seconds/update. Saved checkpoint 349,000; approximately 19–20 hours remain if validation plateaus.",
-      "gpu_type": "RTX 4080 SUPER",
-      "observed_live_step": 349100,
-      "estimated_remaining_hours_if_no_improvement": 19
+      "verified_step": 353298,
+      "note": "Native four-rank resume passed at 353,298. Two-P100 job 4905471 waits for verified PR completion; it first checks a genuine update to 353,299 before long training. Ubuntu remains paused.",
+      "gpu_type": "P100 (requested)",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 2,
+      "benchmark_ubuntu_GPU_released": true,
+      "automatic_ubuntu_restart_allowed": false,
+      "checkpoint_sha256": "ad7c5f829e3705580d2192563b454b585f85ad64195b2c60b32f38ce7e7b91ea",
+      "selected_checkpoint_step": 223000,
+      "selected_checkpoint_sha256": "6c0d51c49ef2ac54ffedbffa261cdc6230670d568252a1ed1a3a19d2046b10db",
+      "data_pack_sha256": "384fd0c410c5f0da757618f4c9a5cd2eb819d9fc13bbcb774a695c5c7406f04a",
+      "pause_proof_sha256": "26b47e3691ac359a25acdaa4ce16e2a74c1658806714c5688796dde0a7d3b72b",
+      "job_id": "4905471",
+      "execution_stage": "production queued after verified native admission",
+      "admitted_checkpoint_sha256": "ad7c5f829e3705580d2192563b454b585f85ad64195b2c60b32f38ce7e7b91ea",
+      "admission_passed": true,
+      "admission_completed_utc": "2026-12-10T13:54:47+00:00",
+      "admission_job_exit_code": "0:0",
+      "execution_stages": [
+        {
+          "kind": "admission",
+          "job_id": "4905418",
+          "state": "COMPLETED",
+          "exit_code": "0:0",
+          "physical_gpus": 1,
+          "input_step": 353297,
+          "saved_step": 353298,
+          "all_four_rank_restoration_receipts_passed": true,
+          "all_six_model_groups_advanced": true
+        },
+        {
+          "kind": "production",
+          "job_id": "4905471",
+          "state": "PENDING",
+          "reason": "Dependency",
+          "dependency": "afterok:4904239",
+          "requested_physical_gpus": 2,
+          "allocated_physical_gpus": 0,
+          "requires": "Full MIST/PR completion and a verified native two-P100 update to 353299",
+          "automatic_fresh_ID_continuation": true
+        }
+      ],
+      "paused_source_checkpoint_step": 353297,
+      "paused_source_checkpoint_sha256": "4e87f5ec1217b2a8a6ebd38c9246db9284f2628720cd5fadf31365d3b15b6327",
+      "checkpoint_role": "Verified one-P100 admission output; queued production input",
+      "scheduler_pending_reason": "Dependency",
+      "dependency": "afterok:4904239",
+      "phase_sha256": "d6eaf43cec1bb0a7907a382e5a379a2131ae26e5d965f7abe305e40a741ea352",
+      "next_two_P100_verified_update_required": 353299,
+      "native_two_P100_resume_verified": false
     },
     {
       "id": "dclgan_MIST_PR",
@@ -32,13 +77,18 @@
       "destination": "UA Tier-2 / ap_invilab",
       "physical_gpus": 2,
       "world_size": 4,
-      "verified_step": 349000,
-      "note": "Full validation/checkpoint at 349,000. Measured 1.09 seconds/update including validation; about 10 hours if no later improvement. Fresh-ID successor 4904239 queued.",
+      "verified_step": 363000,
+      "note": "Saved update 363,000. Two P100s run four native processes. Successor 4904239 waits on this allocation and skips training if the full task is already complete.",
       "gpu_type": "P100",
       "job_id": "4904215",
-      "observed_live_step": 349050,
       "followup_job_id": "4904239",
-      "estimated_remaining_hours_if_no_improvement": 10
+      "estimated_remaining_hours_if_no_improvement": 5.5,
+      "allocated_physical_gpus": 2,
+      "requested_physical_gpus": 2,
+      "checkpoint_saved_utc": "2026-12-10T13:53:04+00:00",
+      "checkpoint_observed_utc": "2026-12-10T14:04:47.966340+00:00",
+      "estimate_basis": "About 1,083 seconds per 1,000 updates with full validation; further improvement can extend the native stopping rule.",
+      "status_metadata_sha256": "c120530c80e532653d162b28a5f93982768ed8bcf615e69d8dab68312b1f9913"
     },
     {
       "id": "dclgan_MIST_HER2",
@@ -50,12 +100,16 @@
       "destination": "UA Tier-2 / ap_invilab",
       "physical_gpus": 1,
       "world_size": 4,
-      "verified_step": 345707,
-      "note": "Native learned resume passed; live update 345,900. Automatic fresh-ID successor 4904240 queued if another allocation is needed.",
+      "verified_step": 349000,
+      "note": "Latest saved update 349,000. One P100 runs four native processes; successor 4904240 waits on this allocation.",
       "gpu_type": "P100",
       "job_id": "4904217",
-      "observed_live_step": 345900,
-      "followup_job_id": "4904240"
+      "followup_job_id": "4904240",
+      "allocated_physical_gpus": 1,
+      "requested_physical_gpus": 1,
+      "checkpoint_saved_utc": "2026-12-10T14:02:23+00:00",
+      "checkpoint_observed_utc": "2026-12-10T14:04:47.966340+00:00",
+      "status_metadata_sha256": "92da75811f3ef6ccb888faf2edec28655c9c55905392a212f37611304ede9a8d"
     },
     {
       "id": "hat_BCI_HER2",
@@ -63,14 +117,35 @@
       "dataset": "BCI",
       "marker": "HER2",
       "status": "PENDING",
-      "status_label": "Queued: resources",
+      "status_label": "Queued: priority; launcher repaired",
       "destination": "UA Tier-2 / ap_invilab",
       "physical_gpus": 4,
       "world_size": 4,
       "verified_step": 76908,
-      "note": "Native four-A100 resume check will run after allocation; original full-state checkpoint and stopping rule retained.",
+      "note": "The launcher search path is repaired with the original PyTorch version. Four-A100 native resume and memory checks await allocation; saved update 76,908 is unchanged.",
       "gpu_type": "A100 (requested)",
-      "job_id": "4904175"
+      "job_id": "4905424",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 4,
+      "scientific_recipe_changed": false,
+      "repair_changes_torch_version": false,
+      "repair_target_physical_gpus": 4,
+      "previous_attempts": [
+        {
+          "job_id": "4904175",
+          "state": "FAILED",
+          "exit_code": "1:0",
+          "failure_end_utc": "2026-12-10T12:26:56+00:00",
+          "timestamp_source_timezone": "Europe/Brussels",
+          "stage": "launcher bootstrap",
+          "error": "ModuleNotFoundError: No module named 'torch'",
+          "model_updates": 0
+        }
+      ],
+      "scheduler_pending_reason": "Priority",
+      "native_A100_update_verified": false,
+      "bootstrap_repair_verified": true,
+      "scheduler_observed_utc": "2026-12-10T14:04:47.966340+00:00"
     },
     {
       "id": "hemit_expansion_hat_seed42",
@@ -79,11 +154,13 @@
       "marker": null,
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 59458,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "i2sb_HER2Match_HER2",
@@ -92,11 +169,13 @@
       "marker": "HER2",
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 86001,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "palette_HER2Match_HER2",
@@ -104,14 +183,30 @@
       "dataset": "HER2Match",
       "marker": "HER2",
       "status": "PENDING",
-      "status_label": "Queued: timing admission",
+      "status_label": "Queued: priority",
       "destination": "UA Tier-2 / ap_invilab",
       "physical_gpus": 4,
       "world_size": 4,
       "verified_step": 88001,
-      "note": "One genuine resumed update and full 2,000-step DDPM timing check. Production waits for validation walltime feasibility; no sampler shortening.",
+      "note": "Timing admission only: one genuine resumed update and the full 2,000-step DDPM timing check. Production remains disabled until full-validation walltime feasibility is verified.",
       "gpu_type": "A100 (requested)",
-      "job_id": "4904249"
+      "job_id": "4905425",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 4,
+      "scheduler_pending_reason": "Priority",
+      "execution_stage": "timing admission",
+      "previous_attempts": [
+        {
+          "job_id": "4904249",
+          "state": "CANCELLED",
+          "allocated_physical_gpus": 0,
+          "model_updates": 0,
+          "reason": "Replaced while queued to repair the native launch environment."
+        }
+      ],
+      "bootstrap_repair_verified": true,
+      "native_A100_update_verified": false,
+      "scheduler_observed_utc": "2026-12-10T14:04:47.966340+00:00"
     },
     {
       "id": "sheafstain_HER2Match_HER2",
@@ -119,14 +214,30 @@
       "dataset": "HER2Match",
       "marker": "HER2",
       "status": "PENDING",
-      "status_label": "Queued: native resume",
+      "status_label": "Queued: priority",
       "destination": "UA Tier-2 / ap_invilab",
       "physical_gpus": 4,
       "world_size": 4,
       "verified_step": 397181,
-      "note": "Native update and full late-feature memory check before long training. Automatic fresh-ID continuation retains the original stopping rule.",
+      "note": "Native update and full late-feature memory check before long training. The repaired launcher retains the original recipe and validation stopping rule.",
       "gpu_type": "A100 (requested)",
-      "job_id": "4904250"
+      "job_id": "4905426",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 4,
+      "scheduler_pending_reason": "Priority",
+      "execution_stage": "native resume admission",
+      "previous_attempts": [
+        {
+          "job_id": "4904250",
+          "state": "CANCELLED",
+          "allocated_physical_gpus": 0,
+          "model_updates": 0,
+          "reason": "Replaced while queued to repair the native launch environment."
+        }
+      ],
+      "bootstrap_repair_verified": true,
+      "native_A100_update_verified": false,
+      "scheduler_observed_utc": "2026-12-10T14:04:47.966340+00:00"
     },
     {
       "id": "sheafstain_IHC4BC_Ki67",
@@ -135,11 +246,13 @@
       "marker": "Ki67",
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 401300,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "sheafstain_IHC4BC_HER2",
@@ -148,11 +261,13 @@
       "marker": "HER2",
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 398057,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "sheafstain_IHC4BC_PR",
@@ -161,11 +276,13 @@
       "marker": "PR",
       "status": "DEFERRED",
       "status_label": "Deferred by user",
-      "destination": "Prepared; not scheduled",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 395265,
-      "note": "Longer IHC4BC expansion deferred. Verified data and resume checkpoints are preserved; no new model training started."
+      "note": "Longer IHC4BC training is deferred. Saved checkpoints and any verified preparation are preserved.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "sheafstain_IHC4BC_ER",
@@ -174,11 +291,13 @@
       "marker": "ER",
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 397474,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "dclgan_IHC4BC_Ki67",
@@ -187,11 +306,13 @@
       "marker": "Ki67",
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 338796,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "dclgan_IHC4BC_HER2",
@@ -200,11 +321,13 @@
       "marker": "HER2",
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 331241,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "dclgan_IHC4BC_PR",
@@ -213,11 +336,13 @@
       "marker": "PR",
       "status": "DEFERRED",
       "status_label": "Deferred by user",
-      "destination": "Prepared; not scheduled",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 326144,
-      "note": "Longer IHC4BC expansion deferred. Verified data and resume checkpoints are preserved; no new model training started."
+      "note": "Longer IHC4BC training is deferred. Saved checkpoints and any verified preparation are preserved.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     },
     {
       "id": "dclgan_IHC4BC_ER",
@@ -226,11 +351,13 @@
       "marker": "ER",
       "status": "WAITING",
       "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "destination": "UA Tier-2 backlog",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 326987,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Checkpoint retained; compatible capacity and cohort staging required.",
+      "allocated_physical_gpus": 0,
+      "requested_physical_gpus": 0
     }
   ],
   "scratch_cleanup": {
@@ -239,5 +366,115 @@
     "preserved_restart_workspace": true
   },
   "scheduled_objectives": 6,
-  "long_IHC_PR_jobs_deferred_by_user": true
+  "long_IHC_PR_jobs_deferred_by_user": true,
+  "scheduler_observed_utc": "2026-12-10T14:04:47.966340+00:00",
+  "publication_state": "verified",
+  "priority_restart_objectives": 6,
+  "ubuntu_training_policy": {
+    "benchmark_training_paused": true,
+    "benchmark_GPU_allocations": 0,
+    "automatic_model_restarts_allowed": false,
+    "pause_verified_utc": "2026-12-10T13:31:22.439922+00:00",
+    "pause_proof_sha256": "26b47e3691ac359a25acdaa4ce16e2a74c1658806714c5688796dde0a7d3b72b",
+    "note": "Ubuntu benchmark workers and controller stopped; the GPU was released for the user."
+  },
+  "physical_gpu_ledger": {
+    "scope": "These benchmark restart jobs only",
+    "observed_utc": "2026-12-10T14:04:47.966340+00:00",
+    "allocated_running_physical_gpus": 3,
+    "allocated_production_training_gpus": 3,
+    "allocated_admission_gpus": 0,
+    "allocated_ubuntu_gpus": 0,
+    "pending_requested_gpus": 17,
+    "pending_A100_requested_gpus": 12,
+    "pending_dependency_requested_gpus": 5,
+    "pending_serial_successor_requested_gpus": 3,
+    "pending_cross_objective_dependency_requested_gpus": 2,
+    "serial_successors_are_not_concurrent_extra_objectives": true,
+    "jobs": [
+      {
+        "job_id": "4904215",
+        "objective": "dclgan_MIST_PR",
+        "state": "RUNNING",
+        "role": "production",
+        "allocated_physical_gpus": 2,
+        "requested_physical_gpus": 2
+      },
+      {
+        "job_id": "4904217",
+        "objective": "dclgan_MIST_HER2",
+        "state": "RUNNING",
+        "role": "production",
+        "allocated_physical_gpus": 1,
+        "requested_physical_gpus": 1
+      },
+      {
+        "job_id": "4904239",
+        "objective": "dclgan_MIST_PR",
+        "state": "PENDING",
+        "role": "serial continuation",
+        "dependency": "afterok:4904215",
+        "allocated_physical_gpus": 0,
+        "requested_physical_gpus": 2
+      },
+      {
+        "job_id": "4904240",
+        "objective": "dclgan_MIST_HER2",
+        "state": "PENDING",
+        "role": "serial continuation",
+        "dependency": "afterok:4904217",
+        "allocated_physical_gpus": 0,
+        "requested_physical_gpus": 1
+      },
+      {
+        "job_id": "4905471",
+        "objective": "dclgan_MIST_Ki67",
+        "state": "PENDING",
+        "role": "production after verified PR completion",
+        "dependency": "afterok:4904239",
+        "allocated_physical_gpus": 0,
+        "requested_physical_gpus": 2
+      },
+      {
+        "job_id": "4905424",
+        "objective": "hat_BCI_HER2",
+        "state": "PENDING",
+        "role": "native resume admission and continuation",
+        "reason": "Priority",
+        "allocated_physical_gpus": 0,
+        "requested_physical_gpus": 4
+      },
+      {
+        "job_id": "4905425",
+        "objective": "palette_HER2Match_HER2",
+        "state": "PENDING",
+        "role": "timing admission only",
+        "reason": "Priority",
+        "allocated_physical_gpus": 0,
+        "requested_physical_gpus": 4
+      },
+      {
+        "job_id": "4905426",
+        "objective": "sheafstain_HER2Match_HER2",
+        "state": "PENDING",
+        "role": "native resume and late-feature memory admission",
+        "reason": "Priority",
+        "allocated_physical_gpus": 0,
+        "requested_physical_gpus": 4
+      }
+    ],
+    "completed_admission_jobs": [
+      {
+        "job_id": "4905418",
+        "state": "COMPLETED",
+        "exit_code": "0:0",
+        "physical_gpus_during_allocation": 1,
+        "current_allocated_physical_gpus": 0,
+        "input_step": 353297,
+        "saved_step": 353298,
+        "actual_native_update_passed": true,
+        "proof_completed_utc": "2026-12-10T13:54:47+00:00"
+      }
+    ]
+  }
 }
