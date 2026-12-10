@@ -1,6 +1,6 @@
 {
   "schema": "cross_host_training_restarts_v1",
-  "observed_utc": "2026-12-10T09:47:26.749233+00:00",
+  "observed_utc": "2026-12-10T10:17:35.077510+00:00",
   "account": "ap_invilab",
   "unfinished_objectives": 16,
   "prepared_expansion_recipes": 85,
@@ -16,10 +16,11 @@
       "destination": "Ubuntu workstation",
       "physical_gpus": 1,
       "world_size": 4,
-      "verified_step": 348000,
-      "note": "Full 600-tile validation and checkpoint at 348,000. Measured 2.69 seconds/update; provisional 1–1.5 days if validation plateaus.",
+      "verified_step": 349000,
+      "note": "Running on Ubuntu at about 2.71 seconds/update. Saved checkpoint 349,000; approximately 19–20 hours remain if validation plateaus.",
       "gpu_type": "RTX 4080 SUPER",
-      "observed_live_step": 348000
+      "observed_live_step": 349100,
+      "estimated_remaining_hours_if_no_improvement": 19
     },
     {
       "id": "dclgan_MIST_PR",
@@ -158,13 +159,13 @@
       "model_name": "SHEAF-Stain",
       "dataset": "IHC4BC",
       "marker": "PR",
-      "status": "WAITING",
-      "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "status": "DEFERRED",
+      "status_label": "Deferred by user",
+      "destination": "Prepared; not scheduled",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 395265,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Longer IHC4BC expansion deferred. Verified data and resume checkpoints are preserved; no new model training started."
     },
     {
       "id": "sheafstain_IHC4BC_ER",
@@ -210,13 +211,13 @@
       "model_name": "DCLGAN",
       "dataset": "IHC4BC",
       "marker": "PR",
-      "status": "WAITING",
-      "status_label": "Waiting for migration",
-      "destination": "Tier-2 / Ubuntu backlog",
+      "status": "DEFERRED",
+      "status_label": "Deferred by user",
+      "destination": "Prepared; not scheduled",
       "physical_gpus": 0,
       "world_size": 4,
       "verified_step": 326144,
-      "note": "Checkpoint retained; compatible capacity and cohort staging required."
+      "note": "Longer IHC4BC expansion deferred. Verified data and resume checkpoints are preserved; no new model training started."
     },
     {
       "id": "dclgan_IHC4BC_ER",
@@ -237,5 +238,6 @@
     "freed_bytes": 21002924032,
     "preserved_restart_workspace": true
   },
-  "scheduled_objectives": 6
+  "scheduled_objectives": 6,
+  "long_IHC_PR_jobs_deferred_by_user": true
 }
