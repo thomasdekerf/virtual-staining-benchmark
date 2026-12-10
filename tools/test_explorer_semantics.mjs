@@ -24,6 +24,30 @@ const finiteRows = [
 ];
 const ids = rows => rows.map(r=>r.id).sort();
 
+test('completed native ORION core comparisons share geometry while retaining method precision and old selections', async () => {
+  const index=JSON.parse(await readFile(new URL('../dist/data/index.json',import.meta.url),'utf8'));
+  const protocol='ORION native256 box11 AlexNet core sums v1';
+  const cohort=buildProfileCohorts(index).find(g=>g.dataset==='orion'&&g.split==='test'&&g.metric_protocol===protocol);
+  assert.ok(cohort);
+  assert.equal(cohort.n,10952);
+  assert.equal(cohort.crop_size,256);
+  const expected=['i2imamba_direct_job1364937','histdist_reference_job1382601',
+    'hat_l_charbonnier_lpips_long128_job1356114','hat_l_charbonnier_lpips_long256_job1356129',
+    'hat_l_l1_long128_job1356114','hat_l_l1_long256_job1356129'].sort();
+  assert.deepEqual(cohort.entries.map(x=>x.run.id).sort(),expected);
+  const first=cohort.entries[0];
+  assert.deepEqual(ids(cohortRows(index,{dataset:'orion',marker:'H&E',split:'test',
+    cohort_key:cohortKey(first.evaluation,first.run)})),expected);
+  const hist=cohort.entries.find(x=>x.run.model==='histdist').evaluation;
+  assert.match(hist.metric_protocol,/BF16/);
+  for(const entry of cohort.entries.filter(x=>x.run.model==='hat')){
+    assert.match(entry.evaluation.metric_protocol,/FP32/);
+    assert.equal(entry.evaluation.crop_size,256);
+    assert.ok(entry.run.evaluations.some(e=>e.split==='val'&&e.n===1024));
+    assert.equal(entry.run.crop_size,entry.run.training_crop_size);
+  }
+});
+
 test('Pareto fronts honor both metric directions and retain exact ties', () => {
   assert.deepEqual(ids(paretoFront(finiteRows,'x','y','lower','higher')), ['cheap','quality','tied']);
   assert.deepEqual(ids(paretoFront(finiteRows,'x','y','lower','lower')), ['cheap','third','tied']);

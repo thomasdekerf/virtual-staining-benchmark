@@ -63,6 +63,27 @@ for entry in index['runs']:
             assert all(math.isfinite(x) and 0<=d<=1 for x,d in s['density'])
 
 verify_public_inventory(root, index, run_details)
+# New ORION reports use a separately sealed comparison cohort. Replaying only
+# their portable metadata adapters verifies every original checkpoint, complete
+# cohort and exact whole score object; no model or private workspace is needed.
+from orion_hat_completed_core import integrate as reviewed_hat_core
+from orion_histdist_completed_core import integrate as reviewed_histdist_core
+reviewed_ORION=[]
+for reviewed_collector in (reviewed_hat_core,reviewed_histdist_core):
+    checked=reviewed_collector(root.parent/'__public_metadata_only__',run_details)
+    for row in checked['evaluations']:
+        assert row['new_evaluation'] is False, 'Reviewed full ORION report is missing'
+        assert next(e for e in run_details[row['run_id']]['evaluations'] if e['id']==row['evaluation']['id'])==row['evaluation']
+        reviewed_ORION.append(row['evaluation']['id'])
+assert len(reviewed_ORION)==9 and len(set(reviewed_ORION))==9
+assert index['orion_full_core_publication']['evaluation_ids']==sorted(reviewed_ORION)
+assert index['orion_full_core_publication']['optional_literature_metrics_complete'] is False
+local_activity=json.loads((root/'data/local-evaluation-activity.json').read_text())
+assert local_activity==index['local_evaluation_activity'] and local_activity['remaining_estimate_hours']==0
+assert local_activity['full_core_results_published'] and not local_activity['all_optional_literature_metrics_complete']
+assert len(local_activity['runs'])==4 and all(row['status']=='complete' and
+    row['val']==dict(processed=12402,expected=12402) and row['test']==dict(processed=10952,expected=10952)
+    for row in local_activity['runs']), 'Completed original HAT evaluations must not remain running'
 experiment_counts = validate_feed(json.loads((root / FEED).read_text()))
 assert all(experiment_counts.values()), 'Experiment results are missing'
 

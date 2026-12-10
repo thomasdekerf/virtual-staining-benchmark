@@ -1,0 +1,149 @@
+{
+  "schema": "reviewed_orion_histdist_TEST_publication_v1",
+  "run_id": "histdist_reference_job1382601",
+  "checkpoint_sha256": "77ecd3e894ed9b6c8470347cd432a117d9b2da43c287691b54154fcb8cd9d3bb",
+  "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+  "evaluation": {
+    "id": "8808e95921dc",
+    "dataset": "orion",
+    "marker": "H&E",
+    "split": "test",
+    "n": 10952,
+    "protocol": "Box SSIM \u00b7 256px \u00b7 n=10,952",
+    "metrics": {
+      "psnr": 18.199260641311188,
+      "ssim": 0.2819778961888014,
+      "mae": 0.09714103668623375,
+      "delta_e76": 12.688340387699638,
+      "lpips": 0.3848483349346958
+    },
+    "rankable": true,
+    "partial": false,
+    "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+    "checkpoint_sha256": "77ecd3e894ed9b6c8470347cd432a117d9b2da43c287691b54154fcb8cd9d3bb",
+    "crop_size": 256,
+    "coverage": {
+      "psnr": 10952,
+      "ssim": 10952,
+      "mae": 10952,
+      "delta_e76": 10952,
+      "lpips": 10952
+    },
+    "metric_protocol": "Original ORION 17-channel fixed-proxy adaptation, registered canvas resize then center256; native100+100 diffusion steps with BF16 forward/FP32 weights and metrics; project11x11 box SSIM, AlexNet LPIPS0.1.4; original metric-module batch SUMs divided by actual10952 tiles.",
+    "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+    "comparison_protocol_review_sha256": "4bf42c208e23efa424579f77d80b4abd54971b0d5c1e95280e1e6bae88c14f38",
+    "evidence": {
+      "file": "artifacts/evaluation_only_audit_20261207/orion_diffusion/histdist_reference_job1382601/test_native100x100_core_v1/summary.json",
+      "sha256": "4b30e7c07ce24006106df607d1e364904b034afe1900f174e0f6e136964229ab"
+    },
+    "selection": "Original fixed512-VAL-LPIPS-selected best.pt at2000 updates; fixed before TEST. No reselection.",
+    "position": {
+      "global_step": 2000
+    },
+    "as_of": "2026-12-09T12:04:43.651482+00:00",
+    "metric_scope": "Full TEST core5 image metrics only; no optional pathology/feature metrics or exact original-paper reproduction claim.",
+    "native_execution_profile": "ORION17 fixed proxy; BF16 autocast/FP32 metrics; batch8;100 inversion+100 translation; seed20260918; TF32 off."
+  },
+  "qualification_audit_sha256": "f1e971c8ca74be78aa1d82328088904de3f545f2ef95345a23cf6183c8c17fc1",
+  "source_review_sha256": "4bf42c208e23efa424579f77d80b4abd54971b0d5c1e95280e1e6bae88c14f38",
+  "summary_sha256": "4b30e7c07ce24006106df607d1e364904b034afe1900f174e0f6e136964229ab",
+  "runner_sha256": "dca8548ef1ec3f65f76076c50f46cf35f24b9a476f07a9b54f8b1fe56b885c79",
+  "pretrained_assets_receipt_sha256": "61c7d44fd38bec025a98d90471309cb3261c647c0e1e7002366f5db1d90f60ab",
+  "target_leak_source_audit_sha256": "241d9ffa68f878ceab7a774c60164ac31f40120c3f538134dfdb0ce7582f6a7d",
+  "metric_assets_receipt_sha256": "faee22fd91dddb7d8034af52ae1103c33e721a3ccba72d203902bd5abbff03f4",
+  "native_source_files": {
+    "histdist.py": "72039a955013682786547ce8575ddc4fcb678267bdb40a104fa3896e00ff0de4",
+    "data.py": "0c5b3a63222a0a5a80a4d56117521112f4694ffa79b01ab50b2ec0f5a933c3c5",
+    "metrics.py": "f74def1f5a2c43311fcd170af1f3014ce26b66658e6c4f856c28d9fac5746974",
+    "losses.py": "55e73c5234f34a077083dc7c7e0f3aba7da596da6985786ed7be1389dc1ed98f",
+    "cache_fp32.py": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461"
+  },
+  "native_pretrained_assets": {
+    "sd15/model_index.json": {
+      "sha256": "e2f6f22e274374010aec30c79eb2d6e53fff4a36ac0225523a92cb2d41a83347",
+      "bytes": 541
+    },
+    "sd15/vae/config.json": {
+      "sha256": "786a7d21647ddea6a04b9675c03d3cb45e90a2f3c6da5fbda2c54ade040036de",
+      "bytes": 547
+    },
+    "sd15/vae/diffusion_pytorch_model.safetensors": {
+      "sha256": "a2b5134f4dbc140d9c11f11cba3233099e00af40f262f136c691fb7d38d2194c",
+      "bytes": 334643276
+    },
+    "sd15/scheduler/scheduler_config.json": {
+      "sha256": "699cce92eb7c122e2eb7dfdea78e6187fda76a5ed4a8e42319b85610e620e091",
+      "bytes": 308
+    },
+    "sd15/unet/config.json": {
+      "sha256": "78f474de6bab3d893868f37be97b636ae65c0df3073ed3256ca458ff599b5f96",
+      "bytes": 743
+    },
+    "sd15/unet/diffusion_pytorch_model.safetensors": {
+      "sha256": "19da7aaa4b880e59d56843f1fcb4dd9b599c28a1d9d9af7c1143057c8ffae9f1",
+      "bytes": 3438167540
+    },
+    "sd15/tokenizer/vocab.json": {
+      "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "bytes": 1059962
+    },
+    "sd15/tokenizer/tokenizer_config.json": {
+      "sha256": "00439066fcba73de57644cf41e4e3b9f2dbb09d7f3fc2005898ba52399045882",
+      "bytes": 806
+    },
+    "sd15/tokenizer/special_tokens_map.json": {
+      "sha256": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac",
+      "bytes": 472
+    },
+    "sd15/tokenizer/merges.txt": {
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "bytes": 524619
+    },
+    "sd15/text_encoder/model.safetensors": {
+      "sha256": "d008943c017f0092921106440254dbbe00b6a285f7883ec8ba160c3faad88334",
+      "bytes": 492265874
+    },
+    "sd15/text_encoder/config.json": {
+      "sha256": "845df614cb9327ae7bbea027316246fae917827407da6df13572e41b5f93b4cc",
+      "bytes": 617
+    },
+    "phikon/model.safetensors": {
+      "sha256": "d01642bfeb683c6b039622eca273e0a8e4208065a4595b63edba178c1c4cfa68",
+      "bytes": 345579424
+    },
+    "phikon/config.json": {
+      "sha256": "5348a14c94389d2eaed3c3a06727500e038a7723bc6d368acd03abd4bd2ce9eb",
+      "bytes": 492
+    },
+    "phikon/preprocessor_config.json": {
+      "sha256": "c7dd64586cb847a7f9e1155273afcdd67044052df86cd244b9df69df0d43289b",
+      "bytes": 171
+    }
+  },
+  "native_pretrained_revisions": {
+    "sd15": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+    "phikon": "057cc0295895c2df3dd7681a89680da6015cbefe"
+  },
+  "native_packages": {
+    "diffusers": "0.32.2",
+    "transformers": "4.46.3",
+    "huggingface_hub": "0.27.1",
+    "tokenizers": "0.20.3"
+  },
+  "full_TEST_count": 10952,
+  "selected_step": 2000,
+  "terminal_step": 10000,
+  "training_completion_basis": "Original archived run early-stopped at10000 of30000 configured updates; fixed best at2000 selected on512 VAL tiles. No new training or retrospective modern training-gate claim.",
+  "native_profile_disclosure": "Original ORION fixed-proxy adaptation, not exact original-paper dataset reproduction; frozen standard box11 SSIM helper is explicitly versioned rather than claiming the unavailable old whole losses module.",
+  "chemical_HE_intensities_as_condition": false,
+  "no_checkpoint_reselection": true,
+  "no_VAL_rerun": true,
+  "no_new_training": true,
+  "optional_metrics_complete": false,
+  "standalone_OS_exit_code_receipt_available": false,
+  "completion_evidence": "Atomic full summary and matching terminal stdout completion; no runtime errors; complete immutable output cache.",
+  "evaluation_seconds": 8739.353001564974,
+  "completed_utc": "2026-12-09T12:04:43.651482+00:00",
+  "inference_device": "Ubuntu NVIDIA RTX4080SUPER",
+  "source_warning": "This is the original ORION fixed-proxy adaptation with nativeBF16 100+100 inference. Original VAL metrics and training curves keep their original provenance; this TEST does not retroactively bind their checkpoint or sampler."
+}

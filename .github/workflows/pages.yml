@@ -59,6 +59,8 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_breast_marker_finals.py'
           python3 -m unittest discover -s tools -p 'test_reference_breast_status.py'
           python3 -m unittest discover -s tools -p 'test_orion_completed_core.py'
+          python3 -m unittest discover -s tools -p 'test_orion_hat_completed_core.py'
+          python3 -m unittest discover -s tools -p 'test_orion_histdist_completed_core.py'
           python3 -m unittest discover -s tools -p 'test_breast_marker_dcl_final.py'
           python3 -m unittest discover -s tools -p 'test_completed_nontraining_finals.py'
           python3 -m unittest discover -s tools -p 'test_breast_completed_curves.py'

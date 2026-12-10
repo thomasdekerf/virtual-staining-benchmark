@@ -37,6 +37,7 @@ LOCAL_HAT_SOURCES = {
     'cache_fp32.py': 'e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461',
 }
 LOCAL_HAT_RUNNER = '1a7bc8242b7a6e842e654652cd085f8649b42f0909c9e5f74e45991cf9bf752b'
+ORION_FULL_CORE_COLLECTORS = ('orion_hat_completed_core', 'orion_histdist_completed_core')
 
 
 def read(path):
@@ -84,6 +85,56 @@ def preserve_whole_evaluations(runs, prior):
             if old.get(key) is not None:
                 require(current.get(key) == old[key], 'Existing selected-checkpoint or cohort lineage changed')
         runs[rid]['evaluations'] = [copy.deepcopy(old) if e['id'] == eid else e for e in runs[rid]['evaluations']]
+
+
+def merge_reviewed_result(runs, result):
+    """Merge separate reviewed results without replacing a run's score history."""
+    for rid, update in result['run_updates'].items():
+        require(rid in runs and 'evaluations' not in update,
+                'Completed metadata patches cannot invent runs or replace evaluations')
+        runs[rid].update(copy.deepcopy(update))
+    for item in result['evaluations']:
+        target = runs[item['run_id']]['evaluations']
+        old = [e for e in target if e['id'] == item['evaluation']['id']]
+        require(not old or old == [item['evaluation']], 'Reviewed collector changed an existing whole result')
+        if not old:
+            target.append(copy.deepcopy(item['evaluation']))
+
+
+def collect_orion_full_core(workspace, runs, source=None):
+    changes, proofs = [], {}
+    for name in ORION_FULL_CORE_COLLECTORS:
+        module = importlib.import_module(name)
+        result = module.integrate(workspace, runs, source)
+        merge_reviewed_result(runs, result)
+        changes.extend(result['evaluations'])
+        proofs[name] = result['public_proof']
+    return changes, proofs
+
+
+def reconcile_completed_local_activity(site, workspace, index, runs):
+    """Replace stale HAT progress only after all eight exact reports are present."""
+    import orion_hat_completed_core as core
+    result = core.integrate(workspace, runs)
+    require(len(result['evaluations']) == 8 and
+            all(item['new_evaluation'] is False for item in result['evaluations']),
+            'Local completion requires the eight exact reviewed HAT reports')
+    packet = copy.deepcopy(index.get('local_evaluation_activity', {}))
+    packet.update(captured_utc=result['observed_utc'], device='NVIDIA RTX 4080 SUPER (Ubuntu)',
+        original_run_ids=list(core.RUN_IDS), source_sha256=copy.deepcopy(LOCAL_HAT_SOURCES),
+        runner_sha256=LOCAL_HAT_RUNNER, remaining_estimate_hours=0,
+        full_core_results_published=True, all_optional_literature_metrics_complete=False,
+        qualification_fixture_sha256=core.FIXTURE_SHA256,
+        independent_qualification_review_sha256=core.FINAL_REVIEW_SHA256,
+        runs=[copy.deepcopy(result['run_updates'][rid]['local_evaluation']) for rid in core.RUN_IDS])
+    # Validate the original queue, checkpoints, sources, geometry and full counts.
+    apply_local_activity(index, runs, packet)
+    # The generic activity renderer has no score authority. Restore the exact
+    # independently qualified metadata after its provisional-status overlay.
+    for rid, patch in result['run_updates'].items():
+        runs[rid].update(copy.deepcopy(patch))
+    write(Path(site) / 'dist/data/local-evaluation-activity.json', packet)
+    return packet
 
 
 def apply_metadata_gallery_additions(site, workspace, runs):
@@ -152,6 +203,12 @@ def apply_default_reviewed_collectors(site, workspace, data, runs, policy, sourc
         if name == 'completed_nontraining_finals':
             policy = module.admitted_policy(policy, result)
             data['completed_nontraining_finals'] = result['policy']
+    new_changes, new_proofs = collect_orion_full_core(workspace, runs, source)
+    changes.extend(new_changes)
+    data['orion_full_core_publication'] = dict(
+        comparison_protocol='ORION native256 box11 AlexNet core sums v1',
+        evaluation_ids=sorted(item['evaluation']['id'] for item in new_changes),
+        optional_literature_metrics_complete=False)
     import breast_marker_dcl_final as dcl
     for rid in dcl.RUN_IDS:
         runs[rid] = dcl.integrate_run(runs[rid], workspace)
@@ -184,6 +241,7 @@ def apply_default_reviewed_collectors(site, workspace, data, runs, policy, sourc
             write(path, record)
     local = Path(site) / 'dist/data/local-evaluation-activity.json'
     if local.exists(): apply_local_activity(data, runs, read(local))
+    reconcile_completed_local_activity(site, workspace, data, runs)
     return data, policy, changes
 
 
@@ -236,7 +294,7 @@ def apply_local_activity(index, runs, packet):
     index['local_evaluation_activity'] = copy.deepcopy(packet)
 
 
-def refresh(site, workspace, collectors=('orion', 'dcl', 'nonbreast'), *, local_activity=None, public_baseline=None):
+def refresh(site, workspace, collectors=('orion', 'dcl', 'nonbreast', 'orion_full'), *, local_activity=None, public_baseline=None):
     site, workspace = Path(site), Path(workspace)
     dist = site / 'dist'
     before = read(dist / 'data/index.json')
@@ -284,6 +342,14 @@ def refresh(site, workspace, collectors=('orion', 'dcl', 'nonbreast'), *, local_
         policy = module.admitted_policy(policy, result)
         public_proofs['completed_nontraining_finals'] = result['policy']
         index['completed_nontraining_finals'] = copy.deepcopy(result['policy'])
+    if 'orion_full' in collectors:
+        new_changes, new_proofs = collect_orion_full_core(workspace, runs, source)
+        changes.extend(new_changes)
+        public_proofs.update(new_proofs)
+        index['orion_full_core_publication'] = dict(
+            comparison_protocol='ORION native256 box11 AlexNet core sums v1',
+            evaluation_ids=sorted(item['evaluation']['id'] for item in new_changes),
+            optional_literature_metrics_complete=False)
     if 'dcl' in collectors:
         import breast_marker_dcl_final as module
         for rid in module.RUN_IDS:
@@ -355,7 +421,7 @@ def refresh(site, workspace, collectors=('orion', 'dcl', 'nonbreast'), *, local_
         allowed_models = {model['id'] for model in index['models']}
         gpu['unclassified_allocations'] = [job for job in gpu['jobs'] if job.get('model') not in allowed_models]
         gpu['jobs'] = [job for job in gpu['jobs'] if job.get('model') in allowed_models]
-        archive_note = ('The 26 TB archive is mounted and readable. Deferred records retain their individual checkpoint, source, data and learning-rate checks. New training waits until evaluation and publication work is finished.')
+        archive_note = ('The 26 TB archive is mounted and readable. Deferred records retain their individual checkpoint, source, data and learning-rate checks. Training and evaluation status comes from its dated scheduler observation.')
         if gpu.get('blocked'): gpu['blocked']['reason'] = archive_note
         if index.get('training_audit'):
             index['training_audit']['archive_availability'] = copy.deepcopy(archive)
@@ -378,6 +444,9 @@ def refresh(site, workspace, collectors=('orion', 'dcl', 'nonbreast'), *, local_
         write(dist / 'data/local-evaluation-activity.json', packet)
         source(local_activity, 'Saved Ubuntu evaluation progress; separate from H200 cluster allocations')
 
+    if 'orion_full' in collectors:
+        reconcile_completed_local_activity(site, workspace, index, runs)
+
     quality_proofs = apply_metadata_gallery_additions(site, workspace, runs)
     public_proofs.update(quality_proofs)
     index.update(quality_proofs)
@@ -389,6 +458,8 @@ def refresh(site, workspace, collectors=('orion', 'dcl', 'nonbreast'), *, local_
     stamp = max([before['snapshot']] + [e.get('as_of', before['snapshot']) for row in runs.values() for e in row['evaluations']]
                 + ([read(local_activity)['captured_utc']] if local_activity else [])
                 + ([index['live_resource_observation']['snapshot']] if index.get('live_resource_observation') else []))
+    if index.get('local_evaluation_activity'):
+        stamp = max(stamp, index['local_evaluation_activity']['captured_utc'])
     if index.get('breast_gallery_recovery'):
         stamp = max(stamp, index['breast_gallery_recovery']['native_render_completed_utc'])
     if index.get('native_bbdm_ihc_gallery'):
@@ -463,7 +534,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', type=Path, required=True)
     parser.add_argument('--site', type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument('--collectors', default='orion,dcl,nonbreast')
+    parser.add_argument('--collectors', default='orion,dcl,nonbreast,orion_full')
     parser.add_argument('--local-activity', type=Path)
     parser.add_argument('--public-baseline', type=Path, help='Exact previously delivered public index, when rebuilding a staged update')
     args = parser.parse_args()

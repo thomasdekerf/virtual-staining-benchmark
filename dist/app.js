@@ -1,4 +1,4 @@
-import {renderOverview,disposeOverview} from './overview.js?v=76c3868ff014';
+import {renderOverview,disposeOverview} from './overview.js?v=1afad21d7d3c';
 import {renderExperimentExplorer} from './experiment-explorer.js?v=20261207-scientific-hold';
 import {renderCoverageAudit} from './coverage-audit.js?v=20261207-scientific-hold';
 import {renderPredictionGallery,disposePredictionGallery} from './prediction-gallery.js?v=1fd092b637d2';

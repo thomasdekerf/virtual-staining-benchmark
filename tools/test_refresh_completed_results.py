@@ -63,6 +63,70 @@ class CompletedPublisher(unittest.TestCase):
         packet = self.packet(); packet['runs'][0]['status'] = 'complete'
         with self.assertRaises(ValueError): m.apply_local_activity({}, self.runs(), packet)
 
+    def full_runs(self):
+        data = m.read(SITE / 'dist/data/index.json')
+        return {r['id']: m.read(SITE / 'dist/data/runs' / (r['id'] + '.json')) for r in data['runs']}
+
+    def test_exact_nine_ORION_reports_preserve_history_and_replay_idempotently(self):
+        runs = self.full_runs(); original = copy.deepcopy(runs)
+        prior = m.objects(original.values())
+        with TemporaryDirectory() as workspace:
+            changes, proofs = m.collect_orion_full_core(workspace, runs)
+            first = copy.deepcopy(runs)
+            again, _ = m.collect_orion_full_core(workspace, runs)
+        self.assertEqual(len(changes), 9)
+        self.assertEqual(set(proofs), set(m.ORION_FULL_CORE_COLLECTORS))
+        self.assertTrue(all(not row['new_evaluation'] for row in again))
+        self.assertEqual(runs, first)
+        self.assertTrue(all(m.objects(runs.values()).get(k) == v for k, v in prior.items()))
+        affected = {row['run_id'] for row in changes}
+        for rid in runs:
+            if rid not in affected:
+                self.assertEqual(runs[rid], original[rid])
+            else:
+                for key in ('curves', 'gallery', 'configuration', 'distributions', 'training_hours', 'crop_size'):
+                    self.assertEqual(runs[rid].get(key), original[rid].get(key))
+        self.assertTrue(all(row['evaluation']['comparison_protocol'] ==
+            'ORION native256 box11 AlexNet core sums v1' for row in changes))
+
+    def test_reviewed_completion_replaces_stale_activity_without_H200_allocation(self):
+        runs = self.full_runs(); index = dict(gpu_activity=dict(own_training_gpus=0, own_evaluation_gpus=0))
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp); (site / 'dist/data').mkdir(parents=True)
+            m.collect_orion_full_core(tmp, runs)
+            m.apply_local_activity(index, runs, self.packet())
+            before = copy.deepcopy(m.objects(runs.values()))
+            packet = m.reconcile_completed_local_activity(site, tmp, index, runs)
+            self.assertEqual(packet['remaining_estimate_hours'], 0)
+            self.assertTrue(packet['full_core_results_published'])
+            self.assertFalse(packet['all_optional_literature_metrics_complete'])
+            self.assertTrue(all(row['status'] == 'complete' and row['val']['processed'] == 12402
+                and row['test']['processed'] == 10952 for row in packet['runs']))
+            for rid in m.LOCAL_HAT_CHECKPOINTS:
+                self.assertEqual(runs[rid]['state'], 'Evaluated')
+                self.assertFalse(runs[rid]['execution_active'])
+            self.assertEqual(m.objects(runs.values()), before)
+            self.assertEqual(index['gpu_activity'], dict(own_training_gpus=0, own_evaluation_gpus=0))
+
+    def test_completion_flags_cannot_replace_missing_or_changed_reviewed_report(self):
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp); (site / 'dist/data').mkdir(parents=True)
+            for corruption in ('missing', 'changed'):
+                runs = self.full_runs(); m.collect_orion_full_core(tmp, runs)
+                rid = next(iter(m.LOCAL_HAT_CHECKPOINTS))
+                full = next(e for e in runs[rid]['evaluations'] if e.get('comparison_protocol') ==
+                    'ORION native256 box11 AlexNet core sums v1' and e['split'] == 'test')
+                if corruption == 'missing': runs[rid]['evaluations'].remove(full)
+                else: full['metrics']['ssim'] += 1e-8
+                runs[rid].update(evaluation_complete=True, full_core_evaluation_complete=True)
+                with self.subTest(corruption=corruption), self.assertRaises(ValueError):
+                    m.reconcile_completed_local_activity(site, tmp, {}, runs)
+
+    def test_metadata_patch_cannot_replace_entire_evaluation_history(self):
+        result = dict(run_updates={'r': dict(evaluations=[])}, evaluations=[])
+        with self.assertRaises(ValueError):
+            m.merge_reviewed_result({'r': dict(evaluations=[{'id': 'old'}])}, result)
+
     def test_whole_old_object_is_preserved_without_retrofitting_unknown_checkpoint(self):
         old = dict(id='e', dataset='orion', marker='H&E', split='val', n=12402, protocol='legacy',
                    rankable=True, metrics={'ssim': .6}, evidence={'old': 'entire object'}, as_of='old')

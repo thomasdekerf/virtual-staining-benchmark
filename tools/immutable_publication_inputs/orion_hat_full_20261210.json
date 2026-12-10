@@ -1,0 +1,1137 @@
+{
+  "schema": "reviewed_orion_HAT4_full_core_publication_v1",
+  "completion_capture_sha256": "ee42097bc55216b325e2e21009feac8d4895f9df450966749a30ca0e86dbacd9",
+  "native_source_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+  "cache_source_review_sha256": "655ea4d36690b5c3827e0d4b253a5f6536f2acafacf2fba391b3e1669c9d226d",
+  "queue_completion_sha256": "e4e970d088dc9338333c3e26b5cf1c19c4388e2f33ee6b7abcd2ef2bca544ce3",
+  "metric_asset_context": {
+    "shared_asset_receipt_sha256": "faee22fd91dddb7d8034af52ae1103c33e721a3ccba72d203902bd5abbff03f4",
+    "shared_asset_context_sha256": "807418f75485293f6c588f83d56912d31fc25b22d51eadb7a2524119225deda7",
+    "runtime_distribution_versions": {
+      "torch": "2.7.1+cu128",
+      "torchvision": "0.22.1+cu128",
+      "lpips": "0.1.4",
+      "scipy": "1.14.1"
+    },
+    "assets": {
+      "AlexNet_ImageNet1K": {
+        "bytes": 244408911,
+        "sha256": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02"
+      },
+      "LPIPS_AlexNet_v0_1_calibration": {
+        "bytes": 6009,
+        "sha256": "df73285e35b22355a2df87cdb6b70b343713b667eddbda73e1977e0c860835c0"
+      }
+    }
+  },
+  "native_source_files": {
+    "hat.py": "f872d449053d621d84630c9ef781aaecdaa48fae4658e3b0e1b86949dae34ccf",
+    "hat_arch.py": "6b1f648ff0da2022d9001db9258682c47554bda594f401004dec66ade0d938ca",
+    "data.py": "0c5b3a63222a0a5a80a4d56117521112f4694ffa79b01ab50b2ec0f5a933c3c5",
+    "metrics.py": "f74def1f5a2c43311fcd170af1f3014ce26b66658e6c4f856c28d9fac5746974",
+    "losses.py": "55e73c5234f34a077083dc7c7e0f3aba7da596da6985786ed7be1389dc1ed98f"
+  },
+  "runner_sha256": "1a7bc8242b7a6e842e654652cd085f8649b42f0909c9e5f74e45991cf9bf752b",
+  "cache_helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+  "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+  "runs": {
+    "hat_l_charbonnier_lpips_long128_job1356114": {
+      "checkpoint_sha256": "58545531c9e6be3c279a7c710782abb8b2833f99fa6731a260313277ede878c2",
+      "checkpoint_bytes": 490685749,
+      "selected_step": 25500,
+      "terminal_step": 30500,
+      "training_crop_size": 128,
+      "evaluation_crop_size": 256,
+      "historical_evaluations": [
+        {
+          "id": "8ea394ecb6e8",
+          "dataset": "orion",
+          "split": "val",
+          "n": 1024,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=1,024",
+          "metrics": {
+            "delta_e76": 6.373569937422872,
+            "loss": 0.05120721769344527,
+            "lpips": 0.24386439856607467,
+            "mae": 0.05108929589187028,
+            "psnr": 23.05775760859251,
+            "ssim": 0.5809546154923737,
+            "total_objective": 0.063400437621749
+          },
+          "marker": "H&E",
+          "rankable": true,
+          "position": 25500,
+          "evidence": {
+            "file": "docs/JOB_OVERVIEW.json",
+            "record": "hat_l_charbonnier_lpips_long128_job1356114"
+          },
+          "as_of": "2026-09-18T13:53:32.163414+00:00",
+          "selection": "Saved selected validation checkpoint in historical run snapshot"
+        },
+        {
+          "id": "13a673360f00",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "monitor",
+          "n": null,
+          "protocol": "Latest training validation \u00b7 128px \u00b7 tile count not recorded",
+          "metrics": {
+            "delta_e76": 6.460568091832101,
+            "loss": 0.051681393109902274,
+            "lpips": 0.24553502985509112,
+            "mae": 0.051597421064798255,
+            "psnr": 23.042579516768456,
+            "ssim": 0.5822408262174577,
+            "total_objective": 0.06395814460265684
+          },
+          "rankable": false,
+          "evidence": {
+            "file": "benchmark-site/.source-cache/orion/hat_l_charbonnier_lpips_long128_job1356114/status.json",
+            "sha256": "bdc7a4cf8206cfb0a8e9650b58bf7781017e568dac426ffc183b7a6321aef762"
+          },
+          "position": 30500,
+          "as_of": "2026-11-22T10:43:26.139277+00:00"
+        }
+      ],
+      "evaluations": [
+        {
+          "id": "fafe4345819c",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "val",
+          "n": 12402,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=12,402",
+          "metrics": {
+            "psnr": 23.117137475237502,
+            "ssim": 0.5845160673095648,
+            "mae": 0.05100653915780338,
+            "delta_e76": 6.3755641945560715,
+            "lpips": 0.24229501172662302
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+          "checkpoint_sha256": "58545531c9e6be3c279a7c710782abb8b2833f99fa6731a260313277ede878c2",
+          "crop_size": 256,
+          "training_crop_size": 128,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 12402,
+            "lpips": 12402,
+            "mae": 12402,
+            "psnr": 12402,
+            "ssim": 12402
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_charbonnier_lpips_long128_job1356114/val_core_v1/summary.json",
+            "sha256": "09690436c123ddf09f88cfd9efecae2ee7d7023521b9575b86748f23b240ac08"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 25500
+          },
+          "as_of": "2026-12-08T01:55:03.279098+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        },
+        {
+          "id": "3ec204420c2f",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "test",
+          "n": 10952,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=10,952",
+          "metrics": {
+            "psnr": 23.012021160195395,
+            "ssim": 0.5760569780781984,
+            "mae": 0.05400461375194964,
+            "delta_e76": 6.723560679864501,
+            "lpips": 0.2288896694284142
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+          "checkpoint_sha256": "58545531c9e6be3c279a7c710782abb8b2833f99fa6731a260313277ede878c2",
+          "crop_size": 256,
+          "training_crop_size": 128,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 10952,
+            "lpips": 10952,
+            "mae": 10952,
+            "psnr": 10952,
+            "ssim": 10952
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_charbonnier_lpips_long128_job1356114/test_core_v1/summary.json",
+            "sha256": "25c3810f3383ba7f1852bc31fccebb32eefe65b22717ff2419e91565960f5a4d"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 25500
+          },
+          "as_of": "2026-12-08T06:12:13.503864+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        }
+      ],
+      "completion": {
+        "val": {
+          "summary_sha256": "09690436c123ddf09f88cfd9efecae2ee7d7023521b9575b86748f23b240ac08",
+          "progress_sha256": "d8c01a896743b80e7fbcbfbf04fb9b0feb1a1aa56109d97504e80e4963365af2",
+          "cache_receipt_sha256": "33b3d5ed4a5d9f6fe56ff3366cecea31cb94de305d9ed89ec45ceb2b52c47102",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_charbonnier_lpips_long128_job1356114",
+              "checkpoint_sha256": "58545531c9e6be3c279a7c710782abb8b2833f99fa6731a260313277ede878c2",
+              "split": "val",
+              "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 12402,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              12402,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 12402,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 12402,
+            "sha256": "fb2a24548f8a26b90558a6c7d8fca925f9021c2f1d921d7335beca5d7fd2d164",
+            "bytes": 9753329792,
+            "target_written_prefix": 12402,
+            "target_sha256": "df6fad42220e9c482c118f2d40d15bc0a3d75920c6a1e7763c243c6180b0414d"
+          },
+          "runtime_seconds": 17456.784440182382,
+          "completed_utc": "2026-12-08T01:55:03.279098+00:00",
+          "metric_sums": {
+            "psnr": 286698.7389678955,
+            "ssim": 7249.168266773224,
+            "mae": 632.5830986350775,
+            "delta_e76": 79069.7471408844,
+            "lpips": 3004.9427354335785
+          }
+        },
+        "test": {
+          "summary_sha256": "25c3810f3383ba7f1852bc31fccebb32eefe65b22717ff2419e91565960f5a4d",
+          "progress_sha256": "1c265f6471d9d8ae5d8e479311d379a805bc77241e53a4234c63b186782fe27e",
+          "cache_receipt_sha256": "6e4d543062367337094f2ff80ebd58309e6e5edbd45e9ba26072e3d00c7b6e88",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_charbonnier_lpips_long128_job1356114",
+              "checkpoint_sha256": "58545531c9e6be3c279a7c710782abb8b2833f99fa6731a260313277ede878c2",
+              "split": "test",
+              "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 10952,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              10952,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 10952,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 10952,
+            "sha256": "d860db1483d9316669c2521904aaf9b76a6ba0164be5ed891005a3e68ea94e1a",
+            "bytes": 8613003392,
+            "target_written_prefix": 10952,
+            "target_sha256": "e5f91add19a917956dfceb2422b0f33cb4c56d3278149fce31d396b6a5854ebc"
+          },
+          "runtime_seconds": 15419.654242319055,
+          "completed_utc": "2026-12-08T06:12:13.503864+00:00",
+          "metric_sums": {
+            "psnr": 252027.65574645996,
+            "ssim": 6308.97602391243,
+            "mae": 591.4585298113525,
+            "delta_e76": 73636.436565876,
+            "lpips": 2506.7996595799923
+          }
+        }
+      },
+      "evaluation_seconds": 32876.43868250144,
+      "completed_utc": "2026-12-08T06:12:22.303765+00:00",
+      "original_native_early_stop": true,
+      "original_native_bad_rounds": 10,
+      "original_native_budget_pause": false
+    },
+    "hat_l_charbonnier_lpips_long256_job1356129": {
+      "checkpoint_sha256": "584926fc3c2ad42cddeaedb0ed998af2ce9713e1875247c840b8e5af5c085850",
+      "checkpoint_bytes": 490685941,
+      "selected_step": 28000,
+      "terminal_step": 33000,
+      "training_crop_size": 256,
+      "evaluation_crop_size": 256,
+      "historical_evaluations": [
+        {
+          "id": "e1e74b2c9d20",
+          "dataset": "orion",
+          "split": "val",
+          "n": 1024,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=1,024",
+          "metrics": {
+            "delta_e76": 6.214554884470999,
+            "loss": 0.05021064695029054,
+            "lpips": 0.23992034484399483,
+            "mae": 0.05011393159657018,
+            "psnr": 23.2012505158782,
+            "ssim": 0.5842543081380427,
+            "total_objective": 0.06220666419249028
+          },
+          "marker": "H&E",
+          "rankable": true,
+          "position": 28000,
+          "evidence": {
+            "file": "docs/JOB_OVERVIEW.json",
+            "record": "hat_l_charbonnier_lpips_long256_job1356129"
+          },
+          "as_of": "2026-09-18T13:53:32.163414+00:00",
+          "selection": "Saved selected validation checkpoint in historical run snapshot"
+        },
+        {
+          "id": "27dbfb903672",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "monitor",
+          "n": null,
+          "protocol": "Latest training validation \u00b7 256px \u00b7 tile count not recorded",
+          "metrics": {
+            "delta_e76": 6.55651471298188,
+            "loss": 0.05246096332848538,
+            "lpips": 0.2438401227700524,
+            "mae": 0.05233696130744647,
+            "psnr": 22.859470158815384,
+            "ssim": 0.5844944964628667,
+            "total_objective": 0.064652969466988
+          },
+          "rankable": false,
+          "evidence": {
+            "file": "benchmark-site/.source-cache/orion/hat_l_charbonnier_lpips_long256_job1356129/status.json",
+            "sha256": "da720cc6b4163315f08ad83d4959bc413e60c7b660a43d873a479cdd41887ed8"
+          },
+          "position": 33000,
+          "as_of": "2026-11-22T10:43:26.139277+00:00"
+        }
+      ],
+      "evaluations": [
+        {
+          "id": "c6999ac72418",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "val",
+          "n": 12402,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=12,402",
+          "metrics": {
+            "psnr": 23.233103006698492,
+            "ssim": 0.5876954271512308,
+            "mae": 0.050156209330391235,
+            "delta_e76": 6.234604326414881,
+            "lpips": 0.23876300901823364
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+          "checkpoint_sha256": "584926fc3c2ad42cddeaedb0ed998af2ce9713e1875247c840b8e5af5c085850",
+          "crop_size": 256,
+          "training_crop_size": 256,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 12402,
+            "lpips": 12402,
+            "mae": 12402,
+            "psnr": 12402,
+            "ssim": 12402
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_charbonnier_lpips_long256_job1356129/val_core_v1/summary.json",
+            "sha256": "35c7930c99dd9ff3348d898cc6bffdbf0153620fcef583f4301ed9821e3a86e4"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 28000
+          },
+          "as_of": "2026-12-08T11:03:47.405498+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        },
+        {
+          "id": "e535e9723179",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "test",
+          "n": 10952,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=10,952",
+          "metrics": {
+            "psnr": 23.030914455020923,
+            "ssim": 0.5793283244090154,
+            "mae": 0.05378529260884372,
+            "delta_e76": 6.78620085860361,
+            "lpips": 0.22729002081342123
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+          "checkpoint_sha256": "584926fc3c2ad42cddeaedb0ed998af2ce9713e1875247c840b8e5af5c085850",
+          "crop_size": 256,
+          "training_crop_size": 256,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 10952,
+            "lpips": 10952,
+            "mae": 10952,
+            "psnr": 10952,
+            "ssim": 10952
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_charbonnier_lpips_long256_job1356129/test_core_v1/summary.json",
+            "sha256": "4564b128f77b1506298c6211bf418fe1990519e98cdce5788fde53c23fc78de1"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 28000
+          },
+          "as_of": "2026-12-08T15:20:53.771872+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        }
+      ],
+      "completion": {
+        "val": {
+          "summary_sha256": "35c7930c99dd9ff3348d898cc6bffdbf0153620fcef583f4301ed9821e3a86e4",
+          "progress_sha256": "6e6f496caee1ccdf1030f133ded65634ed5fefab4b0d9bacea3c61ffb0e09776",
+          "cache_receipt_sha256": "592b4c07f7e8c11bceba65b8951333e0ce0f5b60b7de0ceb5671c234d5dbe034",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_charbonnier_lpips_long256_job1356129",
+              "checkpoint_sha256": "584926fc3c2ad42cddeaedb0ed998af2ce9713e1875247c840b8e5af5c085850",
+              "split": "val",
+              "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 12402,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              12402,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 12402,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 12402,
+            "sha256": "3a1c211655f4f2d4307b4044c7dde138f4e154c42c7fb9bdf7d4f7ce3c4d415c",
+            "bytes": 9753329792,
+            "target_written_prefix": 12402,
+            "target_sha256": "df6fad42220e9c482c118f2d40d15bc0a3d75920c6a1e7763c243c6180b0414d"
+          },
+          "runtime_seconds": 17452.13185685291,
+          "completed_utc": "2026-12-08T11:03:47.405498+00:00",
+          "metric_sums": {
+            "psnr": 288136.9434890747,
+            "ssim": 7288.598687529564,
+            "mae": 622.0373081155121,
+            "delta_e76": 77321.56285619736,
+            "lpips": 2961.1388378441334
+          }
+        },
+        "test": {
+          "summary_sha256": "4564b128f77b1506298c6211bf418fe1990519e98cdce5788fde53c23fc78de1",
+          "progress_sha256": "7c501ac54fdec3257b1bb951d8988b4863477e17e203d4c3d25932b03f352f73",
+          "cache_receipt_sha256": "7817cde8cd0ccc409b67921476c58eafe1251bab7c219c0a700672de98de4e58",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_charbonnier_lpips_long256_job1356129",
+              "checkpoint_sha256": "584926fc3c2ad42cddeaedb0ed998af2ce9713e1875247c840b8e5af5c085850",
+              "split": "test",
+              "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 10952,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              10952,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 10952,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 10952,
+            "sha256": "e1ccddb9cbbc972b8cdc64239f70a7916fea356cb310d9beb7ef5988d82569ff",
+            "bytes": 8613003392,
+            "target_written_prefix": 10952,
+            "target_sha256": "e5f91add19a917956dfceb2422b0f33cb4c56d3278149fce31d396b6a5854ebc"
+          },
+          "runtime_seconds": 15416.38585055503,
+          "completed_utc": "2026-12-08T15:20:53.771872+00:00",
+          "metric_sums": {
+            "psnr": 252234.57511138916,
+            "ssim": 6344.803808927536,
+            "mae": 589.0565246520564,
+            "delta_e76": 74322.47180342674,
+            "lpips": 2489.2803079485893
+          }
+        }
+      },
+      "evaluation_seconds": 32868.51770740794,
+      "completed_utc": "2026-12-08T15:21:04.187179+00:00",
+      "original_native_early_stop": true,
+      "original_native_bad_rounds": 10,
+      "original_native_budget_pause": false
+    },
+    "hat_l_l1_long128_job1356114": {
+      "checkpoint_sha256": "d9f5525c78353d15518ab90559df9c7e72e22d3e16fb05648ef25c6eeeefb1db",
+      "checkpoint_bytes": 490685621,
+      "selected_step": 18000,
+      "terminal_step": 24500,
+      "training_crop_size": 128,
+      "evaluation_crop_size": 256,
+      "historical_evaluations": [
+        {
+          "id": "9e8af00fc417",
+          "dataset": "orion",
+          "split": "val",
+          "n": 1024,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=1,024",
+          "metrics": {
+            "delta_e76": 6.3389341458678246,
+            "loss": 0.05119718363857828,
+            "lpips": 0.40448567405110225,
+            "mae": 0.05119718396599637,
+            "psnr": 23.08446691185236,
+            "ssim": 0.5929390722885728,
+            "total_objective": 0.05119718363857828
+          },
+          "marker": "H&E",
+          "rankable": true,
+          "position": 18000,
+          "evidence": {
+            "file": "docs/JOB_OVERVIEW.json",
+            "record": "hat_l_l1_long128_job1356114"
+          },
+          "as_of": "2026-09-18T13:53:32.163414+00:00",
+          "selection": "Saved selected validation checkpoint in historical run snapshot"
+        },
+        {
+          "id": "26c8d71a66ce",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "monitor",
+          "n": null,
+          "protocol": "Latest training validation \u00b7 128px \u00b7 tile count not recorded",
+          "metrics": {
+            "delta_e76": 6.152005004696548,
+            "loss": 0.05054087126336526,
+            "lpips": 0.40995351364836097,
+            "mae": 0.0505408711542259,
+            "psnr": 23.17935013771057,
+            "ssim": 0.5927886124700308,
+            "total_objective": 0.05054087126336526
+          },
+          "rankable": false,
+          "evidence": {
+            "file": "benchmark-site/.source-cache/orion/hat_l_l1_long128_job1356114/status.json",
+            "sha256": "9e73804f0fb9d8aab6979dfa6745f4f0857d8e4776f0318a18b938aeec20df80"
+          },
+          "position": 24500,
+          "as_of": "2026-11-22T10:43:26.139277+00:00"
+        }
+      ],
+      "evaluations": [
+        {
+          "id": "09e27aed288f",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "val",
+          "n": 12402,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=12,402",
+          "metrics": {
+            "psnr": 23.122916528129362,
+            "ssim": 0.596555723103568,
+            "mae": 0.05130634561134209,
+            "delta_e76": 6.38243284849866,
+            "lpips": 0.4002528262126832
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+          "checkpoint_sha256": "d9f5525c78353d15518ab90559df9c7e72e22d3e16fb05648ef25c6eeeefb1db",
+          "crop_size": 256,
+          "training_crop_size": 128,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 12402,
+            "lpips": 12402,
+            "mae": 12402,
+            "psnr": 12402,
+            "ssim": 12402
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_l1_long128_job1356114/val_core_v1/summary.json",
+            "sha256": "286f8e8e297b1428de8d4feccef23a0327188a5325b2755634b85ab47c2eeaef"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 18000
+          },
+          "as_of": "2026-12-08T20:12:32.988999+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        },
+        {
+          "id": "833b50d33087",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "test",
+          "n": 10952,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=10,952",
+          "metrics": {
+            "psnr": 23.086126115045207,
+            "ssim": 0.587427421196087,
+            "mae": 0.05370191099218088,
+            "delta_e76": 6.655650662082752,
+            "lpips": 0.39442140235136336
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+          "checkpoint_sha256": "d9f5525c78353d15518ab90559df9c7e72e22d3e16fb05648ef25c6eeeefb1db",
+          "crop_size": 256,
+          "training_crop_size": 128,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 10952,
+            "lpips": 10952,
+            "mae": 10952,
+            "psnr": 10952,
+            "ssim": 10952
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_l1_long128_job1356114/test_core_v1/summary.json",
+            "sha256": "5034e2b6631d3880a0958ba5dd23d4d8e15f66b4172ea9a7e0708f63e40d4ffa"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 18000
+          },
+          "as_of": "2026-12-09T00:29:36.844702+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        }
+      ],
+      "completion": {
+        "val": {
+          "summary_sha256": "286f8e8e297b1428de8d4feccef23a0327188a5325b2755634b85ab47c2eeaef",
+          "progress_sha256": "2427120641d7536438ba08ccffb548e402210a2e1949cdbc7c0c1b5d128d1b6c",
+          "cache_receipt_sha256": "80b9be199c127d0285356ebae2970caec99ce271b2c3aea38b46fea096d6a040",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_l1_long128_job1356114",
+              "checkpoint_sha256": "d9f5525c78353d15518ab90559df9c7e72e22d3e16fb05648ef25c6eeeefb1db",
+              "split": "val",
+              "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 12402,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              12402,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 12402,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 12402,
+            "sha256": "20a0eec53be023f05aceaf1c65a1970864575b061e9d18941661e3e299c57d39",
+            "bytes": 9753329792,
+            "target_written_prefix": 12402,
+            "target_sha256": "df6fad42220e9c482c118f2d40d15bc0a3d75920c6a1e7763c243c6180b0414d"
+          },
+          "runtime_seconds": 17455.5973979861,
+          "completed_utc": "2026-12-08T20:12:32.988999+00:00",
+          "metric_sums": {
+            "psnr": 286770.41078186035,
+            "ssim": 7398.48407793045,
+            "mae": 636.3012982718647,
+            "delta_e76": 79154.93218708038,
+            "lpips": 4963.935550689697
+          }
+        },
+        "test": {
+          "summary_sha256": "5034e2b6631d3880a0958ba5dd23d4d8e15f66b4172ea9a7e0708f63e40d4ffa",
+          "progress_sha256": "663926fd5f097ca7f71d7d97344c867aa9cbd8d01f1bbec8b1abb50823d7b0a5",
+          "cache_receipt_sha256": "7cd984f218e69b295ebe0939a20c8cb7b275b4ec11723ad14b48e9ac08ca941a",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_l1_long128_job1356114",
+              "checkpoint_sha256": "d9f5525c78353d15518ab90559df9c7e72e22d3e16fb05648ef25c6eeeefb1db",
+              "split": "test",
+              "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 10952,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              10952,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 10952,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 10952,
+            "sha256": "a7c6000911afc38c3454a18771eee71899aa2b04b32f82fe89274df326039ad7",
+            "bytes": 8613003392,
+            "target_written_prefix": 10952,
+            "target_sha256": "e5f91add19a917956dfceb2422b0f33cb4c56d3278149fce31d396b6a5854ebc"
+          },
+          "runtime_seconds": 15414.181056535104,
+          "completed_utc": "2026-12-09T00:29:36.844702+00:00",
+          "metric_sums": {
+            "psnr": 252839.2532119751,
+            "ssim": 6433.505116939545,
+            "mae": 588.143329186365,
+            "delta_e76": 72892.6860511303,
+            "lpips": 4319.703198552132
+          }
+        }
+      },
+      "evaluation_seconds": 32869.778454521205,
+      "completed_utc": "2026-12-09T00:29:46.033725+00:00",
+      "original_native_early_stop": true,
+      "original_native_bad_rounds": 10,
+      "original_native_budget_pause": false
+    },
+    "hat_l_l1_long256_job1356129": {
+      "checkpoint_sha256": "53af150634450d35e34b3d27c076f0835d841c380428b1a13d699b4e021d880e",
+      "checkpoint_bytes": 490685813,
+      "selected_step": 16500,
+      "terminal_step": 26500,
+      "training_crop_size": 256,
+      "evaluation_crop_size": 256,
+      "historical_evaluations": [
+        {
+          "id": "21e45aa8399f",
+          "dataset": "orion",
+          "split": "val",
+          "n": 1024,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=1,024",
+          "metrics": {
+            "delta_e76": 6.194827389903367,
+            "loss": 0.05039509786729468,
+            "lpips": 0.4054030929110013,
+            "mae": 0.05039509783819085,
+            "psnr": 23.22470849007368,
+            "ssim": 0.5922675093170255,
+            "total_objective": 0.05039509786729468
+          },
+          "marker": "H&E",
+          "rankable": true,
+          "position": 16500,
+          "evidence": {
+            "file": "docs/JOB_OVERVIEW.json",
+            "record": "hat_l_l1_long256_job1356129"
+          },
+          "as_of": "2026-09-18T13:53:32.163414+00:00",
+          "selection": "Saved selected validation checkpoint in historical run snapshot"
+        },
+        {
+          "id": "59d1428ad3af",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "monitor",
+          "n": null,
+          "protocol": "Latest training validation \u00b7 256px \u00b7 tile count not recorded",
+          "metrics": {
+            "delta_e76": 6.328599927015603,
+            "loss": 0.05149773047742201,
+            "lpips": 0.4100917905452661,
+            "mae": 0.05149773074663244,
+            "psnr": 23.116161659359932,
+            "ssim": 0.5926238065585494,
+            "total_objective": 0.05149773047742201
+          },
+          "rankable": false,
+          "evidence": {
+            "file": "benchmark-site/.source-cache/orion/hat_l_l1_long256_job1356129/status.json",
+            "sha256": "bf2da040c765bb1072ff38d9467a44c782558c350c6ac190675c1185907c4775"
+          },
+          "position": 26500,
+          "as_of": "2026-11-22T10:43:26.139277+00:00"
+        }
+      ],
+      "evaluations": [
+        {
+          "id": "d798efd5ac9f",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "val",
+          "n": 12402,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=12,402",
+          "metrics": {
+            "psnr": 23.278246304543245,
+            "ssim": 0.5961908112224351,
+            "mae": 0.05039557080233487,
+            "delta_e76": 6.219370658850212,
+            "lpips": 0.4010061983801899
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+          "checkpoint_sha256": "53af150634450d35e34b3d27c076f0835d841c380428b1a13d699b4e021d880e",
+          "crop_size": 256,
+          "training_crop_size": 256,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 12402,
+            "lpips": 12402,
+            "mae": 12402,
+            "psnr": 12402,
+            "ssim": 12402
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_l1_long256_job1356129/val_core_v1/summary.json",
+            "sha256": "1f4c990f21febfc6295ffbf9d0d0ae611fe866d8c215a88cd9cf56ef02768578"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 16500
+          },
+          "as_of": "2026-12-09T05:21:18.310041+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        },
+        {
+          "id": "324d1773aecf",
+          "dataset": "orion",
+          "marker": "H&E",
+          "split": "test",
+          "n": 10952,
+          "protocol": "Box SSIM \u00b7 256px \u00b7 n=10,952",
+          "metrics": {
+            "psnr": 23.06037897537711,
+            "ssim": 0.5875300493355299,
+            "mae": 0.053889701344274184,
+            "delta_e76": 6.6600942149747455,
+            "lpips": 0.39337826211623156
+          },
+          "rankable": true,
+          "partial": false,
+          "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+          "checkpoint_sha256": "53af150634450d35e34b3d27c076f0835d841c380428b1a13d699b4e021d880e",
+          "crop_size": 256,
+          "training_crop_size": 256,
+          "metric_protocol": "FP32 native256; project11x11 box SSIM; per-imagePSNR/MAE/DeltaE76; AlexNetLPIPS0.1.4",
+          "comparison_protocol": "ORION native256 box11 AlexNet core sums v1",
+          "comparison_protocol_review_sha256": "13d2eff9f63d7dec909a2df2b8fb8f9cf762201b5895f44541efa24c6290cbbc",
+          "coverage": {
+            "delta_e76": 10952,
+            "lpips": 10952,
+            "mae": 10952,
+            "psnr": 10952,
+            "ssim": 10952
+          },
+          "evidence": {
+            "file": "artifacts/evaluation_only_audit_20261207/orion_hat/hat_l_l1_long256_job1356129/test_core_v1/summary.json",
+            "sha256": "44ecd7b85a27c78ffd8cc5eaf66a3dab79574849998c3b64173d59ddb03a994d"
+          },
+          "selection": "Original native LPIPS validation-constrained best.pt selected on 1,024 validation tiles; fixed before full VAL and TEST, with no reselection",
+          "position": {
+            "global_step": 16500
+          },
+          "as_of": "2026-12-09T09:38:28.265402+00:00",
+          "metric_scope": "Five core image metrics only; optional pathology scores are not claimed."
+        }
+      ],
+      "completion": {
+        "val": {
+          "summary_sha256": "1f4c990f21febfc6295ffbf9d0d0ae611fe866d8c215a88cd9cf56ef02768578",
+          "progress_sha256": "78f40ce66517a2b44a5c339ca8236f4610589ad61591ea61dc12e037dfa85a7d",
+          "cache_receipt_sha256": "766f4f1331c7877df63669cb844b011d770f4639e783c908b5ebc16f2711d2af",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_l1_long256_job1356129",
+              "checkpoint_sha256": "53af150634450d35e34b3d27c076f0835d841c380428b1a13d699b4e021d880e",
+              "split": "val",
+              "manifest_sha256": "1eada962aeae7f63a12adce26c3938dc27026334f06ad839eee963b733480caf",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 12402,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              12402,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 12402,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 12402,
+            "sha256": "106436654cd03fa51c9f59efb91b355098f75044b506c494d4407628cbfe4f05",
+            "bytes": 9753329792,
+            "target_written_prefix": 12402,
+            "target_sha256": "df6fad42220e9c482c118f2d40d15bc0a3d75920c6a1e7763c243c6180b0414d"
+          },
+          "runtime_seconds": 17458.992317063967,
+          "completed_utc": "2026-12-09T05:21:18.310041+00:00",
+          "metric_sums": {
+            "psnr": 288696.8106689453,
+            "ssim": 7393.95844078064,
+            "mae": 625.0058690905571,
+            "delta_e76": 77132.63491106033,
+            "lpips": 4973.278872311115
+          }
+        },
+        "test": {
+          "summary_sha256": "44ecd7b85a27c78ffd8cc5eaf66a3dab79574849998c3b64173d59ddb03a994d",
+          "progress_sha256": "f6a9aa9aace06d5d1a4551dd4e63429015f0e869da62a5bb22e185e6cc5955a9",
+          "cache_receipt_sha256": "b61a5232c0aa614b79eac8b2fb54a987fde9516bf21db2c35da449bd965b92f5",
+          "exact_FP32_cache": {
+            "identity": {
+              "run": "hat_l_l1_long256_job1356129",
+              "checkpoint_sha256": "53af150634450d35e34b3d27c076f0835d841c380428b1a13d699b4e021d880e",
+              "split": "test",
+              "manifest_sha256": "32bb489468f10d4a85d6e1d294bfb24d6fdf46ac1e9cee5d911bad9b708cc298",
+              "evaluation_crop": 256,
+              "channels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "evaluated_count": 10952,
+              "pilot_not_production": false
+            },
+            "dtype": "float32",
+            "axes": "NCHW",
+            "shape": [
+              10952,
+              3,
+              256,
+              256
+            ],
+            "written_prefix": 10952,
+            "value_contract": "Exact post-model float32 clamp0..1 values passed to native metrics; no quantization",
+            "helper_sha256": "e605816037c3f3e8acab9e3afc57692f3717703ab6391ea71fb26a89d87ba461",
+            "complete": true,
+            "n": 10952,
+            "sha256": "a8dcb506371b73c858007f24cb2970426ba0a0e1595722c1516c0c564b0ff3d4",
+            "bytes": 8613003392,
+            "target_written_prefix": 10952,
+            "target_sha256": "e5f91add19a917956dfceb2422b0f33cb4c56d3278149fce31d396b6a5854ebc"
+          },
+          "runtime_seconds": 15420.298634239938,
+          "completed_utc": "2026-12-09T09:38:28.265402+00:00",
+          "metric_sums": {
+            "psnr": 252557.27053833008,
+            "ssim": 6434.629100322723,
+            "mae": 590.2000091224909,
+            "delta_e76": 72941.35184240341,
+            "lpips": 4308.278726696968
+          }
+        }
+      },
+      "evaluation_seconds": 32879.290951303905,
+      "completed_utc": "2026-12-09T09:38:37.303844+00:00",
+      "original_native_early_stop": true,
+      "original_native_bad_rounds": 10,
+      "original_native_budget_pause": false
+    }
+  },
+  "no_training": true,
+  "no_checkpoint_reselection": true,
+  "full_core_metrics_complete": true,
+  "all_optional_literature_metrics_complete": false,
+  "checkpoint_or_cache_payloads_opened_by_qualification": false,
+  "payload_hash_basis": "Full checkpoint hashes at transfer and full FP32 cache hashes at completed evaluation; qualification reconciles metadata and later payload sizes without a fresh payload rehash.",
+  "training_completion_basis": "Original native validation-constrained early stopping at ten bad rounds; no new modern adequacy gate or exact paper-reproduction claim.",
+  "evaluation_timing_scope": "Recorded VAL plus TEST inference and metric intervals; excludes pilots, cache-prefix backfill, cache hashing and publication qualification overhead.",
+  "source_disclosure": "Exact original HAT wrapper/backbone, ordered 17-channel ORION loader and metric module. The explicitly versioned box11 SSIM helper is not claimed to be the unavailable original whole losses module.",
+  "observed_utc": "2026-12-09T09:38:37.303844+00:00"
+}
